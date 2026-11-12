@@ -22,3 +22,4 @@ static/hello-world/node_modules/
 Thumbs.db
 
 /.forge/
+config.bat
