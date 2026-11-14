@@ -1,7 +1,9 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { AircraftConfiguration } from '../../types/aerospace';
 import { Viewport3D } from '../../engine/scene/Viewport3D';
+import { toViewportComponents } from '../../engine/scene/aircraftToViewport';
+import type { SceneStatus } from '../../engine/scene/viewportContract';
 import { Icon } from '../ui/Icon';
 
 interface ViewportStageProps {
@@ -15,6 +17,26 @@ function formatNumber(value: number): string {
   return Math.round(value).toLocaleString();
 }
 
+function statusMessage(status: SceneStatus | null): string {
+  if (!status) {
+    return 'Preparing the 3D scene.';
+  }
+
+  if (status.phase === 'empty') {
+    return 'The 3D scene is empty.';
+  }
+
+  if (status.phase === 'loading') {
+    return `Loading 3D geometry. ${status.settled} of ${status.withAsset} assets ready.`;
+  }
+
+  if (status.phase === 'partial') {
+    return `3D scene ready. ${status.failed} asset failed to load, so fallback geometry is shown.`;
+  }
+
+  return `3D scene ready. ${status.total} components, ${status.withAsset} loaded from assets.`;
+}
+
 export function ViewportStage({
   aircraft,
   performance,
@@ -22,25 +44,38 @@ export function ViewportStage({
   onSelectInstance
 }: ViewportStageProps) {
   const [showGrid, setShowGrid] = useState(true);
+  const [showAxes, setShowAxes] = useState(true);
   const [resetViewToken, setResetViewToken] = useState(0);
   const [sceneError, setSceneError] = useState<string | null>(null);
+  const [sceneStatus, setSceneStatus] = useState<SceneStatus | null>(null);
   const isEmpty = aircraft.components.length === 0;
+  const viewportComponents = useMemo(() => toViewportComponents(aircraft), [aircraft]);
 
   return (
-    <section className="stage" aria-label="3D airframe viewport">
+    <section
+      className="stage"
+      aria-label="3D airframe viewport"
+      data-scene-status={sceneStatus?.phase ?? 'loading'}
+    >
       <div className="stage__atmosphere" aria-hidden="true" />
       <div className="stage__horizon" aria-hidden="true" />
 
       <div className="stage__viewport">
         <Viewport3D
-          aircraft={aircraft}
+          components={viewportComponents}
           selectedInstanceId={selectedInstanceId}
           showGrid={showGrid}
+          showAxes={showAxes}
           resetViewToken={resetViewToken}
           onSelectInstance={onSelectInstance}
           onSceneError={setSceneError}
+          onSceneStatus={setSceneStatus}
         />
       </div>
+
+      <p className="sr-only" role="status">
+        {statusMessage(sceneStatus)}
+      </p>
 
       <div className="stage__chrome stage__top">
         <div>
@@ -58,6 +93,16 @@ export function ViewportStage({
             onClick={() => setShowGrid((current) => !current)}
           >
             <Icon name="grid" size={15} />
+          </button>
+          <button
+            type="button"
+            className="stage__tool"
+            aria-pressed={showAxes}
+            aria-label="Toggle coordinate axes"
+            title="Toggle coordinate axes"
+            onClick={() => setShowAxes((current) => !current)}
+          >
+            <Icon name="axes" size={15} />
           </button>
           <button
             type="button"
