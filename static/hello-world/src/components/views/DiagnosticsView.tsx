@@ -5,10 +5,11 @@ import { DiagnosticList } from '../analysis/DiagnosticList';
 
 interface DiagnosticsViewProps {
   simulationResult: SimulationRunResult | null;
+  canRun: boolean;
   onRun: () => void;
 }
 
-export function DiagnosticsView({ simulationResult, onRun }: DiagnosticsViewProps) {
+export function DiagnosticsView({ simulationResult, canRun, onRun }: DiagnosticsViewProps) {
   return (
     <section className="view-sheet" aria-labelledby="diagnostics-view-title">
       <p className="view-sheet__kicker">Diagnostics</p>
@@ -51,7 +52,12 @@ export function DiagnosticsView({ simulationResult, onRun }: DiagnosticsViewProp
             Run a flight test to generate diagnostics. FLLY will explain what happened, which
             parameters contributed, and what to investigate next.
           </p>
-          <button type="button" className="button button--primary" onClick={onRun}>
+          <button
+            type="button"
+            className="button button--primary"
+            onClick={onRun}
+            disabled={!canRun}
+          >
             <Icon name="play" size={14} />
             Run flight test
           </button>
