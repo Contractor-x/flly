@@ -444,6 +444,10 @@ input:focus-visible,
   color: var(--muted);
 }
 
+.library > .badge {
+  align-self: flex-start;
+}
+
 .search {
   position: relative;
   display: flex;
