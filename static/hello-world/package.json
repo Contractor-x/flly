@@ -4,6 +4,7 @@
   "description": "FLLY Custom UI Frontend",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "homepage": ".",
   "packageManager": "pnpm@10.18.0",
   "dependencies": {
@@ -29,7 +30,8 @@
     "start": "vite",
     "build": "tsc && vite build",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src --ext .ts,.tsx",
+    "lint": "eslint src tests --ext .ts,.tsx,.mts",
+    "test": "node --test tests/*.test.mts",
     "preview": "vite preview"
   }
 }
