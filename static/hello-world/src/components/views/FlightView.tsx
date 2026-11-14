@@ -7,6 +7,7 @@ interface FlightViewProps {
   performance: CalculationResult;
   simulationResult: SimulationRunResult | null;
   partCount: number;
+  canRun: boolean;
   onRun: () => void;
 }
 
@@ -14,6 +15,7 @@ export function FlightView({
   performance,
   simulationResult,
   partCount,
+  canRun,
   onRun
 }: FlightViewProps) {
   const weight = performance.weight.value;
@@ -54,13 +56,23 @@ export function FlightView({
           </div>
         </div>
 
-        <button type="button" className="button button--primary" onClick={onRun}>
+        <button
+          type="button"
+          className="button button--primary"
+          onClick={onRun}
+          disabled={!canRun}
+        >
           <Icon name="play" size={14} />
           {simulationResult ? 'Run again' : 'Run flight test'}
         </button>
       </div>
 
-      <AnalysisDock performance={performance} simulationResult={simulationResult} onRun={onRun} />
+      <AnalysisDock
+        performance={performance}
+        simulationResult={simulationResult}
+        canRun={canRun}
+        onRun={onRun}
+      />
     </section>
   );
 }
