@@ -8,6 +8,7 @@ import { DiagnosticList } from '../analysis/DiagnosticList';
 interface AnalysisDockProps {
   performance: CalculationResult;
   simulationResult: SimulationRunResult | null;
+  canRun: boolean;
   onRun: () => void;
 }
 
@@ -19,7 +20,7 @@ const tabs: Array<{ id: AnalysisTab; label: string }> = [
   { id: 'diagnostics', label: 'Diagnostics' }
 ];
 
-export function AnalysisDock({ performance, simulationResult, onRun }: AnalysisDockProps) {
+export function AnalysisDock({ performance, simulationResult, canRun, onRun }: AnalysisDockProps) {
   const [activeTab, setActiveTab] = useState<AnalysisTab>('overview');
 
   return (
@@ -54,7 +55,12 @@ export function AnalysisDock({ performance, simulationResult, onRun }: AnalysisD
               Run a deterministic, fixed-step simulation against this configuration to produce
               telemetry and evidence-based diagnostics.
             </p>
-            <button type="button" className="button button--primary" onClick={onRun}>
+            <button
+              type="button"
+              className="button button--primary"
+              onClick={onRun}
+              disabled={!canRun}
+            >
               <Icon name="play" size={14} />
               Run flight test
             </button>
