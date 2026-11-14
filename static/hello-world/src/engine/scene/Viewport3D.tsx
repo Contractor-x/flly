@@ -20,7 +20,7 @@ interface SceneBundle {
   grid: THREE.GridHelper;
 }
 
-const cameraHome = new THREE.Vector3(17, 8.5, 19);
+const cameraHome = new THREE.Vector3(14, 6.5, 16);
 const origin = new THREE.Vector3(0, 0, 0);
 
 function materialFor(category: string): THREE.MeshStandardMaterial {
@@ -168,7 +168,7 @@ export function Viewport3D({
     scene.fog = new THREE.Fog(0xb9e2f4, 34, 78);
 
     const camera = new THREE.PerspectiveCamera(
-      42,
+      38,
       container.clientWidth / Math.max(container.clientHeight, 1),
       0.1,
       160
@@ -318,7 +318,7 @@ export function Viewport3D({
       }
       bundleRef.current = null;
     };
-  }, [aircraft, showGrid]);
+  }, [aircraft]);
 
   useEffect(() => {
     const bundle = bundleRef.current;
