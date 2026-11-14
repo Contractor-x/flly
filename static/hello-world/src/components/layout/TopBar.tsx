@@ -8,6 +8,7 @@ interface TopBarProps {
   totalMassLabel: string;
   connection: ConnectionState;
   hasRun: boolean;
+  canRun: boolean;
   onReset: () => void;
   onRun: () => void;
 }
@@ -25,6 +26,7 @@ export function TopBar({
   totalMassLabel,
   connection,
   hasRun,
+  canRun,
   onReset,
   onRun
 }: TopBarProps) {
@@ -48,7 +50,7 @@ export function TopBar({
           <Icon name="reset" size={15} />
           Reset
         </button>
-        <button type="button" className="button button--primary" onClick={onRun}>
+        <button type="button" className="button button--primary" onClick={onRun} disabled={!canRun}>
           <Icon name="play" size={15} />
           {hasRun ? 'Run again' : 'Run flight test'}
         </button>
