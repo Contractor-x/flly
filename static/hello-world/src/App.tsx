@@ -207,20 +207,12 @@ export default function App() {
               onAdd={handleAddComponent}
             />
 
-            <div className="center-column">
-              <ViewportStage
-                aircraft={aircraft}
-                performance={performance}
-                selectedInstanceId={selectedInstanceId}
-                onSelectInstance={handleInspectInstance}
-              />
-              <AnalysisDock
-                performance={performance}
-                simulationResult={simulationResult}
-                canRun={canRun}
-                onRun={handleRun}
-              />
-            </div>
+            <ViewportStage
+              aircraft={aircraft}
+              performance={performance}
+              selectedInstanceId={selectedInstanceId}
+              onSelectInstance={handleInspectInstance}
+            />
 
             <InspectorPanel
               aircraft={aircraft}
@@ -230,6 +222,13 @@ export default function App() {
               onAddComponent={handleAddComponent}
               onRemoveInstance={handleRemoveInstance}
               onInspectInstance={handleInspectInstance}
+            />
+
+            <AnalysisDock
+              performance={performance}
+              simulationResult={simulationResult}
+              canRun={canRun}
+              onRun={handleRun}
             />
           </div>
         ) : activeView === 'flight' ? (

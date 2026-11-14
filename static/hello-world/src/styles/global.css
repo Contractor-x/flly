@@ -371,6 +371,9 @@ input:focus-visible,
 
 .workspace {
   display: grid;
+  grid-template-areas:
+    "library stage inspector"
+    "library analysis inspector";
   grid-template-columns: 286px minmax(0, 1fr) 326px;
   gap: 18px;
   align-items: start;
@@ -380,11 +383,20 @@ input:focus-visible,
   margin: 0 auto;
 }
 
-.center-column {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  min-width: 0;
+.library {
+  grid-area: library;
+}
+
+.stage {
+  grid-area: stage;
+}
+
+.analysis {
+  grid-area: analysis;
+}
+
+.inspector {
+  grid-area: inspector;
 }
 
 .library,
@@ -1499,12 +1511,15 @@ input:focus-visible,
 
 @media (max-width: 1280px) {
   .workspace {
+    grid-template-areas:
+      "library stage"
+      "library analysis"
+      "inspector inspector";
     grid-template-columns: 260px minmax(0, 1fr);
   }
 
   .inspector {
     position: static;
-    grid-column: 1 / -1;
   }
 }
 
@@ -1571,12 +1586,13 @@ input:focus-visible,
   }
 
   .workspace {
+    grid-template-areas:
+      "stage"
+      "library"
+      "analysis"
+      "inspector";
     grid-template-columns: minmax(0, 1fr);
     padding: 16px;
-  }
-
-  .inspector {
-    grid-column: auto;
   }
 
   .notes-grid {
