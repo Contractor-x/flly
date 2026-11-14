@@ -23,7 +23,7 @@ export default function App() {
       invoke<{ example: string }, string>('getText', { example: 'init' })
         .then((res) => setResolverText(res ? String(res) : 'Forge Connected'))
         .catch(() => setResolverText('Standalone Mode'));
-    } catch (err) {
+    } catch {
       setResolverText('Standalone Mode');
     }
   }, []);
