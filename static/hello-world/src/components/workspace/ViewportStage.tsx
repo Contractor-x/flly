@@ -1,0 +1,123 @@
+import { useState } from 'react';
+import type { CalculationResult } from '../../engine/engineeringEngine';
+import type { AircraftConfiguration } from '../../types/aerospace';
+import { Viewport3D } from '../../engine/scene/Viewport3D';
+import { Icon } from '../ui/Icon';
+
+interface ViewportStageProps {
+  aircraft: AircraftConfiguration;
+  performance: CalculationResult;
+  selectedInstanceId?: string;
+  onSelectInstance: (instanceId: string) => void;
+}
+
+function formatNumber(value: number): string {
+  return Math.round(value).toLocaleString();
+}
+
+export function ViewportStage({
+  aircraft,
+  performance,
+  selectedInstanceId,
+  onSelectInstance
+}: ViewportStageProps) {
+  const [showGrid, setShowGrid] = useState(true);
+  const [resetViewToken, setResetViewToken] = useState(0);
+  const [sceneError, setSceneError] = useState<string | null>(null);
+  const isEmpty = aircraft.components.length === 0;
+
+  return (
+    <section className="stage" aria-label="3D airframe viewport">
+      <div className="stage__atmosphere" aria-hidden="true" />
+      <div className="stage__horizon" aria-hidden="true" />
+
+      <div className="stage__viewport">
+        <Viewport3D
+          aircraft={aircraft}
+          selectedInstanceId={selectedInstanceId}
+          showGrid={showGrid}
+          resetViewToken={resetViewToken}
+          onSelectInstance={onSelectInstance}
+          onSceneError={setSceneError}
+        />
+      </div>
+
+      <div className="stage__chrome stage__top">
+        <div>
+          <p className="stage__eyebrow">Live assembly</p>
+          <h2 className="stage__title">Airframe view</h2>
+        </div>
+
+        <div className="stage__tools" role="group" aria-label="Viewport controls">
+          <button
+            type="button"
+            className="stage__tool"
+            aria-pressed={showGrid}
+            aria-label="Toggle ground grid"
+            title="Toggle ground grid"
+            onClick={() => setShowGrid((current) => !current)}
+          >
+            <Icon name="grid" size={15} />
+          </button>
+          <button
+            type="button"
+            className="stage__tool"
+            aria-label="Reset camera"
+            title="Reset camera"
+            onClick={() => setResetViewToken((current) => current + 1)}
+          >
+            <Icon name="reset" size={15} />
+          </button>
+        </div>
+      </div>
+
+      {isEmpty ? (
+        <div className="stage__empty">
+          <div className="stage__empty-card">
+            <h3>The airframe is empty</h3>
+            <p>Add a part from the library to begin assembling this aircraft.</p>
+          </div>
+        </div>
+      ) : null}
+
+      {sceneError ? (
+        <div className="stage__error" role="status">
+          {sceneError}
+        </div>
+      ) : null}
+
+      <div className="stage__chrome stage__hud">
+        <div className="hud">
+          <div className="hud__cell">
+            <span className="hud__label">Mass</span>
+            <span className="hud__value">
+              {formatNumber(performance.totalMass.value)} {performance.totalMass.unit}
+            </span>
+          </div>
+          <div className="hud__cell">
+            <span className="hud__label">Lift</span>
+            <span className="hud__value">
+              {formatNumber(performance.lift.value)} {performance.lift.unit}
+            </span>
+          </div>
+          <div className="hud__cell">
+            <span className="hud__label">Thrust</span>
+            <span className="hud__value">
+              {formatNumber(performance.thrust.value)} {performance.thrust.unit}
+            </span>
+          </div>
+          <div className="hud__cell">
+            <span className="hud__label">CG x</span>
+            <span className="hud__value">
+              {performance.centreOfGravity.x.value.toFixed(2)} {performance.centreOfGravity.x.unit}
+            </span>
+          </div>
+        </div>
+
+        <span className="stage__formula" aria-label="Lift equation">
+          L = ½ρV²SC<sub>L</sub>
+        </span>
+      </div>
+    </section>
+  );
+}
