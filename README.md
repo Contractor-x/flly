@@ -15,7 +15,8 @@ Phase reports live in [`docs/phases`](docs/phases).
 |---|---|
 | 00 — Repository foundation | Implemented; Forge network validation pending |
 | 01 — Application UI | Implemented |
-| 02–10 | Not started |
+| 02 — 3D environment | Implemented; Forge network validation pending |
+| 03–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
@@ -73,6 +74,7 @@ Custom UI tunneling is supported in Chrome and Firefox. If `manifest.yml` change
 cd static/hello-world
 corepack pnpm@10.18.0 typecheck
 corepack pnpm@10.18.0 lint
+corepack pnpm@10.18.0 test
 corepack pnpm@10.18.0 build
 ```
 
