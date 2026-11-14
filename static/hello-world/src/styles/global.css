@@ -1381,6 +1381,27 @@ input:focus-visible,
   color: var(--muted);
 }
 
+.notes-caveat {
+  max-width: 720px;
+  padding-top: 17px;
+  margin-top: 28px;
+  border-top: 1px solid var(--line);
+}
+
+.notes-caveat h2 {
+  margin: 0 0 7px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.notes-caveat p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
 .jira-flow {
   display: flex;
   flex-direction: column;
