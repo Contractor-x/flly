@@ -20,15 +20,12 @@ export function runDeterministicSimulation(config: AircraftConfiguration): Simul
   let airspeed = 0; // m/s
   let altitude = 0; // meters
   let state: FlightState = 'preflight';
-
   const telemetry: TelemetrySample[] = [];
   const assumptions: string[] = [
     'Standard sea-level atmospheric density (1.225 kg/m^3)',
     'Rigid body mass distribution with static center of gravity',
     'Simplified longitudinal point-mass dynamics with fixed thrust curve'
   ];
-
-  let currentDist = 0;
 
   for (let step = 0; step < maxSteps; step++) {
     const perf = calculateAircraftPerformance(config, airspeed, state === 'takeoff' || state === 'climbing' ? 6.0 : 3.0);
@@ -63,8 +60,6 @@ export function runDeterministicSimulation(config: AircraftConfiguration): Simul
         state = 'completed';
       }
     }
-
-    currentDist += airspeed * dt;
 
     telemetry.push({
       time: { value: Math.round(time * 10) / 10, unit: 's' },
