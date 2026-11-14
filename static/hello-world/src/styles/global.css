@@ -1176,6 +1176,21 @@ input:focus-visible,
   color: var(--faint);
 }
 
+.analysis__summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 14px;
+  margin-top: 12px;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.analysis__summary strong {
+  font-weight: 600;
+  color: var(--ink);
+}
+
 .empty {
   padding: 24px 20px;
   text-align: center;
