@@ -1,13 +1,21 @@
 import { ComponentRecord, AircraftConfiguration } from '../types/aerospace';
 
+/**
+ * Illustrative seed catalogue.
+ *
+ * These records exist to exercise the workspace and domain model. They are not
+ * manufacturer specifications. Masses, coefficients, and performance values are
+ * educational estimates until Phase 03 introduces provenance-verified records.
+ */
 export const SEED_COMPONENTS: ComponentRecord[] = [
   {
     id: 'wing-naca-0012',
     category: 'wings',
-    name: 'NACA 0012 Rectangular Main Wing',
-    manufacturer: 'AeroStandard',
-    model: 'NS-0012',
-    description: 'Standard symmetric airfoil with high lift-to-drag ratio characteristics at subsonic speeds.',
+    name: 'NACA 0012 reference wing',
+    manufacturer: 'Illustrative dataset',
+    model: 'EDU-WING-01',
+    description:
+      'Rectangular reference wing using a NACA 0012 section. Geometry and aerodynamic coefficients are educational estimates, not a manufacturer specification.',
     mass: { value: 350, unit: 'kg' },
     dimensions: { length: { value: 2.1, unit: 'm' }, width: { value: 11.5, unit: 'm' } },
     engineeringProperties: {
@@ -18,21 +26,22 @@ export const SEED_COMPONENTS: ComponentRecord[] = [
     },
     provenance: [
       {
-        sourceId: 'src-naca-rep-460',
-        sourceTitle: 'NACA Report No. 460 - Characteristics of Standard Airfoils',
-        organization: 'National Advisory Committee for Aeronautics',
-        verificationStatus: 'verified'
+        sourceId: 'seed-flly-wing-001',
+        sourceTitle: 'FLLY illustrative seed dataset',
+        organization: 'FLLY',
+        verificationStatus: 'estimated'
       }
     ],
-    verificationStatus: 'verified'
+    verificationStatus: 'estimated'
   },
   {
     id: 'fuselage-standard-tub',
     category: 'fuselage',
-    name: 'Single-Aisle Composite Fuselage',
-    manufacturer: 'FLLY Structures',
-    model: 'FSF-100',
-    description: 'Lightweight carbon-composite fuselage tube with integrated cockpit and cabin reinforcement.',
+    name: 'Composite fuselage tube',
+    manufacturer: 'Illustrative dataset',
+    model: 'EDU-FUSE-01',
+    description:
+      'Single-aisle composite fuselage concept with an integrated cockpit and cabin volume. Values are educational estimates.',
     mass: { value: 1200, unit: 'kg' },
     dimensions: { length: { value: 14.5, unit: 'm' }, diameter: { value: 1.8, unit: 'm' } },
     engineeringProperties: {
@@ -41,21 +50,22 @@ export const SEED_COMPONENTS: ComponentRecord[] = [
     },
     provenance: [
       {
-        sourceId: 'src-manuf-fsf100',
-        sourceTitle: 'FLLY Structural Specifications Manual v3.2',
-        organization: 'FLLY Aerospace Engineering',
-        verificationStatus: 'manufacturer-published'
+        sourceId: 'seed-flly-fuselage-001',
+        sourceTitle: 'FLLY illustrative seed dataset',
+        organization: 'FLLY',
+        verificationStatus: 'estimated'
       }
     ],
-    verificationStatus: 'manufacturer-published'
+    verificationStatus: 'estimated'
   },
   {
     id: 'engine-turbofan-tf50',
     category: 'engines',
-    name: 'TF-50 High-Bypass Turbofan',
-    manufacturer: 'AeroPropulsion Corp',
-    model: 'TF-50',
-    description: 'Reliable twin-spool turbofan engine delivering high thrust for medium-range aircraft.',
+    name: 'High-bypass turbofan concept',
+    manufacturer: 'Illustrative dataset',
+    model: 'EDU-ENG-01',
+    description:
+      'Twin-spool high-bypass turbofan concept for medium-range aircraft studies. Thrust and mass are educational estimates.',
     mass: { value: 850, unit: 'kg' },
     dimensions: { diameter: { value: 1.4, unit: 'm' }, length: { value: 2.8, unit: 'm' } },
     engineeringProperties: {
@@ -65,21 +75,22 @@ export const SEED_COMPONENTS: ComponentRecord[] = [
     },
     provenance: [
       {
-        sourceId: 'src-prop-tf50',
-        sourceTitle: 'Commercial Turbofan Performance Databook 2024',
-        organization: 'AeroPropulsion Corp',
-        verificationStatus: 'verified'
+        sourceId: 'seed-flly-engine-001',
+        sourceTitle: 'FLLY illustrative seed dataset',
+        organization: 'FLLY',
+        verificationStatus: 'estimated'
       }
     ],
-    verificationStatus: 'verified'
+    verificationStatus: 'estimated'
   },
   {
     id: 'landing-gear-tricycle',
     category: 'landing-gear',
-    name: 'Retractable Tricycle Landing Gear',
-    manufacturer: 'GlideGear',
-    model: 'TR-300',
-    description: 'Hydraulically actuated retractable tricycle gear with shock absorbers.',
+    name: 'Retractable tricycle gear',
+    manufacturer: 'Illustrative dataset',
+    model: 'EDU-GEAR-01',
+    description:
+      'Hydraulically actuated retractable tricycle gear concept with shock absorbers. Loads and mass are educational estimates.',
     mass: { value: 220, unit: 'kg' },
     engineeringProperties: {
       maxLoadCapacity: 6000,
@@ -87,21 +98,22 @@ export const SEED_COMPONENTS: ComponentRecord[] = [
     },
     provenance: [
       {
-        sourceId: 'src-gear-tr300',
-        sourceTitle: 'GlideGear Technical Datasheet TR-300',
-        organization: 'GlideGear Systems',
-        verificationStatus: 'manufacturer-published'
+        sourceId: 'seed-flly-gear-001',
+        sourceTitle: 'FLLY illustrative seed dataset',
+        organization: 'FLLY',
+        verificationStatus: 'estimated'
       }
     ],
-    verificationStatus: 'manufacturer-published'
+    verificationStatus: 'estimated'
   },
   {
     id: 'control-surface-tail',
     category: 'control-surfaces',
-    name: 'T-Tail Empennage Assembly',
-    manufacturer: 'AeroStandard',
-    model: 'TT-20',
-    description: 'Pitch and yaw control surfaces mounted in T-tail configuration.',
+    name: 'T-tail empennage concept',
+    manufacturer: 'Illustrative dataset',
+    model: 'EDU-TAIL-01',
+    description:
+      'Pitch and yaw control surfaces in a T-tail arrangement. Control authority values are educational estimates.',
     mass: { value: 180, unit: 'kg' },
     dimensions: { width: { value: 4.2, unit: 'm' } },
     engineeringProperties: {
@@ -110,26 +122,67 @@ export const SEED_COMPONENTS: ComponentRecord[] = [
     },
     provenance: [
       {
-        sourceId: 'src-tt20',
-        sourceTitle: 'Empennage Design Principles & Standards',
-        organization: 'AeroStandard',
-        verificationStatus: 'verified'
+        sourceId: 'seed-flly-tail-001',
+        sourceTitle: 'FLLY illustrative seed dataset',
+        organization: 'FLLY',
+        verificationStatus: 'estimated'
       }
     ],
-    verificationStatus: 'verified'
+    verificationStatus: 'estimated'
   }
 ];
 
 export const INITIAL_AIRCRAFT: AircraftConfiguration = {
   id: 'flly-alpha-1',
   name: 'FLLY Alpha Research Aircraft',
-  description: 'Standard baseline single-engine configuration for educational flight mechanics and simulation.',
+  description:
+    'Illustrative baseline configuration for educational flight mechanics and simulation.',
   components: [
-    { instanceId: 'inst-1', componentId: 'fuselage-standard-tub', name: 'Single-Aisle Composite Fuselage', category: 'fuselage', mass: { value: 1200, unit: 'kg' }, position: { x: 0, y: 0, z: 0 }, overrides: [] },
-    { instanceId: 'inst-2', componentId: 'wing-naca-0012', name: 'NACA 0012 Rectangular Main Wing', category: 'wings', mass: { value: 350, unit: 'kg' }, position: { x: 0.5, y: 0.2, z: 0 }, overrides: [] },
-    { instanceId: 'inst-3', componentId: 'engine-turbofan-tf50', name: 'TF-50 High-Bypass Turbofan', category: 'engines', mass: { value: 850, unit: 'kg' }, position: { x: -3.0, y: -0.1, z: 0 }, overrides: [] },
-    { instanceId: 'inst-4', componentId: 'landing-gear-tricycle', name: 'Retractable Tricycle Landing Gear', category: 'landing-gear', mass: { value: 220, unit: 'kg' }, position: { x: 0, y: -1.2, z: 0 }, overrides: [] },
-    { instanceId: 'inst-5', componentId: 'control-surface-tail', name: 'T-Tail Empennage Assembly', category: 'control-surfaces', mass: { value: 180, unit: 'kg' }, position: { x: -6.5, y: 1.0, z: 0 }, overrides: [] }
+    {
+      instanceId: 'inst-1',
+      componentId: 'fuselage-standard-tub',
+      name: 'Composite fuselage tube',
+      category: 'fuselage',
+      mass: { value: 1200, unit: 'kg' },
+      position: { x: 0, y: 0, z: 0 },
+      overrides: []
+    },
+    {
+      instanceId: 'inst-2',
+      componentId: 'wing-naca-0012',
+      name: 'NACA 0012 reference wing',
+      category: 'wings',
+      mass: { value: 350, unit: 'kg' },
+      position: { x: 0.5, y: 0.2, z: 0 },
+      overrides: []
+    },
+    {
+      instanceId: 'inst-3',
+      componentId: 'engine-turbofan-tf50',
+      name: 'High-bypass turbofan concept',
+      category: 'engines',
+      mass: { value: 850, unit: 'kg' },
+      position: { x: -3.0, y: -0.1, z: 0 },
+      overrides: []
+    },
+    {
+      instanceId: 'inst-4',
+      componentId: 'landing-gear-tricycle',
+      name: 'Retractable tricycle gear',
+      category: 'landing-gear',
+      mass: { value: 220, unit: 'kg' },
+      position: { x: 0, y: -1.2, z: 0 },
+      overrides: []
+    },
+    {
+      instanceId: 'inst-5',
+      componentId: 'control-surface-tail',
+      name: 'T-tail empennage concept',
+      category: 'control-surfaces',
+      mass: { value: 180, unit: 'kg' },
+      position: { x: -6.5, y: 1.0, z: 0 },
+      overrides: []
+    }
   ],
   totalMass: { value: 2800, unit: 'kg' },
   centreOfGravity: {
