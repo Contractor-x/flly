@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { SimulationRunResult } from '../../engine/simulationEngine';
-import { Badge, SeverityBadge } from '../ui/Badge';
+import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
+import { DiagnosticList } from '../analysis/DiagnosticList';
 
 interface AnalysisDockProps {
   performance: CalculationResult;
@@ -157,38 +158,9 @@ function Telemetry({ result }: { result: SimulationRunResult }) {
 }
 
 function Diagnostics({ result }: { result: SimulationRunResult }) {
-  if (result.diagnostics.length === 0) {
-    return (
-      <div className="empty" style={{ marginTop: '14px' }}>
-        <p>No diagnostics were produced for this run.</p>
-      </div>
-    );
-  }
-
   return (
-    <div className="diag-list" style={{ marginTop: '14px' }}>
-      {result.diagnostics.map((diagnostic) => (
-        <article
-          className="diag"
-          key={diagnostic.code}
-          data-severity={diagnostic.severity}
-        >
-          <div className="diag__head">
-            <SeverityBadge severity={diagnostic.severity} />
-            <Badge tone="quiet">{diagnostic.code}</Badge>
-            <h3 className="diag__title">{diagnostic.title}</h3>
-          </div>
-          <p className="diag__text">{diagnostic.primaryFinding}</p>
-          <p className="diag__text">{diagnostic.explanation}</p>
-          <div className="diag__evidence">
-            {diagnostic.evidence.map((item) => (
-              <span key={`${diagnostic.code}-${item.parameter}`}>
-                {item.parameter}: <strong>{item.value}</strong> {item.unit}
-              </span>
-            ))}
-          </div>
-        </article>
-      ))}
+    <div style={{ marginTop: '14px' }}>
+      <DiagnosticList diagnostics={result.diagnostics} />
     </div>
   );
 }
