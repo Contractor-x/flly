@@ -1,80 +1,97 @@
-# Forge Hello World
+# FLLY
 
-This project contains a Forge app written in Javascript that displays `Hello World!` in a global full page with Custom UI. 
+FLLY is an aerospace engineering education and aircraft design workspace built as an
+Atlassian Forge Custom UI app. It lets a user assemble an airframe from a component
+catalogue, inspect configuration properties, run a simplified deterministic flight
+model, and review evidence-backed diagnostics.
 
-See [developer.atlassian.com/platform/forge/](https://developer.atlassian.com/platform/forge) for documentation and tutorials explaining Forge.
+The product specification and phase plan live in
+[`docs/FLLY Complete Engineering.md`](docs/FLLY%20Complete%20Engineering.md).
+Phase reports live in [`docs/phases`](docs/phases).
 
-See [Global full page](https://developer.atlassian.com/platform/forge/manifest-reference/modules/global-full-page/) for
-information on how to use this module. 
+## Current status
+
+| Phase | Status |
+|---|---|
+| 00 — Repository foundation | Implemented; Forge network validation pending |
+| 01 — Application UI | Implemented |
+| 02–10 | Not started |
+
+The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
+masses, coefficients, and sources are educational estimates, not manufacturer
+specifications. The engineering and simulation modules present in this repository are a
+prototype from an earlier spike; Phases 04–06 replace them with deterministic,
+unit-checked, provenance-aware implementations.
+
+## Architecture boundaries
+
+- The aircraft configuration model is the source of truth.
+- Three.js renders the configuration; it does not own engineering data.
+- The engineering and simulation modules are plain TypeScript and must not import React
+  or Three.js.
+- The future Aerospace MCP server remains a separate service from Forge resolvers.
+- AI/JEV, when added, may explain evidence but may not replace deterministic results.
 
 ## Requirements
 
-See [Set up Forge](https://developer.atlassian.com/platform/forge/set-up-forge/) for instructions to get set up.
+- Node.js 24
+- pnpm 10.18.0 (pinned in `static/hello-world/package.json`)
+- Atlassian Forge CLI
 
 ## Development
 
-1. **Install top-level dependencies:**
-
-   ```sh
-   npm install
-   ```
-
-2. **Install frontend dependencies:**
-
-   ```sh
-   cd static/hello-world
-   npm install
-   ```
-
-3. **Start the Vite dev server:**
-
-   ```sh
-   cd static/hello-world
-   npm start
-   ```
-
-   This starts the Vite dev server on `http://localhost:3000` with hot module
-   replacement (HMR).
-
-4. **Start the Forge tunnel** (from the repo root, in a separate terminal):
-
-   ```sh
-   forge tunnel
-   ```
-
-   The tunnel proxies the frontend to the Vite dev server instead of the built files. 
-   Edits to the frontend are reflected live via HMR — no rebuild or page reload needed.
-
-   > **Note:** Opening `http://localhost:3000` directly will fail, because
-   > `@forge/bridge` only works inside the Atlassian product. Always load the app
-   > through the product page while tunneling. Tunneling Custom UI is only
-   > supported in Chrome and Firefox. If you change `manifest.yml`, run
-   > `forge deploy` so the tunnel picks up the change.
-
-### Building for deploy
+Install dependencies:
 
 ```sh
 cd static/hello-world
-npm run build     
+corepack pnpm@10.18.0 install
 ```
 
-### Quick deploy
+Run the local Vite server:
 
-- Deploy your app by running:
+```sh
+cd static/hello-world
+corepack pnpm@10.18.0 start
 ```
+
+The app can be previewed standalone at `http://localhost:3000`. It detects the absence
+of the Forge bridge and shows **Preview mode**. The bridge is loaded dynamically so the
+UI remains usable outside an Atlassian product.
+
+Run the Forge tunnel from the repository root in a separate terminal:
+
+```sh
+forge tunnel
+```
+
+Custom UI tunneling is supported in Chrome and Firefox. If `manifest.yml` changes, run
+`forge deploy` so the tunnel picks up the change.
+
+## Quality checks
+
+```sh
+cd static/hello-world
+corepack pnpm@10.18.0 typecheck
+corepack pnpm@10.18.0 lint
+corepack pnpm@10.18.0 build
+```
+
+The production build is written to `static/hello-world/build`, matching the `main`
+resource path in `manifest.yml`.
+
+## Deploy
+
+```sh
 forge deploy
-```
-
-- Install your app in an Atlassian site by running:
-```
 forge install
 ```
 
-### Notes
-- Use the `forge deploy` command when you want to persist code changes.
-- Use the `forge install` command when you want to install the app on a new site.
-- Once the app is installed on a site, the site picks up the new app changes you deploy without needing to rerun the install command.
+The Forge app ID is preserved:
+`ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`.
 
-## Support
+## Notes
 
-See [Get help](https://developer.atlassian.com/platform/forge/get-help/) for how to get help and provide feedback.
+- Do not commit secrets. Forge-managed values belong in `forge variables`; only public
+  `VITE_` variables are exposed to the browser.
+- `/docs/phases/PHASE_00_FOUNDATION.md` records the repository audit and remaining
+  network-dependent validation.
