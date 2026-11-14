@@ -1,15 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import type { AircraftConfiguration, ComponentInstance } from '../../types/aerospace';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import {
+  createSceneStatus,
+  resolveGeometrySource,
+  type SceneStatus,
+  type ViewportComponent
+} from './viewportContract';
 
 interface Viewport3DProps {
-  aircraft: AircraftConfiguration;
+  components: ViewportComponent[];
   selectedInstanceId?: string;
   showGrid?: boolean;
+  showAxes?: boolean;
   resetViewToken?: number;
   onSelectInstance?: (instanceId: string) => void;
   onSceneError?: (message: string | null) => void;
+  onSceneStatus?: (status: SceneStatus) => void;
 }
 
 interface SceneBundle {
@@ -18,12 +26,13 @@ interface SceneBundle {
   controls: OrbitControls;
   aircraftGroup: THREE.Group;
   grid: THREE.GridHelper;
+  axes: THREE.AxesHelper;
 }
 
 const cameraHome = new THREE.Vector3(14, 6.5, 16);
 const origin = new THREE.Vector3(0, 0, 0);
 
-function materialFor(category: string): THREE.MeshStandardMaterial {
+function materialFor(category?: string): THREE.MeshStandardMaterial {
   const palette: Record<string, number> = {
     wings: 0x2f7fd8,
     fuselage: 0xf4f9fa,
@@ -36,10 +45,9 @@ function materialFor(category: string): THREE.MeshStandardMaterial {
   };
 
   return new THREE.MeshStandardMaterial({
-    color: palette[category] ?? 0x6f8b99,
+    color: palette[category ?? ''] ?? 0x6f8b99,
     roughness: 0.42,
-    metalness: 0.28,
-    emissive: 0x000000
+    metalness: 0.28
   });
 }
 
@@ -53,10 +61,13 @@ function addMesh(
   return mesh;
 }
 
-function buildComponent(component: ComponentInstance): THREE.Group {
+/**
+ * Procedural stand-in used when a descriptor has no asset, or while its asset
+ * is still loading, or when asset loading fails. It is deliberately simple and
+ * is never treated as authoritative geometry.
+ */
+function buildFallbackGeometry(component: ViewportComponent): THREE.Group {
   const group = new THREE.Group();
-  group.position.set(component.position.x, component.position.y, component.position.z);
-
   const material = materialFor(component.category);
   const dark = new THREE.MeshStandardMaterial({
     color: 0x203947,
@@ -121,32 +132,97 @@ function buildComponent(component: ComponentInstance): THREE.Group {
     }
   }
 
-  group.traverse((child) => {
-    if (child instanceof THREE.Mesh) {
-      child.userData.instanceId = component.instanceId;
-      child.userData.baseEmissive = 0x000000;
-    }
-  });
-
   return group;
 }
 
+function markInstance(root: THREE.Object3D, instanceId: string): void {
+  root.userData.instanceId = instanceId;
+  root.traverse((child) => {
+    child.userData.instanceId = instanceId;
+  });
+}
+
+function applySelection(root: THREE.Object3D, selectedInstanceId?: string): void {
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh)) {
+      return;
+    }
+
+    const materials = Array.isArray(object.material) ? object.material : [object.material];
+    const isSelected = object.userData.instanceId === selectedInstanceId;
+
+    for (const material of materials) {
+      if (!(material instanceof THREE.MeshStandardMaterial)) {
+        continue;
+      }
+
+      if (typeof material.userData.baseEmissive !== 'number') {
+        material.userData.baseEmissive = material.emissive.getHex();
+        material.userData.baseEmissiveIntensity = material.emissiveIntensity;
+      }
+
+      material.emissive.setHex(
+        isSelected ? 0xf5a524 : (material.userData.baseEmissive as number)
+      );
+      material.emissiveIntensity = isSelected
+        ? 0.68
+        : (material.userData.baseEmissiveIntensity as number);
+    }
+  });
+}
+
+function disposeObject(root: THREE.Object3D): void {
+  const geometries = new Set<THREE.BufferGeometry>();
+  const materials = new Set<THREE.Material>();
+  const textures = new Set<THREE.Texture>();
+
+  root.traverse((object) => {
+    if (!(object instanceof THREE.Mesh || object instanceof THREE.Line)) {
+      return;
+    }
+
+    geometries.add(object.geometry);
+    const objectMaterials = Array.isArray(object.material)
+      ? object.material
+      : [object.material];
+    objectMaterials.forEach((material) => materials.add(material));
+  });
+
+  materials.forEach((material) => {
+    Object.values(material).forEach((value) => {
+      if (value instanceof THREE.Texture) {
+        textures.add(value);
+      }
+    });
+  });
+
+  geometries.forEach((geometry) => geometry.dispose());
+  textures.forEach((texture) => texture.dispose());
+  materials.forEach((material) => material.dispose());
+}
+
 export function Viewport3D({
-  aircraft,
+  components,
   selectedInstanceId,
   showGrid = true,
+  showAxes = true,
   resetViewToken = 0,
   onSelectInstance,
-  onSceneError
+  onSceneError,
+  onSceneStatus
 }: Viewport3DProps) {
   const mountRef = useRef<HTMLDivElement>(null);
   const bundleRef = useRef<SceneBundle | null>(null);
   const selectRef = useRef(onSelectInstance);
   const errorRef = useRef(onSceneError);
+  const statusRef = useRef(onSceneStatus);
+  const selectedRef = useRef(selectedInstanceId);
   const [sceneError, setSceneError] = useState<string | null>(null);
 
   selectRef.current = onSelectInstance;
   errorRef.current = onSceneError;
+  statusRef.current = onSceneStatus;
+  selectedRef.current = selectedInstanceId;
 
   useEffect(() => {
     const container = mountRef.current;
@@ -187,6 +263,9 @@ export function Viewport3D({
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
     controls.dampingFactor = 0.06;
+    controls.enablePan = true;
+    controls.screenSpacePanning = true;
+    controls.enableZoom = true;
     controls.minDistance = 7;
     controls.maxDistance = 54;
     controls.maxPolarAngle = Math.PI * 0.92;
@@ -209,8 +288,14 @@ export function Viewport3D({
     const gridMaterial = grid.material as THREE.Material;
     gridMaterial.transparent = true;
     gridMaterial.opacity = 0.42;
-    grid.visible = true;
     scene.add(grid);
+
+    const axes = new THREE.AxesHelper(3.2);
+    axes.position.y = -3.14;
+    const axesMaterial = axes.material as THREE.Material;
+    axesMaterial.transparent = true;
+    axesMaterial.opacity = 0.62;
+    scene.add(axes);
 
     const pad = new THREE.Mesh(
       new THREE.RingGeometry(6.2, 6.24, 96),
@@ -226,9 +311,6 @@ export function Viewport3D({
     scene.add(pad);
 
     const aircraftGroup = new THREE.Group();
-    aircraft.components.forEach((component) => {
-      aircraftGroup.add(buildComponent(component));
-    });
     scene.add(aircraftGroup);
 
     let pointerStart = { x: 0, y: 0 };
@@ -283,7 +365,8 @@ export function Viewport3D({
       renderer,
       controls,
       aircraftGroup,
-      grid
+      grid,
+      axes
     };
 
     setSceneError(null);
@@ -296,21 +379,12 @@ export function Viewport3D({
       renderer.domElement.removeEventListener('pointerup', handlePointerUp);
       controls.dispose();
 
+      disposeObject(aircraftGroup);
       grid.geometry.dispose();
       gridMaterial.dispose();
+      (axes.material as THREE.Material).dispose();
       pad.geometry.dispose();
       (pad.material as THREE.Material).dispose();
-
-      scene.traverse((object) => {
-        if (object instanceof THREE.Mesh) {
-          object.geometry.dispose();
-          if (Array.isArray(object.material)) {
-            object.material.forEach((entry) => entry.dispose());
-          } else {
-            object.material.dispose();
-          }
-        }
-      });
 
       renderer.dispose();
       if (container.contains(renderer.domElement)) {
@@ -318,7 +392,7 @@ export function Viewport3D({
       }
       bundleRef.current = null;
     };
-  }, [aircraft]);
+  }, []);
 
   useEffect(() => {
     const bundle = bundleRef.current;
@@ -326,20 +400,115 @@ export function Viewport3D({
       return;
     }
 
-    bundle.aircraftGroup.traverse((object) => {
-      if (!(object instanceof THREE.Mesh)) {
-        return;
-      }
+    const total = components.length;
+    const withAsset = components.filter(
+      (component) => resolveGeometrySource(component).kind === 'asset'
+    ).length;
+    let settled = 0;
+    let failed = 0;
+    let cancelled = false;
 
-      const material = object.material;
-      if (!(material instanceof THREE.MeshStandardMaterial)) {
-        return;
-      }
+    const report = () => {
+      statusRef.current?.(
+        createSceneStatus({
+          total,
+          withAsset,
+          settled,
+          failed
+        })
+      );
+    };
 
-      const isSelected = object.userData.instanceId === selectedInstanceId;
-      material.emissive.setHex(isSelected ? 0xf5a524 : 0x000000);
-      material.emissiveIntensity = isSelected ? 0.68 : 0;
+    const loader = new GLTFLoader();
+    const aircraftGroup = bundle.aircraftGroup;
+
+    // Clear the previous render pass before building this one.
+    [...aircraftGroup.children].forEach((child) => {
+      aircraftGroup.remove(child);
+      disposeObject(child);
     });
+
+    report();
+
+    components.forEach((component) => {
+      const instanceGroup = new THREE.Group();
+      instanceGroup.name = component.displayName;
+      instanceGroup.position.set(
+        component.transform.position.x,
+        component.transform.position.y,
+        component.transform.position.z
+      );
+      instanceGroup.rotation.set(
+        component.transform.rotation.x,
+        component.transform.rotation.y,
+        component.transform.rotation.z
+      );
+      instanceGroup.scale.set(
+        component.transform.scale.x,
+        component.transform.scale.y,
+        component.transform.scale.z
+      );
+
+      const content = new THREE.Group();
+      const fallback = buildFallbackGeometry(component);
+      content.add(fallback);
+      markInstance(content, component.instanceId);
+      applySelection(content, selectedRef.current);
+      instanceGroup.add(content);
+      aircraftGroup.add(instanceGroup);
+
+      const source = resolveGeometrySource(component);
+      if (source.kind !== 'asset') {
+        return;
+      }
+
+      loader.load(
+        source.url,
+        (gltf) => {
+          if (cancelled) {
+            disposeObject(gltf.scene);
+            return;
+          }
+
+          disposeObject(content);
+          content.clear();
+          markInstance(gltf.scene, component.instanceId);
+          applySelection(gltf.scene, selectedRef.current);
+          content.add(gltf.scene);
+
+          settled += 1;
+          report();
+        },
+        undefined,
+        () => {
+          if (cancelled) {
+            return;
+          }
+
+          // The procedural stand-in remains in place.
+          failed += 1;
+          settled += 1;
+          report();
+        }
+      );
+    });
+
+    return () => {
+      cancelled = true;
+
+      [...aircraftGroup.children].forEach((child) => {
+        aircraftGroup.remove(child);
+        disposeObject(child);
+      });
+    };
+  }, [components]);
+
+  useEffect(() => {
+    const bundle = bundleRef.current;
+    if (!bundle) {
+      return;
+    }
+    applySelection(bundle.aircraftGroup, selectedInstanceId);
   }, [selectedInstanceId]);
 
   useEffect(() => {
@@ -349,6 +518,14 @@ export function Viewport3D({
     }
     bundle.grid.visible = showGrid;
   }, [showGrid]);
+
+  useEffect(() => {
+    const bundle = bundleRef.current;
+    if (!bundle) {
+      return;
+    }
+    bundle.axes.visible = showAxes;
+  }, [showAxes]);
 
   useEffect(() => {
     const bundle = bundleRef.current;
