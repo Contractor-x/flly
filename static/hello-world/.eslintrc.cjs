@@ -24,6 +24,15 @@ module.exports = {
     }
   },
   ignorePatterns: ['build/', 'node_modules/', 'vite.config.js'],
+  overrides: [
+    {
+      files: ['tests/**/*.mts'],
+      env: {
+        browser: false,
+        node: true
+      }
+    }
+  ],
   rules: {
     '@typescript-eslint/no-unused-vars': [
       'warn',
