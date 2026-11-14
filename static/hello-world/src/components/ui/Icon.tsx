@@ -16,6 +16,7 @@ export type IconName =
   | 'info'
   | 'trash'
   | 'grid'
+  | 'axes'
   | 'orbit'
   | 'wind'
   | 'link'
@@ -94,6 +95,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <path d="M4 4h16v16H4Z" />
       <path d="M4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16" />
+    </>
+  ),
+  axes: (
+    <>
+      <path d="M5 19V5M5 19h14M5 19l9-9" />
+      <path d="M5 5 3.4 7M5 5l1.6 2M19 19l-2-1.6M19 19l-2 1.6" />
     </>
   ),
   orbit: (
