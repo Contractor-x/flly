@@ -965,6 +965,64 @@ input:focus-visible,
   font-variant-numeric: tabular-nums;
 }
 
+.inspector__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 15px;
+}
+
+.mass-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mass-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 3px 8px;
+  width: 100%;
+  padding: 0;
+  text-align: left;
+  background: transparent;
+  border: 0;
+}
+
+.mass-row__name {
+  overflow: hidden;
+  font-size: 11.5px;
+  color: var(--ink-2);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mass-row__value {
+  font-size: 10.5px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.mass-row__bar {
+  grid-column: 1 / -1;
+  height: 3px;
+  overflow: hidden;
+  background: var(--paper-3);
+  border-radius: 999px;
+}
+
+.mass-row__fill {
+  display: block;
+  height: 100%;
+  background: var(--blue);
+  border-radius: inherit;
+}
+
+.mass-row:hover .mass-row__name,
+.mass-row[data-active="true"] .mass-row__name {
+  color: var(--blue-deep);
+}
+
 /* Badges */
 
 .badge {
