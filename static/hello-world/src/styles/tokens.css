@@ -1,0 +1,50 @@
+:root {
+  color-scheme: light;
+
+  /* Type */
+  --font-display: "Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif;
+  --font-ui: "Avenir Next", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Ink and paper */
+  --ink: #0b1d2a;
+  --ink-2: #203947;
+  --muted: #5d7482;
+  --faint: #8ca0aa;
+  --paper: #f3f7f7;
+  --paper-2: #e9f0f1;
+  --paper-3: #dde8ea;
+  --white: #ffffff;
+
+  /* Lines */
+  --line: rgba(11, 29, 42, 0.12);
+  --line-strong: rgba(11, 29, 42, 0.22);
+
+  /* Signals */
+  --blue: #1f6feb;
+  --blue-deep: #0f4aa6;
+  --blue-soft: #dfeaff;
+  --amber: #f5a524;
+  --amber-soft: #fff1d6;
+  --mint: #0f8f70;
+  --mint-soft: #d8f5ec;
+  --coral: #d93a3f;
+  --coral-soft: #ffe3e4;
+
+  /* Atmosphere */
+  --night: #061826;
+  --sky-1: #e9f8ff;
+  --sky-2: #b9e2f4;
+  --sky-3: #6aa9c7;
+
+  /* Shape and depth */
+  --radius-xs: 6px;
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --shadow-lift: 0 22px 60px -32px rgba(6, 24, 38, 0.5);
+  --shadow-panel: 0 14px 40px -30px rgba(6, 24, 38, 0.4);
+
+  /* Layout */
+  --rail-width: 84px;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
