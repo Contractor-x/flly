@@ -9,6 +9,7 @@ import { findOverride, type OverrideValue } from '../../domain/overrides';
 import type { CompatibilityReport } from '../../domain/compatibility';
 import { Badge, VerificationBadge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
+import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { CompatibilityList } from './CompatibilityList';
 import { OverrideEditor } from './OverrideEditor';
 
@@ -438,23 +439,28 @@ function AircraftSummary({
       <div className="fact-grid">
         <div className="fact">
           <span className="fact__label">Total mass</span>
-          <span className="fact__value">
-            {performance.totalMass.value.toLocaleString()}
-            <span className="fact__unit">{performance.totalMass.unit}</span>
+          <span className="fact__value" title={scalarTitle(performance.mass.totalMassKg)}>
+            {formatScalar(performance.mass.totalMassKg)}
+            <span className="fact__unit">{scalarUnit(performance.mass.totalMassKg)}</span>
           </span>
         </div>
         <div className="fact">
           <span className="fact__label">Weight</span>
-          <span className="fact__value">
-            {Math.round(performance.weight.value).toLocaleString()}
-            <span className="fact__unit">{performance.weight.unit}</span>
+          <span className="fact__value" title={scalarTitle(performance.mass.weightN)}>
+            {formatScalar(performance.mass.weightN)}
+            <span className="fact__unit">{scalarUnit(performance.mass.weightN)}</span>
           </span>
         </div>
         <div className="fact">
           <span className="fact__label">Centre of gravity x</span>
-          <span className="fact__value">
-            {performance.centreOfGravity.x.value.toFixed(2)}
-            <span className="fact__unit">{performance.centreOfGravity.x.unit}</span>
+          <span
+            className="fact__value"
+            title={scalarTitle(performance.mass.centreOfGravityM.x)}
+          >
+            {formatScalar(performance.mass.centreOfGravityM.x, 2)}
+            <span className="fact__unit">
+              {scalarUnit(performance.mass.centreOfGravityM.x)}
+            </span>
           </span>
         </div>
         <div className="fact">
