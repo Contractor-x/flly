@@ -1,21 +1,35 @@
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type {
   AircraftConfiguration,
+  CatalogueRecord,
   ComponentInstance,
-  ComponentRecord,
   Quantity
 } from '../../types/aerospace';
+import { findOverride, type OverrideValue } from '../../domain/overrides';
+import type { CompatibilityReport } from '../../domain/compatibility';
 import { Badge, VerificationBadge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
+import { CompatibilityList } from './CompatibilityList';
+import { OverrideEditor } from './OverrideEditor';
 
 interface InspectorPanelProps {
   aircraft: AircraftConfiguration;
   performance: CalculationResult;
-  selectedComponent?: ComponentRecord;
+  catalogue: CatalogueRecord[];
+  compatibility: CompatibilityReport;
+  selectedComponent?: CatalogueRecord;
   selectedInstance?: ComponentInstance;
-  onAddComponent: (component: ComponentRecord) => void;
+  onAddComponent: (component: CatalogueRecord) => void;
   onRemoveInstance: (instanceId: string) => void;
   onInspectInstance: (instanceId: string) => void;
+  onShowAircraft: () => void;
+  onApplyOverride: (
+    instanceId: string,
+    parameter: string,
+    value: OverrideValue,
+    reason: string
+  ) => string | undefined;
+  onRemoveOverride: (instanceId: string, parameter: string) => void;
 }
 
 function isQuantity(value: unknown): value is Quantity {
@@ -30,8 +44,9 @@ function isQuantity(value: unknown): value is Quantity {
 
 function formatProperty(value: unknown): string {
   if (isQuantity(value)) {
-    return `${value.value.toLocaleString()} ${value.unit}`;
+    return `${value.value.toLocaleString(undefined, { maximumFractionDigits: 3 })} ${value.unit}`;
   }
+
   return String(value);
 }
 
@@ -42,49 +57,77 @@ function categoryColor(category: string): string {
     engines: '#f5a524',
     'landing-gear': '#203947',
     'control-surfaces': '#0f8f70',
-    propellers: '#203947'
+    propellers: '#203947',
+    'fuel-systems': '#8f6f2a',
+    avionics: '#4a6fa8'
   };
   return palette[category] ?? '#6b8794';
+}
+
+function formatDate(value: string): string {
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString();
 }
 
 export function InspectorPanel({
   aircraft,
   performance,
+  catalogue,
+  compatibility,
   selectedComponent,
   selectedInstance,
   onAddComponent,
   onRemoveInstance,
-  onInspectInstance
+  onInspectInstance,
+  onShowAircraft,
+  onApplyOverride,
+  onRemoveOverride
 }: InspectorPanelProps) {
   const record = selectedComponent;
   const instance = selectedInstance;
   const title = panelTitle(record, instance);
   const subtitle = record?.name ?? aircraft.name;
+  const overrideCount = instance?.overrides?.length ?? 0;
 
   return (
     <aside className="inspector" aria-labelledby="inspector-title">
       <div className="inspector__head">
         <div>
+          {record || instance ? (
+            <button type="button" className="inspector__back" onClick={onShowAircraft}>
+              <Icon name="chevron-left" size={12} />
+              Aircraft summary
+            </button>
+          ) : null}
           <h2 className="inspector__title" id="inspector-title">
             {title}
           </h2>
           <p className="inspector__sub">{subtitle}</p>
         </div>
-        {record ? <VerificationBadge status={record.verificationStatus} /> : null}
+        <div className="inspector__badges">
+          {overrideCount > 0 ? <Badge tone="caution">Experimental</Badge> : null}
+          {record ? <VerificationBadge status={record.verificationStatus} /> : null}
+        </div>
       </div>
 
       <div className="inspector__body">
         {record ? (
           <RecordDetails
+            aircraft={aircraft}
+            catalogue={catalogue}
+            compatibility={compatibility}
             component={record}
             instance={instance}
             onAddComponent={onAddComponent}
             onRemoveInstance={onRemoveInstance}
+            onApplyOverride={onApplyOverride}
+            onRemoveOverride={onRemoveOverride}
           />
         ) : (
           <AircraftSummary
             aircraft={aircraft}
             performance={performance}
+            compatibility={compatibility}
             onInspectInstance={onInspectInstance}
           />
         )}
@@ -93,7 +136,7 @@ export function InspectorPanel({
   );
 }
 
-function panelTitle(record?: ComponentRecord, instance?: ComponentInstance): string {
+function panelTitle(record?: CatalogueRecord, instance?: ComponentInstance): string {
   if (instance) {
     return 'Installed part';
   }
@@ -104,20 +147,49 @@ function panelTitle(record?: ComponentRecord, instance?: ComponentInstance): str
 }
 
 function RecordDetails({
+  aircraft,
+  catalogue,
+  compatibility,
   component,
   instance,
   onAddComponent,
-  onRemoveInstance
+  onRemoveInstance,
+  onApplyOverride,
+  onRemoveOverride
 }: {
-  component: ComponentRecord;
+  aircraft: AircraftConfiguration;
+  catalogue: CatalogueRecord[];
+  compatibility: CompatibilityReport;
+  component: CatalogueRecord;
   instance?: ComponentInstance;
-  onAddComponent: (component: ComponentRecord) => void;
+  onAddComponent: (component: CatalogueRecord) => void;
   onRemoveInstance: (instanceId: string) => void;
+  onApplyOverride: (
+    instanceId: string,
+    parameter: string,
+    value: OverrideValue,
+    reason: string
+  ) => string | undefined;
+  onRemoveOverride: (instanceId: string, parameter: string) => void;
 }) {
   const dimensions = component.dimensions
     ? Object.entries(component.dimensions).filter(([, value]) => Boolean(value))
     : [];
   const properties = Object.entries(component.engineeringProperties);
+  const interfaces = component.attachments ?? [];
+  const instanceIssues = instance ? compatibility.forInstance(instance.instanceId) : [];
+  const parent = instance?.attachment
+    ? aircraft.components.find(
+        (entry) => entry.instanceId === instance.attachment?.parentInstanceId
+      )
+    : undefined;
+  const parentRecord = parent
+    ? catalogue.find((entry) => entry.id === parent.componentId)
+    : undefined;
+  const parentInterface =
+    parentRecord && instance?.attachment
+      ? parentRecord.attachments?.find((entry) => entry.id === instance.attachment?.interfaceId)
+      : undefined;
 
   return (
     <>
@@ -129,8 +201,8 @@ function RecordDetails({
           <div className="fact">
             <span className="fact__label">Mass</span>
             <span className="fact__value">
-              {component.mass.value.toLocaleString()}
-              <span className="fact__unit">{component.mass.unit}</span>
+              {(instance?.mass ?? component.mass).value.toLocaleString()}
+              <span className="fact__unit">{(instance?.mass ?? component.mass).unit}</span>
             </span>
           </div>
           <div className="fact">
@@ -139,26 +211,56 @@ function RecordDetails({
               {component.category.replace(/-/g, ' ')}
             </span>
           </div>
-          {instance ? (
-            <div className="fact">
-              <span className="fact__label">Position x</span>
-              <span className="fact__value">
-                {instance.position.x.toFixed(2)}
-                <span className="fact__unit">m</span>
-              </span>
-            </div>
-          ) : null}
-          {instance ? (
-            <div className="fact">
-              <span className="fact__label">Position y</span>
-              <span className="fact__value">
-                {instance.position.y.toFixed(2)}
-                <span className="fact__unit">m</span>
-              </span>
-            </div>
-          ) : null}
+          <div className="fact">
+            <span className="fact__label">Record version</span>
+            <span className="fact__value" style={{ fontSize: '12.5px' }}>
+              {component.recordVersion}
+            </span>
+          </div>
+          <div className="fact">
+            <span className="fact__label">Interfaces</span>
+            <span className="fact__value">{interfaces.length}</span>
+          </div>
         </div>
       </div>
+
+      {instance ? (
+        <div className="inspector__section">
+          <h3 className="inspector__section-title">Attachment</h3>
+          {instance.attachment ? (
+            <>
+              <div className="kv">
+                <span className="kv__key">Parent</span>
+                <span className="kv__value">{parent?.name ?? 'Missing parent'}</span>
+              </div>
+              <div className="kv">
+                <span className="kv__key">Interface</span>
+                <span className="kv__value">
+                  {parentInterface?.label ?? instance.attachment.interfaceId}
+                </span>
+              </div>
+              <div className="kv">
+                <span className="kv__key">Interface ID</span>
+                <span className="kv__value kv__value--code">
+                  {instance.attachment.interfaceId}
+                </span>
+              </div>
+            </>
+          ) : (
+            <p className="provenance">
+              This part has no attachment interface. It sits at a default position in the body
+              frame.
+            </p>
+          )}
+          <div className="kv">
+            <span className="kv__key">Position</span>
+            <span className="kv__value kv__value--code">
+              x {instance.position.x.toFixed(2)} · y {instance.position.y.toFixed(2)} · z{' '}
+              {instance.position.z.toFixed(2)} m
+            </span>
+          </div>
+        </div>
+      ) : null}
 
       {dimensions.length > 0 ? (
         <div className="inspector__section">
@@ -175,37 +277,118 @@ function RecordDetails({
       <div className="inspector__section">
         <h3 className="inspector__section-title">Engineering properties</h3>
         {properties.length > 0 ? (
-          properties.map(([key, value]) => (
-            <div className="kv" key={key}>
-              <span className="kv__key">{key}</span>
-              <span className="kv__value">{formatProperty(value)}</span>
-            </div>
-          ))
+          properties.map(([key, value]) => {
+            const override = instance ? findOverride(instance, key) : undefined;
+            return (
+              <div className="kv" key={key} data-overridden={Boolean(override)}>
+                <span className="kv__key">{key}</span>
+                <span className="kv__value">
+                  {override ? (
+                    <>
+                      <s className="kv__original">{formatProperty(override.originalValue)}</s>
+                      <strong>{formatProperty(override.overrideValue)}</strong>
+                    </>
+                  ) : (
+                    formatProperty(value)
+                  )}
+                </span>
+              </div>
+            );
+          })
         ) : (
           <p className="provenance">No engineering properties recorded yet.</p>
         )}
       </div>
 
+      {interfaces.length > 0 ? (
+        <div className="inspector__section">
+          <h3 className="inspector__section-title">Attachment interfaces</h3>
+          {interfaces.map((attachment) => (
+            <div className="kv" key={attachment.id}>
+              <span className="kv__key">{attachment.label}</span>
+              <span className="kv__value kv__value--code">{attachment.kind}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
       <div className="inspector__section">
         <h3 className="inspector__section-title">Provenance</h3>
         {component.provenance && component.provenance.length > 0 ? (
           component.provenance.map((source) => (
-            <p className="provenance" key={source.sourceId}>
-              <strong>{source.sourceTitle}</strong>
-              <br />
-              {source.organization ?? 'Organization not recorded'}
-              <br />
+            <div className="source" key={source.sourceId}>
+              <p className="provenance">
+                <strong>{source.sourceTitle}</strong>
+                <br />
+                {source.organization ?? 'Organization not recorded'}
+                {source.publicationDate ? ` · ${source.publicationDate}` : ''}
+              </p>
               <VerificationBadge status={source.verificationStatus} />
-            </p>
+              {source.notes ? <p className="source__notes">{source.notes}</p> : null}
+            </div>
           ))
         ) : (
           <p className="provenance">No source has been attached to this record.</p>
         )}
-        <p className="provenance-note">
-          Seed preview only. Phase 03 replaces these records with provenance-verified catalogue
-          data.
-        </p>
       </div>
+
+      {component.licensing || (component.corrections && component.corrections.length > 0) ? (
+        <div className="inspector__section">
+          <h3 className="inspector__section-title">Record stewardship</h3>
+          {component.licensing ? (
+            <>
+              <div className="kv">
+                <span className="kv__key">Licence</span>
+                <span className="kv__value">{component.licensing.license}</span>
+              </div>
+              <div className="kv">
+                <span className="kv__key">Redistribution</span>
+                <span className="kv__value">{component.licensing.redistribution}</span>
+              </div>
+              {component.licensing.attribution ? (
+                <p className="source__notes">{component.licensing.attribution}</p>
+              ) : null}
+            </>
+          ) : null}
+          {(component.corrections ?? []).map((correction) => (
+            <div className="correction" key={`${correction.date}:${correction.summary}`}>
+              <span className="correction__date">{formatDate(correction.date)}</span>
+              <p className="correction__summary">{correction.summary}</p>
+              {correction.previousValue || correction.newValue ? (
+                <p className="correction__change">
+                  {correction.previousValue ?? '—'} → {correction.newValue ?? '—'}
+                </p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {instance ? (
+        <div className="inspector__section">
+          <h3 className="inspector__section-title">Compatibility</h3>
+          <CompatibilityList
+            issues={instanceIssues}
+            emptyLabel="This part is compatible with the current configuration."
+          />
+        </div>
+      ) : null}
+
+      {instance ? (
+        <OverrideEditor
+          record={component}
+          instance={instance}
+          onApply={(parameter, value, reason) =>
+            onApplyOverride(instance.instanceId, parameter, value, reason)
+          }
+          onRemove={(parameter) => onRemoveOverride(instance.instanceId, parameter)}
+        />
+      ) : (
+        <p className="provenance-note">
+          Add this part to the aircraft to record experimental overrides. The catalogue record
+          itself is never edited.
+        </p>
+      )}
 
       <div className="inspector__actions">
         {instance ? (
@@ -235,13 +418,20 @@ function RecordDetails({
 function AircraftSummary({
   aircraft,
   performance,
+  compatibility,
   onInspectInstance
 }: {
   aircraft: AircraftConfiguration;
   performance: CalculationResult;
+  compatibility: CompatibilityReport;
   onInspectInstance: (instanceId: string) => void;
 }) {
   const totalMass = aircraft.components.reduce((sum, item) => sum + item.mass.value, 0);
+  const nameCounts = aircraft.components.reduce((counts, item) => {
+    counts.set(item.name, (counts.get(item.name) ?? 0) + 1);
+    return counts;
+  }, new Map<string, number>());
+  const nameSeen = new Map<string, number>();
 
   return (
     <>
@@ -279,15 +469,20 @@ function AircraftSummary({
           <div className="mass-list">
             {aircraft.components.map((item) => {
               const share = totalMass > 0 ? (item.mass.value / totalMass) * 100 : 0;
+              const occurrence = (nameSeen.get(item.name) ?? 0) + 1;
+              nameSeen.set(item.name, occurrence);
+              const label =
+                (nameCounts.get(item.name) ?? 1) > 1 ? `${item.name} · ${occurrence}` : item.name;
+
               return (
                 <button
                   type="button"
                   className="mass-row"
                   key={item.instanceId}
                   onClick={() => onInspectInstance(item.instanceId)}
-                  aria-label={`Inspect ${item.name}`}
+                  aria-label={`Inspect ${label}`}
                 >
-                  <span className="mass-row__name">{item.name}</span>
+                  <span className="mass-row__name">{label}</span>
                   <span className="mass-row__value">{share.toFixed(0)}%</span>
                   <span className="mass-row__bar" aria-hidden="true">
                     <span
@@ -305,10 +500,28 @@ function AircraftSummary({
       </div>
 
       <div className="inspector__section">
+        <div className="section-head">
+          <h3 className="inspector__section-title">Compatibility</h3>
+          <span className="section-head__meta">
+            {compatibility.errors} errors · {compatibility.warnings} warnings
+          </span>
+        </div>
+        <CompatibilityList
+          issues={compatibility.issues}
+          limit={6}
+          onInspect={onInspectInstance}
+        />
+      </div>
+
+      <div className="inspector__section">
         <h3 className="inspector__section-title">Configuration</h3>
         <div className="kv">
-          <span className="kv__key">Version</span>
+          <span className="kv__key">Revision</span>
           <span className="kv__value">{aircraft.version}</span>
+        </div>
+        <div className="kv">
+          <span className="kv__key">Schema</span>
+          <span className="kv__value">v{aircraft.schemaVersion}</span>
         </div>
         <div className="kv">
           <span className="kv__key">Coordinate frame</span>
