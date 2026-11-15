@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { AircraftConfiguration } from '../../types/aerospace';
+import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { Viewport3D } from '../../engine/scene/Viewport3D';
 import { toViewportComponents } from '../../engine/scene/aircraftToViewport';
 import type { SceneStatus } from '../../engine/scene/viewportContract';
@@ -11,10 +12,6 @@ interface ViewportStageProps {
   performance: CalculationResult;
   selectedInstanceId?: string;
   onSelectInstance: (instanceId: string) => void;
-}
-
-function formatNumber(value: number): string {
-  return Math.round(value).toLocaleString();
 }
 
 function statusMessage(status: SceneStatus | null): string {
@@ -135,26 +132,41 @@ export function ViewportStage({
         <div className="hud">
           <div className="hud__cell">
             <span className="hud__label">Mass</span>
-            <span className="hud__value">
-              {formatNumber(performance.totalMass.value)} {performance.totalMass.unit}
+            <span
+              className="hud__value"
+              title={scalarTitle(performance.mass.totalMassKg)}
+            >
+              {formatScalar(performance.mass.totalMassKg)} {scalarUnit(performance.mass.totalMassKg)}
             </span>
           </div>
           <div className="hud__cell">
             <span className="hud__label">Lift</span>
-            <span className="hud__value">
-              {formatNumber(performance.lift.value)} {performance.lift.unit}
+            <span
+              className="hud__value"
+              title={scalarTitle(performance.aerodynamics.liftN)}
+            >
+              {formatScalar(performance.aerodynamics.liftN)}{' '}
+              {scalarUnit(performance.aerodynamics.liftN)}
             </span>
           </div>
           <div className="hud__cell">
             <span className="hud__label">Thrust</span>
-            <span className="hud__value">
-              {formatNumber(performance.thrust.value)} {performance.thrust.unit}
+            <span
+              className="hud__value"
+              title={scalarTitle(performance.propulsion.thrustN)}
+            >
+              {formatScalar(performance.propulsion.thrustN)}{' '}
+              {scalarUnit(performance.propulsion.thrustN)}
             </span>
           </div>
           <div className="hud__cell">
             <span className="hud__label">CG x</span>
-            <span className="hud__value">
-              {performance.centreOfGravity.x.value.toFixed(2)} {performance.centreOfGravity.x.unit}
+            <span
+              className="hud__value"
+              title={scalarTitle(performance.mass.centreOfGravityM.x)}
+            >
+              {formatScalar(performance.mass.centreOfGravityM.x, 2)}{' '}
+              {scalarUnit(performance.mass.centreOfGravityM.x)}
             </span>
           </div>
         </div>
