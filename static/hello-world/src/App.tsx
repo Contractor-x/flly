@@ -107,7 +107,7 @@ export default function App() {
   }, [notice]);
 
   const performance: CalculationResult = useMemo(
-    () => calculateAircraftPerformance(aircraft),
+    () => calculateAircraftPerformance(aircraft, SEED_CATALOGUE),
     [aircraft]
   );
 
@@ -263,7 +263,7 @@ export default function App() {
     if (aircraft.components.length === 0) {
       return;
     }
-    setSimulationResult(runDeterministicSimulation(aircraft));
+    setSimulationResult(runDeterministicSimulation(aircraft, SEED_CATALOGUE));
     setActiveView('flight');
   };
 
