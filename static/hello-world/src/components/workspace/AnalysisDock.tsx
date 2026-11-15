@@ -3,6 +3,7 @@ import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { SimulationRunResult } from '../../engine/simulationEngine';
 import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
+import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { DiagnosticList } from '../analysis/DiagnosticList';
 
 interface AnalysisDockProps {
@@ -79,24 +80,79 @@ export function AnalysisDock({ performance, simulationResult, canRun, onRun }: A
 
 function Metrics({ performance }: { performance: CalculationResult }) {
   const items = [
-    { label: 'Total mass', value: performance.totalMass.value, unit: performance.totalMass.unit },
-    { label: 'Lift', value: performance.lift.value, unit: performance.lift.unit },
-    { label: 'Drag', value: performance.drag.value, unit: performance.drag.unit },
-    { label: 'Net force', value: performance.netForce.value, unit: performance.netForce.unit }
+    { label: 'Total mass', value: performance.mass.totalMassKg },
+    { label: 'Lift', value: performance.aerodynamics.liftN },
+    { label: 'Drag', value: performance.aerodynamics.dragN },
+    { label: 'Net force', value: performance.forceBalance.netLongitudinalForceN }
   ];
 
+  const statusLabel =
+    performance.status === 'ok'
+      ? 'Inputs valid'
+      : performance.status === 'partial'
+        ? 'Warnings'
+        : 'Blocking issues';
+
+  const { condition } = performance;
+
   return (
-    <div className="metrics">
-      {items.map((item) => (
-        <div className="metric" key={item.label}>
-          <span className="metric__label">{item.label}</span>
-          <span className="metric__value">
-            {Math.round(item.value).toLocaleString()}
-            <span className="metric__unit">{item.unit}</span>
-          </span>
-        </div>
-      ))}
-    </div>
+    <>
+      <div className="metrics">
+        {items.map((item) => (
+          <div className="metric" key={item.label}>
+            <span className="metric__label">{item.label}</span>
+            <span className="metric__value" title={scalarTitle(item.value)}>
+              {formatScalar(item.value)}
+              <span className="metric__unit">{scalarUnit(item.value)}</span>
+            </span>
+          </div>
+        ))}
+      </div>
+
+      <p className="analysis__condition">
+        <span className="analysis__status" data-status={performance.status}>
+          {statusLabel}
+        </span>
+        Nominal condition · {condition.airspeedMs} m/s · {condition.angleOfAttackDeg}° AoA ·{' '}
+        {Math.round(condition.throttle * 100)}% throttle · {condition.altitudeM} m
+      </p>
+
+      {performance.issues.length > 0 ? (
+        <p className="analysis__note">
+          {performance.issues[0].message}
+          {performance.issues.length > 1
+            ? ` (+${performance.issues.length - 1} more ${
+                performance.issues.length - 1 === 1 ? 'issue' : 'issues'
+              })`
+            : ''}
+        </p>
+      ) : null}
+
+      <details className="basis">
+        <summary>Calculation basis</summary>
+        <p className="basis__intro">
+          Unrounded values from the deterministic engineering core. Equations, inputs, and
+          assumptions are listed so every number can be traced.
+        </p>
+        <ul className="basis__list">
+          {performance.provenance.map((entry) => (
+            <li key={entry.id}>
+              <strong>{entry.label}</strong>
+              <code>{entry.equation}</code>
+            </li>
+          ))}
+        </ul>
+        <p className="basis__intro">Model assumptions</p>
+        <ul className="basis__list">
+          {performance.assumptions.map((assumption) => (
+            <li key={assumption.id}>
+              <strong>{assumption.statement}</strong>
+              <span>{assumption.basis}</span>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
   );
 }
 
