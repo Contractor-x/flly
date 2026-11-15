@@ -2389,3 +2389,100 @@ input:focus-visible,
     display: none;
   }
 }
+
+/* Phase 04 — engineering analysis basis */
+
+.analysis__condition {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0 0;
+  font-size: 10.5px;
+  letter-spacing: 0.01em;
+  color: var(--muted);
+}
+
+.analysis__status {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-radius: 999px;
+}
+
+.analysis__status[data-status="ok"] {
+  color: var(--mint);
+  background: var(--mint-soft);
+}
+
+.analysis__status[data-status="partial"] {
+  color: #7a4a00;
+  background: var(--amber-soft);
+}
+
+.analysis__status[data-status="invalid"] {
+  color: #8d1f24;
+  background: var(--coral-soft);
+}
+
+.basis {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.basis > summary {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--blue-deep);
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.basis__intro {
+  margin: 9px 0 0;
+  font-size: 10.5px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
+.basis__list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 0;
+  margin: 8px 0 0;
+  list-style: none;
+}
+
+.basis__list li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.basis__list strong {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.basis__list code {
+  font-family: ui-monospace, "SFMono-Regular", "Menlo", monospace;
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.basis__list span {
+  color: var(--muted);
+}
