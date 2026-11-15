@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
-import { INITIAL_AIRCRAFT, SEED_COMPONENTS } from './data/seedCatalogue';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { SEED_CATALOGUE, createInitialAircraft } from './data/seedCatalogue';
 import type {
   AircraftConfiguration,
-  ComponentInstance,
-  ComponentRecord
+  CatalogueRecord,
+  ComponentInstance
 } from './types/aerospace';
 import {
   calculateAircraftPerformance,
@@ -13,17 +13,40 @@ import {
   runDeterministicSimulation,
   type SimulationRunResult
 } from './engine/simulationEngine';
+import {
+  addComponent,
+  removeComponentWithReport,
+  replaceInstance
+} from './domain/configuration';
+import { checkCompatibility } from './domain/compatibility';
+import { applyOverride, removeOverride, type OverrideValue } from './domain/overrides';
+import {
+  deleteConfiguration,
+  listSavedConfigurations,
+  loadConfiguration,
+  parseConfiguration,
+  saveConfiguration,
+  serializeConfiguration,
+  type SavedConfigurationSummary,
+  type StorageLike
+} from './domain/serialization';
 import { Sidebar } from './components/layout/Sidebar';
 import { TopBar } from './components/layout/TopBar';
 import { CataloguePanel } from './components/workspace/CataloguePanel';
 import { ViewportStage } from './components/workspace/ViewportStage';
 import { InspectorPanel } from './components/workspace/InspectorPanel';
 import { AnalysisDock } from './components/workspace/AnalysisDock';
+import { ConfigurationDialog } from './components/workspace/ConfigurationDialog';
 import { FlightView } from './components/views/FlightView';
 import { DiagnosticsView } from './components/views/DiagnosticsView';
 import { NotesView } from './components/views/NotesView';
 import { JiraView } from './components/views/JiraView';
 import type { ConnectionState, WorkspaceView } from './app/workspace';
+
+interface Notice {
+  id: number;
+  text: string;
+}
 
 function createInstanceId(): string {
   if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
@@ -32,34 +55,64 @@ function createInstanceId(): string {
   return `inst-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }
 
-function centreOfGravity(components: ComponentInstance[]) {
-  const totalMass = components.reduce((sum, component) => sum + component.mass.value, 0);
-  const moment = components.reduce(
-    (sum, component) => ({
-      x: sum.x + component.mass.value * component.position.x,
-      y: sum.y + component.mass.value * component.position.y,
-      z: sum.z + component.mass.value * component.position.z
-    }),
-    { x: 0, y: 0, z: 0 }
-  );
+/**
+ * Browser storage is probed rather than assumed: private windows and embedded
+ * frames can expose localStorage and still refuse writes.
+ */
+function browserStorage(): StorageLike | null {
+  try {
+    if (typeof window === 'undefined') {
+      return null;
+    }
 
-  return {
-    x: { value: totalMass > 0 ? moment.x / totalMass : 0, unit: 'm' },
-    y: { value: totalMass > 0 ? moment.y / totalMass : 0, unit: 'm' },
-    z: { value: totalMass > 0 ? moment.z / totalMass : 0, unit: 'm' }
-  };
+    const storage = window.localStorage;
+    const probe = '__flly_storage_probe__';
+    storage.setItem(probe, '1');
+    storage.removeItem(probe);
+    return storage;
+  } catch {
+    return null;
+  }
 }
 
 export default function App() {
+  const storage = useMemo(browserStorage, []);
   const [activeView, setActiveView] = useState<WorkspaceView>('assembly');
-  const [aircraft, setAircraft] = useState<AircraftConfiguration>(INITIAL_AIRCRAFT);
+  const [aircraft, setAircraft] = useState<AircraftConfiguration>(() => createInitialAircraft());
   const [selectedComponentId, setSelectedComponentId] = useState<string>();
   const [selectedInstanceId, setSelectedInstanceId] = useState<string>();
   const [simulationResult, setSimulationResult] = useState<SimulationRunResult | null>(null);
   const [connection, setConnection] = useState<ConnectionState>('connecting');
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [saved, setSaved] = useState<SavedConfigurationSummary[]>(() =>
+    storage ? listSavedConfigurations(storage) : []
+  );
+  const [savedAt, setSavedAt] = useState<string>();
+  const [draft, setDraft] = useState(false);
+  const [notice, setNotice] = useState<Notice | null>(null);
+  const noticeId = useRef(0);
+
+  const showNotice = (text: string) => {
+    noticeId.current += 1;
+    setNotice({ id: noticeId.current, text });
+  };
+
+  useEffect(() => {
+    if (!notice) {
+      return;
+    }
+
+    const timer = window.setTimeout(() => setNotice(null), 6500);
+    return () => window.clearTimeout(timer);
+  }, [notice]);
 
   const performance: CalculationResult = useMemo(
     () => calculateAircraftPerformance(aircraft),
+    [aircraft]
+  );
+
+  const compatibility = useMemo(
+    () => checkCompatibility(aircraft, SEED_CATALOGUE),
     [aircraft]
   );
 
@@ -70,7 +123,7 @@ export default function App() {
   const selectedRecord = useMemo(() => {
     const componentId = selectedInstance?.componentId ?? selectedComponentId;
     return componentId
-      ? SEED_COMPONENTS.find((component) => component.id === componentId)
+      ? SEED_CATALOGUE.find((component) => component.id === componentId)
       : undefined;
   }, [selectedComponentId, selectedInstance]);
 
@@ -100,58 +153,109 @@ export default function App() {
     };
   }, []);
 
-  const applyComponents = (nextComponents: ComponentInstance[]) => {
-    const totalMass = nextComponents.reduce(
-      (sum, component) => sum + component.mass.value,
-      0
-    );
-
-    setAircraft((current) => ({
-      ...current,
-      components: nextComponents,
-      totalMass: { value: totalMass, unit: 'kg' },
-      centreOfGravity: centreOfGravity(nextComponents),
-      updatedAt: new Date().toISOString()
-    }));
+  const commit = (next: AircraftConfiguration) => {
+    setAircraft(next);
     setSimulationResult(null);
+    setDraft(true);
   };
 
-  const handleAddComponent = (component: ComponentRecord) => {
-    const instance: ComponentInstance = {
-      instanceId: createInstanceId(),
-      componentId: component.id,
-      name: component.name,
-      category: component.category,
-      mass: component.mass,
-      position: {
-        x: Number(((Math.random() - 0.5) * 4).toFixed(2)),
-        y: 0,
-        z: Number(((Math.random() - 0.5) * 2).toFixed(2))
-      },
-      overrides: []
-    };
+  const handleAddComponent = (component: CatalogueRecord) => {
+    const result = addComponent({
+      configuration: aircraft,
+      record: component,
+      catalogue: SEED_CATALOGUE,
+      instanceId: createInstanceId()
+    });
 
-    applyComponents([...aircraft.components, instance]);
+    commit(result.configuration);
     setSelectedComponentId(undefined);
-    setSelectedInstanceId(instance.instanceId);
+    setSelectedInstanceId(result.instance.instanceId);
+    showNotice(
+      result.warning ??
+        `${component.name} added to revision ${result.configuration.version}.`
+    );
   };
 
   const handleRemoveInstance = (instanceId: string) => {
-    applyComponents(
-      aircraft.components.filter((component) => component.instanceId !== instanceId)
+    const target = aircraft.components.find(
+      (component) => component.instanceId === instanceId
     );
-    if (selectedInstanceId === instanceId) {
+    const { configuration, removed } = removeComponentWithReport(aircraft, instanceId);
+
+    commit(configuration);
+    if (
+      selectedInstanceId &&
+      removed.some((component) => component.instanceId === selectedInstanceId)
+    ) {
       setSelectedInstanceId(undefined);
+      setSelectedComponentId(undefined);
     }
+
+    const attached = removed.length - 1;
+    showNotice(
+      attached > 0
+        ? `${target?.name ?? 'Part'} removed with ${attached} attached ${
+            attached === 1 ? 'part' : 'parts'
+          }.`
+        : `${target?.name ?? 'Part'} removed.`
+    );
   };
 
-  const handleSelectComponent = (component: ComponentRecord) => {
+  const handleApplyOverride = (
+    instanceId: string,
+    parameter: string,
+    value: OverrideValue,
+    reason: string
+  ): string | undefined => {
+    const instance = aircraft.components.find(
+      (component) => component.instanceId === instanceId
+    );
+    const record = instance
+      ? SEED_CATALOGUE.find((entry) => entry.id === instance.componentId)
+      : undefined;
+
+    if (!instance || !record) {
+      return 'The part or its catalogue record is unavailable.';
+    }
+
+    const result = applyOverride({ instance, record, parameter, value, reason });
+    if (!result.ok) {
+      return result.error;
+    }
+
+    commit(replaceInstance(aircraft, result.instance));
+    showNotice(`Override recorded for ${parameter}. The catalogue record is unchanged.`);
+    return undefined;
+  };
+
+  const handleRemoveOverride = (instanceId: string, parameter: string) => {
+    const instance: ComponentInstance | undefined = aircraft.components.find(
+      (component) => component.instanceId === instanceId
+    );
+    const record = instance
+      ? SEED_CATALOGUE.find((entry) => entry.id === instance.componentId)
+      : undefined;
+
+    if (!instance) {
+      return;
+    }
+
+    commit(replaceInstance(aircraft, removeOverride(instance, parameter, record)));
+    showNotice('Override removed. The catalogue value is restored.');
+  };
+
+  const handleSelectComponent = (component: CatalogueRecord) => {
     setSelectedComponentId(component.id);
     setSelectedInstanceId(undefined);
   };
 
   const handleInspectInstance = (instanceId: string) => {
     setSelectedInstanceId(instanceId);
+    setSelectedComponentId(undefined);
+  };
+
+  const handleShowAircraft = () => {
+    setSelectedInstanceId(undefined);
     setSelectedComponentId(undefined);
   };
 
@@ -164,19 +268,108 @@ export default function App() {
   };
 
   const handleReset = () => {
-    setAircraft({
-      ...INITIAL_AIRCRAFT,
-      components: INITIAL_AIRCRAFT.components.map((component) => ({
-        ...component,
-        mass: { ...component.mass },
-        position: { ...component.position },
-        overrides: component.overrides ? [...component.overrides] : []
-      }))
-    });
+    setAircraft(createInitialAircraft());
     setSelectedComponentId(undefined);
     setSelectedInstanceId(undefined);
     setSimulationResult(null);
     setActiveView('assembly');
+    setDraft(false);
+    setSavedAt(undefined);
+    setDialogOpen(false);
+    showNotice('Reset to the baseline configuration.');
+  };
+
+  const handleSave = () => {
+    if (!storage) {
+      showNotice('Browser storage is unavailable. Export JSON instead.');
+      return;
+    }
+
+    const result = saveConfiguration(storage, aircraft);
+    if (!result.ok) {
+      showNotice(result.error);
+      return;
+    }
+
+    setSaved(listSavedConfigurations(storage));
+    setSavedAt(result.summary.savedAt);
+    setDraft(false);
+    showNotice(`Saved revision ${result.summary.version} in this browser.`);
+  };
+
+  const handleLoad = (id: string) => {
+    if (!storage) {
+      return;
+    }
+
+    const result = loadConfiguration(storage, id);
+    if (!result.ok) {
+      showNotice(result.errors[0]);
+      return;
+    }
+
+    setAircraft(result.configuration);
+    setSavedAt(saved.find((entry) => entry.id === id)?.savedAt);
+    setDraft(false);
+    setSelectedComponentId(undefined);
+    setSelectedInstanceId(undefined);
+    setSimulationResult(null);
+    setDialogOpen(false);
+    showNotice(
+      result.warnings[0] ??
+        `Loaded ${result.configuration.name} revision ${result.configuration.version}.`
+    );
+  };
+
+  const handleDeleteSaved = (id: string) => {
+    if (!storage) {
+      return;
+    }
+
+    const deleted = deleteConfiguration(storage, id);
+    setSaved(listSavedConfigurations(storage));
+    showNotice(deleted ? 'Saved revision deleted.' : 'The saved revision could not be deleted.');
+  };
+
+  const handleExport = () => {
+    const blob = new Blob([serializeConfiguration(aircraft)], {
+      type: 'application/json'
+    });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = `${aircraft.id}-revision-${aircraft.version}.json`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
+    showNotice('Configuration exported as JSON.');
+  };
+
+  const handleImport = async (file: File) => {
+    try {
+      const text = await file.text();
+      const result = parseConfiguration(text);
+
+      if (!result.ok) {
+        showNotice(`Import failed: ${result.errors[0]}`);
+        return;
+      }
+
+      setAircraft(result.configuration);
+      setDraft(true);
+      setSavedAt(undefined);
+      setSelectedComponentId(undefined);
+      setSelectedInstanceId(undefined);
+      setSimulationResult(null);
+      setDialogOpen(false);
+      showNotice(
+        result.warnings[0] ??
+          `Imported ${result.configuration.name} revision ${result.configuration.version}. Save it to keep a browser copy.`
+      );
+    } catch {
+      showNotice('The selected file could not be read.');
+    }
   };
 
   const canRun = aircraft.components.length > 0;
@@ -189,11 +382,16 @@ export default function App() {
         <TopBar
           name={aircraft.name}
           description={aircraft.description}
+          version={aircraft.version}
           componentCount={aircraft.components.length}
           totalMassLabel={`${aircraft.totalMass.value.toLocaleString()} ${aircraft.totalMass.unit}`}
           connection={connection}
+          errors={compatibility.errors}
+          warnings={compatibility.warnings}
+          draft={draft}
           hasRun={simulationResult !== null}
           canRun={canRun}
+          onOpenConfigurations={() => setDialogOpen(true)}
           onReset={handleReset}
           onRun={handleRun}
         />
@@ -201,7 +399,7 @@ export default function App() {
         {activeView === 'assembly' ? (
           <div className="workspace">
             <CataloguePanel
-              components={SEED_COMPONENTS}
+              components={SEED_CATALOGUE}
               selectedComponentId={selectedRecord?.id}
               onSelect={handleSelectComponent}
               onAdd={handleAddComponent}
@@ -217,11 +415,16 @@ export default function App() {
             <InspectorPanel
               aircraft={aircraft}
               performance={performance}
+              catalogue={SEED_CATALOGUE}
+              compatibility={compatibility}
               selectedComponent={selectedRecord}
               selectedInstance={selectedInstance}
               onAddComponent={handleAddComponent}
               onRemoveInstance={handleRemoveInstance}
               onInspectInstance={handleInspectInstance}
+              onShowAircraft={handleShowAircraft}
+              onApplyOverride={handleApplyOverride}
+              onRemoveOverride={handleRemoveOverride}
             />
 
             <AnalysisDock
@@ -251,6 +454,28 @@ export default function App() {
           <JiraView />
         )}
       </div>
+
+      <ConfigurationDialog
+        open={dialogOpen}
+        aircraft={aircraft}
+        saved={saved}
+        savedAt={savedAt}
+        draft={draft}
+        storageAvailable={storage !== null}
+        onClose={() => setDialogOpen(false)}
+        onSave={handleSave}
+        onLoad={handleLoad}
+        onDelete={handleDeleteSaved}
+        onExport={handleExport}
+        onImport={handleImport}
+        onReset={handleReset}
+      />
+
+      {notice ? (
+        <div className="toast" role="status" aria-live="polite" key={notice.id}>
+          {notice.text}
+        </div>
+      ) : null}
     </div>
   );
 }
