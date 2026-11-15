@@ -1,26 +1,28 @@
 import { useDeferredValue, useMemo, useState } from 'react';
-import type { ComponentRecord } from '../../types/aerospace';
+import type { CatalogueRecord, ComponentCategory, VerificationStatus } from '../../types/aerospace';
+import { COMPONENT_CATEGORIES } from '../../types/aerospace';
+import { searchCatalogue } from '../../domain/catalogue';
 import { Badge, VerificationBadge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 
 interface CataloguePanelProps {
-  components: ComponentRecord[];
+  components: CatalogueRecord[];
   selectedComponentId?: string;
-  onSelect: (component: ComponentRecord) => void;
-  onAdd: (component: ComponentRecord) => void;
+  onSelect: (component: CatalogueRecord) => void;
+  onAdd: (component: CatalogueRecord) => void;
 }
 
-const categories = [
-  'all',
-  'wings',
-  'fuselage',
-  'engines',
-  'landing-gear',
-  'control-surfaces',
-  'propellers',
-  'fuel-systems',
-  'avionics'
-] as const;
+const PAGE_SIZE = 6;
+
+const verificationOptions: Array<{ value: VerificationStatus | 'all'; label: string }> = [
+  { value: 'all', label: 'Any provenance' },
+  { value: 'verified', label: 'Verified' },
+  { value: 'manufacturer-published', label: 'Manufacturer published' },
+  { value: 'secondary-source', label: 'Secondary source' },
+  { value: 'estimated', label: 'Estimated' },
+  { value: 'experimental', label: 'Experimental' },
+  { value: 'unverified', label: 'Unverified' }
+];
 
 function formatCategory(category: string): string {
   return category.charAt(0).toUpperCase() + category.slice(1).replace(/-/g, ' ');
@@ -33,27 +35,28 @@ export function CataloguePanel({
   onAdd
 }: CataloguePanelProps) {
   const [query, setQuery] = useState('');
-  const [category, setCategory] = useState<(typeof categories)[number]>('all');
+  const [category, setCategory] = useState<ComponentCategory | 'all'>('all');
+  const [verification, setVerification] = useState<VerificationStatus | 'all'>('all');
+  const [page, setPage] = useState(1);
   const deferredQuery = useDeferredValue(query);
 
-  const visibleComponents = useMemo(() => {
-    const needle = deferredQuery.trim().toLowerCase();
+  const result = useMemo(
+    () =>
+      searchCatalogue(components, {
+        text: deferredQuery,
+        category,
+        verification,
+        page,
+        pageSize: PAGE_SIZE
+      }),
+    [category, components, deferredQuery, page, verification]
+  );
 
-    return components.filter((component) => {
-      const matchesCategory = category === 'all' || component.category === category;
-      const haystack = [
-        component.name,
-        component.manufacturer,
-        component.model,
-        component.description
-      ]
-        .filter(Boolean)
-        .join(' ')
-        .toLowerCase();
+  const rangeStart = result.total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
+  const rangeEnd = Math.min(result.page * result.pageSize, result.total);
+  const lastPage = Math.max(1, Math.ceil(result.total / result.pageSize));
 
-      return matchesCategory && (needle.length === 0 || haystack.includes(needle));
-    });
-  }, [category, components, deferredQuery]);
+  const resetPage = () => setPage(1);
 
   return (
     <section className="library" aria-labelledby="parts-library-title">
@@ -62,7 +65,7 @@ export function CataloguePanel({
           Parts library
         </h2>
         <span className="library__count">
-          {visibleComponents.length} of {components.length}
+          {rangeStart}–{rangeEnd} of {result.total}
         </span>
       </div>
 
@@ -72,27 +75,61 @@ export function CataloguePanel({
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => {
+            setQuery(event.target.value);
+            resetPage();
+          }}
           placeholder="Search parts, makers, models"
         />
       </label>
 
       <div className="chips" role="group" aria-label="Filter parts by category">
-        {categories.map((item) => (
+        <button
+          type="button"
+          className="chip"
+          aria-pressed={category === 'all'}
+          onClick={() => {
+            setCategory('all');
+            resetPage();
+          }}
+        >
+          All parts
+        </button>
+        {COMPONENT_CATEGORIES.map((item) => (
           <button
             key={item}
             type="button"
             className="chip"
             aria-pressed={category === item}
-            onClick={() => setCategory(item)}
+            onClick={() => {
+              setCategory(item);
+              resetPage();
+            }}
           >
-            {item === 'all' ? 'All parts' : formatCategory(item)}
+            {formatCategory(item)}
           </button>
         ))}
       </div>
 
+      <label className="filter-select">
+        <span className="sr-only">Filter parts by provenance</span>
+        <select
+          value={verification}
+          onChange={(event) => {
+            setVerification(event.target.value as VerificationStatus | 'all');
+            resetPage();
+          }}
+        >
+          {verificationOptions.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </label>
+
       <div className="library__list">
-        {visibleComponents.map((component) => (
+        {result.items.map((component) => (
           <div
             className="part"
             key={component.id}
@@ -111,6 +148,8 @@ export function CataloguePanel({
                 <span>
                   {component.mass.value.toLocaleString()} {component.mass.unit}
                 </span>
+                <span aria-hidden="true">·</span>
+                <span>rev {component.recordVersion}</span>
                 <VerificationBadge status={component.verificationStatus} />
               </span>
               {component.description ? (
@@ -129,15 +168,39 @@ export function CataloguePanel({
           </div>
         ))}
 
-        {visibleComponents.length === 0 ? (
+        {result.total === 0 ? (
           <div className="part__empty">
             No parts match that search. Try a different maker, model, or category.
           </div>
         ) : null}
       </div>
 
-      <Badge tone="quiet" title="Provenance-aware catalogue arrives in Phase 03">
-        Seed preview
+      <nav className="pager" aria-label="Catalogue pages">
+        <button
+          type="button"
+          className="pager__button"
+          onClick={() => setPage((current) => Math.max(1, current - 1))}
+          disabled={result.page <= 1}
+          aria-label="Previous catalogue page"
+        >
+          <Icon name="chevron-left" size={14} />
+        </button>
+        <span className="pager__status">
+          Page {result.page} of {lastPage}
+        </span>
+        <button
+          type="button"
+          className="pager__button"
+          onClick={() => setPage((current) => Math.min(lastPage, current + 1))}
+          disabled={!result.hasMore}
+          aria-label="Next catalogue page"
+        >
+          <Icon name="chevron-right" size={14} />
+        </button>
+      </nav>
+
+      <Badge tone="quiet" title="Illustrative dataset. Every mass and coefficient is an estimate.">
+        Illustrative catalogue · schema 1
       </Badge>
     </section>
   );
