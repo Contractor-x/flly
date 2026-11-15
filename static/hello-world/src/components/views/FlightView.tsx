@@ -1,6 +1,7 @@
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { SimulationRunResult } from '../../engine/simulationEngine';
 import { Icon } from '../ui/Icon';
+import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { AnalysisDock } from '../workspace/AnalysisDock';
 
 interface FlightViewProps {
@@ -18,9 +19,8 @@ export function FlightView({
   canRun,
   onRun
 }: FlightViewProps) {
-  const weight = performance.weight.value;
-  const thrustToWeight = weight > 0 ? performance.thrust.value / weight : 0;
-  const liftToWeight = weight > 0 ? performance.lift.value / weight : 0;
+  const thrustToWeight = performance.forceBalance.thrustToWeight;
+  const liftToWeight = performance.forceBalance.liftToWeight;
 
   return (
     <section className="view-sheet" aria-labelledby="flight-view-title">
@@ -37,18 +37,22 @@ export function FlightView({
         <div className="flight-brief__facts">
           <div className="fact">
             <span className="fact__label">Mass</span>
-            <span className="fact__value">
-              {performance.totalMass.value.toLocaleString()}
-              <span className="fact__unit">{performance.totalMass.unit}</span>
+            <span className="fact__value" title={scalarTitle(performance.mass.totalMassKg)}>
+              {formatScalar(performance.mass.totalMassKg)}
+              <span className="fact__unit">{scalarUnit(performance.mass.totalMassKg)}</span>
             </span>
           </div>
           <div className="fact">
             <span className="fact__label">Thrust / weight</span>
-            <span className="fact__value">{thrustToWeight.toFixed(2)}</span>
+            <span className="fact__value" title={scalarTitle(thrustToWeight)}>
+              {formatScalar(thrustToWeight, 2)}
+            </span>
           </div>
           <div className="fact">
             <span className="fact__label">Lift / weight</span>
-            <span className="fact__value">{liftToWeight.toFixed(2)}</span>
+            <span className="fact__value" title={scalarTitle(liftToWeight)}>
+              {formatScalar(liftToWeight, 2)}
+            </span>
           </div>
           <div className="fact">
             <span className="fact__label">Installed parts</span>
