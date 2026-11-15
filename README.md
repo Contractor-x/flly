@@ -16,7 +16,8 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 00 — Repository foundation | Implemented; Forge network validation pending |
 | 01 — Application UI | Implemented |
 | 02 — 3D environment | Implemented; Forge network validation pending |
-| 03–10 | Not started |
+| 03 — Component catalogue and assembly | Implemented; Forge network validation pending |
+| 04–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
@@ -97,3 +98,5 @@ The Forge app ID is preserved:
   `VITE_` variables are exposed to the browser.
 - `/docs/phases/PHASE_00_FOUNDATION.md` records the repository audit and remaining
   network-dependent validation.
+- `/docs/phases/PHASE_03_COMPONENT_CATALOGUE.md` records the catalogue schema, assembly
+  model, override policy, and compatibility rules.
