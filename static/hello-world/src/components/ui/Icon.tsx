@@ -21,7 +21,12 @@ export type IconName =
   | 'wind'
   | 'link'
   | 'arrow'
-  | 'chevron';
+  | 'chevron'
+  | 'save'
+  | 'download'
+  | 'upload'
+  | 'chevron-left'
+  | 'chevron-right';
 
 interface IconProps extends Omit<SVGProps<SVGSVGElement>, 'name'> {
   name: IconName;
@@ -121,7 +126,27 @@ const paths: Record<IconName, ReactNode> = {
     </>
   ),
   arrow: <path d="M5 12h13M13 7l5 5-5 5" />,
-  chevron: <path d="m8 10 4 4 4-4" />
+  chevron: <path d="m8 10 4 4 4-4" />,
+  save: (
+    <>
+      <path d="M5 4h11l3 3v13H5Z" />
+      <path d="M8.5 4v5.5h7V4M8 20v-5.5h8V20" />
+    </>
+  ),
+  download: (
+    <>
+      <path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" />
+      <path d="M5 19h14" />
+    </>
+  ),
+  upload: (
+    <>
+      <path d="M12 16V5M7.5 9.5 12 5l4.5 4.5" />
+      <path d="M5 19h14" />
+    </>
+  ),
+  'chevron-left': <path d="m14 7-5 5 5 5" />,
+  'chevron-right': <path d="m10 7 5 5-5 5" />
 };
 
 export function Icon({ name, size = 18, ...props }: IconProps) {
