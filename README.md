@@ -17,13 +17,15 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 01 — Application UI | Implemented |
 | 02 — 3D environment | Implemented; Forge network validation pending |
 | 03 — Component catalogue and assembly | Implemented; Forge network validation pending |
-| 04–10 | Not started |
+| 04 — Engineering engine | Implemented; Forge network validation pending |
+| 05–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
-specifications. The engineering and simulation modules present in this repository are a
-prototype from an earlier spike; Phases 04–06 replace them with deterministic,
-unit-checked, provenance-aware implementations.
+specifications. The engineering layer is deterministic and unit-checked, but its
+coefficients and assumptions are still educational estimates. The simulation state
+machine is a prototype from an earlier spike; Phase 05 replaces it with the validated
+flight model.
 
 ## Architecture boundaries
 
