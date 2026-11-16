@@ -1,6 +1,8 @@
 # Phase 05 — Flight Simulation
 
-Status: **model specification; implementation in progress**
+Status: **implemented**. The model specification below was written before the
+simulator; the implementation report at the end records the baseline run, the
+verification results, and every deviation from the original specification.
 
 This document is written before the simulator is implemented. It defines the
 mathematical model, state machine, integration method, environment, bounds, and
@@ -22,7 +24,7 @@ failures without claiming flight-simulator fidelity.
 | Timestep | 0.1 s (fixed) |
 | Telemetry interval | 0.5 s, plus every state change |
 | Maximum simulated time | 300 s |
-| Maximum steps | 3,000 |
+| Maximum steps | 3,001 (300 s ÷ 0.1 s, plus a terminal check) |
 | Maximum telemetry samples | 1,200 |
 | Maximum events | 200 |
 | Atmosphere | ISA troposphere (Phase 04) |
@@ -105,7 +107,25 @@ the UI.
 | `climbing` | solved for target climb rate | 6° |
 | `cruising` | solved for zero vertical speed | trimmed so \(L = W\) |
 | `descending` | solved for target sink rate | trimmed so \(L = W\) |
-| `stalled` | 1.0 | 0° |
+| `stalled` | idle (0) | 18° post-stall |
+
+The default control values are:
+
+| Option | Default |
+|---|---|
+| Preflight hold | 2.0 s |
+| Runway length | 2,500 m |
+| Rotation speed factor \(k_r\) | 1.15 |
+| Rotation angle of attack | 10° |
+| Climb angle of attack | 6° |
+| Cruise altitude | 500 m |
+| Cruise duration | 30 s |
+| Target climb rate | 12 m/s |
+| Minimum climb rate | 1 m/s |
+| Target descent sink rate | 4 m/s |
+| Maximum touchdown sink rate | 5 m/s |
+
+These are illustrative values for the baseline aircraft, not a real type.
 
 The airborne autothrottle solves the along-path balance for a target vertical
 speed \(v_z\):
@@ -205,8 +225,9 @@ V < 1.02\,V_{\text{stall}}
 C_{L,\text{req}} > 0.98\,C_{L,\max}
 \]
 
-On entry the state becomes `stalled`, the angle of attack is set to 0°, and
-throttle to 1.0. While stalled:
+On entry the state becomes `stalled`, the angle of attack is set to 18° (above
+the linear range, so the engine clamps lift at \(C_{L,\max}\)) and thrust is
+set to idle. While stalled:
 
 \[
 v_z = P_s \quad (\text{normally negative})
@@ -251,17 +272,18 @@ Legal transitions and their mathematical conditions:
 | `descending` | `stalled` | Stall condition |
 | `stalled` | `descending` | \(V \ge 1.1 V_{\text{stall}}\) and \(h > 0\) |
 | `stalled` | `failed` | \(h \le 0\) |
-| Any running state | `failed` | \(t \ge\) maximum time |
+| Any running state | `failed` | \(t >\) maximum time |
 
-`completed`, `failed`, and the aborted result are terminal. `idle` is only the
-initial state of the record; the first transition happens before the first
-integration step.
+`completed` and `failed` are terminal flight states. An aborted run never leaves
+`idle`: its final state is `idle` and its status is `aborted`. `idle` is
+otherwise only the initial state of the record; the first transition happens
+before the first integration step.
 
 ## Failure detection
 
 | Condition | Result | Diagnostic |
 |---|---|---|
-| Required engineering input unavailable | `aborted` | `DIAG-INPUT-01` |
+| Required engineering input unavailable | `aborted`, final state `idle` | `DIAG-INPUT-01` |
 | Ground distance exceeds runway | `failed` | `DIAG-TAKEOFF-01` |
 | Lift available but climb capability below minimum | `failed` | `DIAG-TAKEOFF-02` |
 | Climb cannot be sustained | `failed` | `DIAG-CLIMB-01` |
@@ -269,6 +291,7 @@ integration step.
 | Ground impact while stalled | `failed` | `DIAG-STALL-02` |
 | Touchdown sink above limit | `failed` | `DIAG-LANDING-01` |
 | Time limit reached | `failed` | `DIAG-TIME-01` |
+| Atmosphere outside the supported ISA range | `failed` | `DIAG-ENV-01` |
 | Cruise altitude cannot be held | event, state `descending` | `DIAG-CRUISE-01` (warning) |
 | Nominal touchdown | `completed` | `DIAG-FLIGHT-00` (info) |
 
@@ -365,3 +388,93 @@ telemetry after the fact; the simulator emits them at the transition.
 | Simulation runs independently of the viewport | Engine code imports no React or Three.js; tests inspect the imports |
 | Visualization does not influence outcomes | Physics reads only configuration, catalogue, options, and engineering model |
 | Execution and memory are bounded | Fixed timestep, maximum steps, sample cap, event cap |
+
+## Implementation report
+
+### Modules
+
+| Module | Responsibility |
+|---|---|
+| `src/engine/simulation/types.ts` | Model identity, options, events, summary, result |
+| `src/engine/simulation/config.ts` | Default controls and option validation |
+| `src/engine/simulation/controls.ts` | Autothrottle, trim, stall-speed, and flight-path helpers |
+| `src/engine/simulation/transitions.ts` | Pure stall, liftoff, landing, and recovery predicates |
+| `src/engine/simulation/telemetry.ts` | Unit-bearing telemetry sample construction |
+| `src/engine/simulation/simulate.ts` | Fixed-step state machine and force loop |
+| `src/engine/simulation/index.ts` | Module surface |
+| `src/engine/simulationEngine.ts` | Thin facade preserving the workspace import |
+
+The simulator consumes the Phase 04 engineering core for every force. It does
+not import React or Three.js, and it reads no clock, animation frame, or random
+source. A test inspects the module sources for those dependencies.
+
+### Baseline run
+
+The illustrative baseline configuration produces, deterministically:
+
+| Measurement | Value |
+|---|---|
+| Status / final state | `completed` / `completed` |
+| Simulated duration | 229.4 s |
+| Telemetry samples | 464 |
+| Events | 11 |
+| Rotation | 4.7 s at 40.8 m/s |
+| Liftoff | 4.9 s at 43.6 m/s after 65.8 m |
+| Cruise | 500 m for 30.0 s |
+| Touchdown sink | 3.24 m/s |
+| Total distance | 8.47 km |
+| Diagnostics | `DIAG-FLIGHT-00` (info) |
+
+Two consecutive runs are deep-equal, including the run ID
+`sim:flly-alpha-1:r1:dt100`.
+
+### Failure-scenario results
+
+| Scenario | Outcome |
+|---|---|
+| `minClimbRateMs = 100` | `DIAG-TAKEOFF-02` at 4.9 s; lift exceeded weight, altitude stayed 0 |
+| `runwayLengthM = 10` | `DIAG-TAKEOFF-01` at 3.2 s / 11.8 m |
+| `maxDurationSeconds = 10` | `DIAG-TIME-01` at 10.1 s |
+| `maxTouchdownSinkRateMs = 2` | `DIAG-LANDING-01` at 3.24 m/s touchdown sink |
+| Airspeed loss of 25 m/s at 60 s | Stall entered, `DIAG-STALL-01` warning, recovery above 1.1 V_stall, run completed |
+| `maxTelemetrySamples = 5`, `maxEvents = 3` | Caps honoured; run still completed |
+| Empty component list | `aborted`, final state `idle`, no telemetry, `DIAG-INPUT-01` |
+
+### Verification
+
+| Check | Result |
+|---|---|
+| `typecheck` | Pass |
+| `lint` | Pass |
+| Tests | 160 pass (13 new model tests; facade tests updated for the typed result) |
+| Build | Pass; Three.js chunk warning unchanged |
+| Desktop 1600×1000 | Overview, telemetry, and diagnostics render; 10 telemetry columns; 11 events |
+| Mobile 430×932 | No horizontal page overflow; event log stacks; telemetry scrolls |
+| Browser exceptions / console errors | None |
+| External requests | None from the app |
+
+`forge lint` remains blocked by the offline environment.
+
+### Deviations from the pre-implementation specification
+
+Each deviation was reconciled in the specification above before this report:
+
+1. **Stall entry** sets 18° angle of attack and idle thrust, not 0° and full
+   thrust. Idle thrust makes recovery a genuine altitude-for-airspeed trade
+   instead of a powered escape.
+2. **Cruise altitude** defaults to 500 m, giving the deterministic baseline a
+   70 s margin under the 300 s bound.
+3. **Aborted runs** report final state `idle`, because they never take an
+   integration step. Their status remains `aborted`.
+4. **Step bound** is 3,001 steps (300 s ÷ 0.1 s plus a terminal check) rather
+   than exactly 3,000.
+5. **Trim failure** during descent fails with `DIAG-INPUT-01`; it never falls
+   back to an invented 0° angle of attack.
+6. **Atmosphere loss** has its own `DIAG-ENV-01` failure row.
+
+### Known limitations
+
+The limitations listed above still apply. In particular, airborne airspeed does
+not evolve from thrust and drag, thrust does not lapse with altitude, there is no
+flare, and the stall model is a lift-limit switch. The result is an educational
+deterministic model, not a certified flight simulator.
