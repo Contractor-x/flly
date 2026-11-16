@@ -5,6 +5,7 @@ import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { DiagnosticList } from '../analysis/DiagnosticList';
+import { EventLog } from '../analysis/EventLog';
 
 interface AnalysisDockProps {
   performance: CalculationResult;
@@ -157,19 +158,93 @@ function Metrics({ performance }: { performance: CalculationResult }) {
 }
 
 function Overview({ result }: { result: SimulationRunResult }) {
+  const { summary } = result;
+  const statusTone =
+    result.status === 'completed'
+      ? 'good'
+      : result.status === 'failed'
+        ? 'danger'
+        : 'quiet';
+
+  const stats = [
+    {
+      label: 'Model',
+      value: result.modelVersion,
+      title: 'Flight model version recorded with every run'
+    },
+    {
+      label: 'Timestep',
+      value: `${result.timestepSeconds.toFixed(1)} s`,
+      title: 'Fixed integration timestep; independent of frame rate'
+    },
+    {
+      label: 'Duration',
+      value: `${result.durationSeconds.toFixed(1)} s`
+    },
+    {
+      label: 'Takeoff run',
+      value:
+        summary.takeoffDistanceM !== undefined
+          ? `${summary.takeoffDistanceM.toFixed(0)} m`
+          : '—'
+    },
+    {
+      label: 'Ground roll',
+      value:
+        summary.groundRollSeconds !== undefined
+          ? `${summary.groundRollSeconds.toFixed(1)} s`
+          : '—'
+    },
+    { label: 'Max altitude', value: `${summary.maxAltitudeM.toFixed(0)} m` },
+    { label: 'Max airspeed', value: `${summary.maxAirspeedMs.toFixed(1)} m/s` },
+    { label: 'Cruise time', value: `${summary.cruiseSeconds.toFixed(1)} s` },
+    {
+      label: 'Touchdown sink',
+      value:
+        summary.touchdownSinkRateMs !== undefined
+          ? `${summary.touchdownSinkRateMs.toFixed(2)} m/s`
+          : '—'
+    },
+    {
+      label: 'Distance flown',
+      value: `${(summary.totalDistanceM / 1000).toFixed(2)} km`
+    },
+    { label: 'Stall events', value: String(summary.stallEvents) },
+    { label: 'Telemetry', value: `${result.telemetry.length} samples` }
+  ];
+
   return (
     <>
       <div className="analysis__summary">
         <span>
+          Run <strong>{result.runId}</strong>
+        </span>
+        <span>
+          Revision <strong>{result.configurationRevision}</strong>
+        </span>
+        <span>
           Final state <strong>{result.finalState}</strong>
         </span>
         <span>
-          Duration <strong>{result.durationSeconds.toFixed(1)} s</strong>
+          Events <strong>{result.events.length}</strong>
         </span>
-        <span>
-          Samples <strong>{result.telemetry.length}</strong>
-        </span>
-        <Badge tone={result.status === 'completed' ? 'good' : 'caution'}>{result.status}</Badge>
+        <Badge tone={statusTone}>{result.status}</Badge>
+      </div>
+
+      <div className="sim-grid">
+        {stats.map((stat) => (
+          <div className="sim-stat" key={stat.label} title={stat.title}>
+            <span className="sim-stat__label">{stat.label}</span>
+            <span className="sim-stat__value">{stat.value}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="sim-section">
+        <h3 className="sim-section__title">
+          Simulation events <span>{result.events.length}</span>
+        </h3>
+        <EventLog events={result.events} />
       </div>
 
       <p className="analysis__note">
@@ -197,19 +272,27 @@ function Telemetry({ result }: { result: SimulationRunResult }) {
             <th scope="col">Time (s)</th>
             <th scope="col">Airspeed (m/s)</th>
             <th scope="col">Altitude (m)</th>
+            <th scope="col">Vertical speed (m/s)</th>
+            <th scope="col">AoA (°)</th>
+            <th scope="col">Pitch (°)</th>
             <th scope="col">Lift (N)</th>
             <th scope="col">Drag (N)</th>
+            <th scope="col">Thrust (N)</th>
             <th scope="col">State</th>
           </tr>
         </thead>
         <tbody>
           {result.telemetry.map((sample, index) => (
             <tr key={`${sample.time.value}-${index}`}>
-              <td>{sample.time.value}</td>
-              <td>{sample.airspeed.value}</td>
-              <td>{sample.altitude.value}</td>
+              <td>{sample.time.value.toFixed(1)}</td>
+              <td>{sample.airspeed.value.toFixed(1)}</td>
+              <td>{sample.altitude.value.toFixed(0)}</td>
+              <td>{sample.verticalVelocity.value.toFixed(1)}</td>
+              <td>{sample.angleOfAttack.value.toFixed(1)}</td>
+              <td>{sample.pitchAttitude.value.toFixed(1)}</td>
               <td>{Math.round(sample.lift.value).toLocaleString()}</td>
               <td>{Math.round(sample.drag.value).toLocaleString()}</td>
+              <td>{Math.round(sample.thrust.value).toLocaleString()}</td>
               <td>{sample.state}</td>
             </tr>
           ))}
