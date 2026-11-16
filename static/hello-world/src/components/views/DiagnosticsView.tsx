@@ -2,6 +2,7 @@ import type { SimulationRunResult } from '../../engine/simulationEngine';
 import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import { DiagnosticList } from '../analysis/DiagnosticList';
+import { EventLog } from '../analysis/EventLog';
 
 interface DiagnosticsViewProps {
   simulationResult: SimulationRunResult | null;
@@ -28,7 +29,16 @@ export function DiagnosticsView({ simulationResult, canRun, onRun }: Diagnostics
               Run <strong>{simulationResult.runId}</strong>
             </span>
             <span>
+              Model <strong>{simulationResult.modelVersion}</strong>
+            </span>
+            <span>
+              Δt <strong>{simulationResult.timestepSeconds.toFixed(1)} s</strong>
+            </span>
+            <span>
               Final state <strong>{simulationResult.finalState}</strong>
+            </span>
+            <span>
+              Events <strong>{simulationResult.events.length}</strong>
             </span>
             <span>
               Findings <strong>{simulationResult.diagnostics.length}</strong>
@@ -36,7 +46,17 @@ export function DiagnosticsView({ simulationResult, canRun, onRun }: Diagnostics
             <Badge tone="caution">Simplified model</Badge>
           </div>
 
-          <div style={{ marginTop: '20px' }}>
+          <div className="sim-section">
+            <h2 className="sim-section__title">
+              Simulation events <span>{simulationResult.events.length}</span>
+            </h2>
+            <EventLog events={simulationResult.events} />
+          </div>
+
+          <div className="sim-section">
+            <h2 className="sim-section__title">
+              Findings <span>{simulationResult.diagnostics.length}</span>
+            </h2>
             <DiagnosticList diagnostics={simulationResult.diagnostics} />
           </div>
 
