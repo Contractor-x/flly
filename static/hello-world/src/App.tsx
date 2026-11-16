@@ -14,6 +14,11 @@ import {
   type SimulationRunResult
 } from './engine/simulationEngine';
 import {
+  buildAnalysisReport,
+  serializeAnalysisReport,
+  type AnalysisReport
+} from './engine/diagnosticsEngine';
+import {
   addComponent,
   removeComponentWithReport,
   replaceInstance
@@ -114,6 +119,18 @@ export default function App() {
   const compatibility = useMemo(
     () => checkCompatibility(aircraft, SEED_CATALOGUE),
     [aircraft]
+  );
+
+  const analysisReport: AnalysisReport = useMemo(
+    () =>
+      buildAnalysisReport({
+        configuration: aircraft,
+        catalogue: SEED_CATALOGUE,
+        performance,
+        compatibility,
+        simulation: simulationResult ?? undefined
+      }),
+    [aircraft, performance, compatibility, simulationResult]
   );
 
   const selectedInstance = aircraft.components.find(
@@ -267,6 +284,28 @@ export default function App() {
     }
     setSimulationResult(runDeterministicSimulation(aircraft, SEED_CATALOGUE));
     setActiveView('flight');
+  };
+
+  const handleExportReport = () => {
+    const text = serializeAnalysisReport(analysisReport);
+    const slug = analysisReport.configuration.name
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '');
+    const fileName = `flly-analysis-${slug || 'configuration'}-r${analysisReport.configuration.revision}.json`;
+
+    if (typeof document === 'undefined') {
+      return;
+    }
+
+    const blob = new Blob([text], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement('a');
+    anchor.href = url;
+    anchor.download = fileName;
+    anchor.click();
+    URL.revokeObjectURL(url);
+    showNotice(`Exported ${fileName}.`);
   };
 
   const handleReset = () => {
@@ -430,23 +469,29 @@ export default function App() {
             <AnalysisDock
               performance={performance}
               simulationResult={simulationResult}
+              report={analysisReport}
               canRun={canRun}
               onRun={handleRun}
+              onExportReport={handleExportReport}
             />
           </div>
         ) : activeView === 'flight' ? (
           <FlightView
             performance={performance}
             simulationResult={simulationResult}
+            report={analysisReport}
             partCount={aircraft.components.length}
             canRun={canRun}
             onRun={handleRun}
+            onExportReport={handleExportReport}
           />
         ) : activeView === 'diagnostics' ? (
           <DiagnosticsView
             simulationResult={simulationResult}
+            report={analysisReport}
             canRun={canRun}
             onRun={handleRun}
+            onExportReport={handleExportReport}
           />
         ) : activeView === 'notes' ? (
           <NotesView />
