@@ -62,9 +62,9 @@ Dependency rules:
 
 | Constant | Value | Scope |
 |---|---|---|
-| `KNOWLEDGE_SCHEMA_VERSION` | `1` | Envelope and record shape |
-| `DATASET_VERSION` | `flly-aerospace-fixtures-1` | Fixture catalogue |
-| `SERVER_VERSION` | `0.7.0` | Service release |
+| `KNOWLEDGE_SCHEMA_VERSION` | `2` | Envelope and record shape |
+| `DATASET_VERSION` | `flly-aerospace-fixtures-2` | Fixture catalogue |
+| `SERVER_VERSION` | `0.8.0` | Service release |
 
 Every success and failure envelope carries the schema version, dataset version,
 and server identity. Records additionally carry `recordVersion`. A client can
@@ -74,7 +74,7 @@ therefore detect a catalogue change without diffing payloads.
 
 Each record has:
 
-- `provenance`: a non-empty list of sources, each with a verification status;
+- `provenance`: a non-empty list of sources, each with a verification status and a separate `confidence` level;
 - `verificationStatus`: the record's own claim;
 - `sourceReferences`: stable reference ids;
 - `corrections`: optional correction history.
@@ -90,6 +90,9 @@ Rules enforced by validation and tests:
 5. Corrections should record previous and new values.
 6. Missing metrics are reported, never assumed zero.
 7. Unknown units and dimension mismatches are errors.
+8. Aircraft mass breakdowns must sum to MTOW, and component masses may not exceed empty mass.
+9. Engine mass must agree with the linked engine component, and gear and fuel capacities are screened.
+10. Every cited reference and provenance source id must resolve.
 
 Verification statuses, strongest first:
 
@@ -98,20 +101,42 @@ Verification statuses, strongest first:
 
 ## Data policy
 
-- `flly-alpha-1` and `flly-beta-2` are fictional FLLY design studies and are
-  returned with `fictional: true`.
+- All 14 aircraft are fictional FLLY design studies and are returned with
+  `fictional: true`.
+- Aircraft carry an explicit `emptyMass`, `payload`, `fuel`, and
+  `maxTakeoffMass` breakdown. Electric aircraft count the battery in empty mass
+  and report zero fuel.
 - Component and engine values are illustrative estimates with `estimated`
   provenance. No manufacturer specification is fabricated.
-- The NACA 0012 section geometry is public domain. Coefficients on the record
-  are educational placeholders, not values extracted from NACA Report 824.
+- Jet engines use TSFC in `kg/(kN*s)`; shaft engines use BSFC in `kg/(kW*h)`.
+  The earlier TF50 TSFC and TP12 SFC errors are retained in the correction log.
+- NACA section geometry is public domain. Attached coefficients, masses, loads,
+  and performance values in this dataset are not extracted from NACA reports.
 - Reference records expose metadata, licence, and permitted use only. No
   copyrighted document is downloaded, cached, or redistributed.
 - Equations are textbook relationships with assumptions, applicability, and
   limitations. They are not certification methods.
 
+## Dataset scale and audit
+
+Schema 2 expands the fixture catalogue to 183 records:
+
+| Record type | Count | Coverage |
+|---|---:|---|
+| Aircraft | 14 | Piston, turboprop, turbofan, electric, sailplane, cargo, BWB, supersonic |
+| Components | 88 | All 14 categories, including electrical, thermal, ice protection, cabin, and structures |
+| Engines | 11 | Turbofan, turbojet, turboprop, piston, electric |
+| Equations | 40 | Aerodynamics, flight mechanics, propulsion, atmosphere, mass properties, structures |
+| References | 30 | Public-domain, government, textbook, standards, regulatory, and tool metadata |
+
+`get_dataset_manifest` and `aerospace://manifest` return a SHA-256 checksum,
+counts, coverage, revision history, the correction log, an uncertainty policy,
+and the result of 15 automated checks. The dataset test requires zero audit
+errors and zero warnings.
+
 ## Tools
 
-All nine tools are read-only, idempotent, and closed-world.
+All ten tools are read-only, idempotent, and closed-world.
 
 | Tool | Input | Output |
 |---|---|---|
@@ -124,6 +149,7 @@ All nine tools are read-only, idempotent, and closed-world.
 | `get_technical_reference` | `referenceId` | Metadata and permitted-use note |
 | `compare_aircraft_components` | `componentIds`, optional `metrics` | Canonical units, explicit gaps, notes |
 | `validate_component_data` | `componentId` or ad-hoc `component` | Checks, issues, disclaimer |
+| `get_dataset_manifest` | none | Checksum, counts, coverage, corrections, uncertainty policy, audit |
 
 Schemas are declared with Zod. The SDK rejects malformed arguments before a
 handler runs. Service errors use stable codes: `INVALID_INPUT`, `NOT_FOUND`,
@@ -208,7 +234,7 @@ HTTP.
 | Criterion | Evidence |
 |---|---|
 | Supported SDK initialises | `@modelcontextprotocol/sdk@1.27.1`; handshake in stdio and HTTP tests |
-| Compatible client discovery | Official `Client` over in-memory, stdio, and HTTP; 9 tools, 6 fixed resources, 3 templates, 5 prompts |
+| Compatible client discovery | Official `Client` over in-memory, stdio, and HTTP; 10 tools, 7 fixed resources, 3 templates, 5 prompts |
 | Input validation | Zod schemas on every tool; SDK rejection test |
 | Expected fixture results | Exact-id, equation, comparison, resource, prompt assertions |
 | Controlled missing records | `NOT_FOUND` tool error and `InvalidParams` resource error |

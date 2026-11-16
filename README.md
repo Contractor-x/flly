@@ -91,8 +91,8 @@ resource path in `manifest.yml`.
 ## Aerospace MCP service
 
 `services/aerospace-mcp` is a standalone MCP service over the aerospace
-knowledge base. It exposes nine read-only tools, six fixed resources, three resource
-templates, and five evidence-first prompts over stdio or authenticated
+knowledge base. It exposes ten read-only tools, seven fixed resources, three
+resource templates, and five evidence-first prompts over stdio or authenticated
 Streamable HTTP.
 
 ```sh
