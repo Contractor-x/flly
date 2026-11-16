@@ -4,12 +4,17 @@
  * Every record is versioned, carries provenance, and is explicit about whether
  * it is manufacturer data, a secondary source, or an FLLY illustrative
  * estimate. The MCP layer never upgrades a record's verification status.
+ *
+ * Schema 2 adds a wider quantity vocabulary, more component and engine
+ * categories, aircraft mass breakdowns, and provenance confidence. It is
+ * additive for clients that tolerate unknown fields, but the version is bumped
+ * because the record contract changed.
  */
 
-export const KNOWLEDGE_SCHEMA_VERSION = 1 as const;
-export const DATASET_VERSION = 'flly-aerospace-fixtures-1' as const;
+export const KNOWLEDGE_SCHEMA_VERSION = 2 as const;
+export const DATASET_VERSION = 'flly-aerospace-fixtures-2' as const;
 export const SERVER_NAME = 'flly-aerospace-mcp' as const;
-export const SERVER_VERSION = '0.7.0' as const;
+export const SERVER_VERSION = '0.8.0' as const;
 
 export const VERIFICATION_STATUSES = [
   'manufacturer-published',
@@ -30,6 +35,10 @@ export const EXTRACTION_METHODS = [
 
 export type ExtractionMethod = (typeof EXTRACTION_METHODS)[number];
 
+export const CONFIDENCE_LEVELS = ['high', 'medium', 'low'] as const;
+
+export type ConfidenceLevel = (typeof CONFIDENCE_LEVELS)[number];
+
 export interface DataProvenance {
   sourceId: string;
   sourceTitle: string;
@@ -40,6 +49,12 @@ export interface DataProvenance {
   licence?: string;
   extractionMethod?: ExtractionMethod;
   verificationStatus: VerificationStatus;
+  /**
+   * Confidence in the extraction or estimate. This is separate from
+   * verification: a secondary source can be confidently transcribed while
+   * still not being manufacturer data.
+   */
+  confidence: ConfidenceLevel;
   notes?: string;
 }
 
@@ -66,6 +81,10 @@ export const TOPICS = [
 
 export type Topic = (typeof TOPICS)[number];
 
+/**
+ * Quantity kinds are the unit-checking vocabulary. A value is only comparable
+ * when both sides normalise to the same kind. New kinds are additive.
+ */
 export const QUANTITY_KINDS = [
   'mass',
   'length',
@@ -74,12 +93,28 @@ export const QUANTITY_KINDS = [
   'force',
   'power',
   'speed',
+  'acceleration',
   'ratio',
   'count',
   'pressure',
   'temperature',
+  'temperature-gradient',
   'density',
   'specific-fuel-consumption',
+  'brake-specific-fuel-consumption',
+  'specific-energy',
+  'specific-heat',
+  'pressure-gradient',
+  'mass-flow',
+  'moment',
+  'stress',
+  'angle',
+  'angular-velocity',
+  'voltage',
+  'energy',
+  'inverse-length',
+  'area-moment-of-inertia',
+  'dynamic-viscosity',
   'time'
 ] as const;
 
@@ -125,12 +160,26 @@ export interface RecordBase {
   corrections?: Correction[];
 }
 
+/**
+ * Aircraft mass breakdown. `fuel` is consumable fuel mass. For electric
+ * aircraft the battery is part of `emptyMass` and `fuel` is zero; this avoids
+ * counting installed energy storage as both structure and payload.
+ */
+export interface AircraftMassBreakdown {
+  emptyMass: Measurement;
+  payload: Measurement;
+  fuel: Measurement;
+  maxTakeoffMass: Measurement;
+}
+
 export interface AircraftRecord extends RecordBase {
   recordType: 'aircraft';
   manufacturer: string;
   model: string;
   fictional: boolean;
   status: 'design-study' | 'concept' | 'in-service' | 'retired';
+  massBreakdown: AircraftMassBreakdown;
+  engineCount: number;
   specifications: Specification[];
   componentIds: string[];
   engineIds: string[];
@@ -143,12 +192,18 @@ export interface ComponentRecord extends RecordBase {
   category:
     | 'wings'
     | 'fuselage'
+    | 'empennage'
     | 'engines'
     | 'landing-gear'
     | 'control-surfaces'
     | 'propellers'
     | 'fuel-systems'
-    | 'avionics';
+    | 'avionics'
+    | 'electrical'
+    | 'thermal'
+    | 'ice-protection'
+    | 'cabin-systems'
+    | 'structures';
   mass: Measurement;
   dimensions: Record<string, Measurement>;
   specifications: Specification[];
@@ -161,7 +216,13 @@ export interface EngineRecord extends RecordBase {
   manufacturer: string;
   model: string;
   componentId: string;
-  engineType: 'turbofan' | 'turboprop' | 'piston' | 'electric';
+  engineType:
+    | 'turbofan'
+    | 'turbojet'
+    | 'turboprop'
+    | 'turboshaft'
+    | 'piston'
+    | 'electric';
   mass: Measurement;
   dimensions: Record<string, Measurement>;
   specifications: Specification[];
@@ -208,6 +269,7 @@ export interface KnowledgeRecordSummary {
   recordType: RecordType;
   topic: Topic;
   verificationStatus: VerificationStatus;
+  confidence: ConfidenceLevel;
   sources: Array<{
     sourceId: string;
     sourceTitle: string;
@@ -242,4 +304,50 @@ export interface DatasetStats {
   equations: number;
   references: number;
   total: number;
+}
+
+export type DatasetAuditSeverity = 'error' | 'warning';
+
+export interface DatasetAuditIssue {
+  severity: DatasetAuditSeverity;
+  code: string;
+  message: string;
+  recordId?: string;
+}
+
+export interface DatasetAudit {
+  ok: boolean;
+  errors: number;
+  warnings: number;
+  checksRun: string[];
+  issues: DatasetAuditIssue[];
+}
+
+export interface DatasetCoverage {
+  componentsByCategory: Record<string, number>;
+  enginesByType: Record<string, number>;
+  equationsByTopic: Record<string, number>;
+  aircraftByStatus: Record<string, number>;
+}
+
+export interface DatasetManifest {
+  datasetVersion: string;
+  schemaVersion: number;
+  serverVersion: string;
+  revision: string;
+  checksum: string;
+  counts: DatasetStats;
+  coverage: DatasetCoverage;
+  audit: DatasetAudit;
+  uncertaintyPolicy: string[];
+  corrections: Array<{
+    recordId: string;
+    date: string;
+    summary: string;
+  }>;
+  revisionHistory: Array<{
+    revision: string;
+    date: string;
+    summary: string;
+  }>;
 }
