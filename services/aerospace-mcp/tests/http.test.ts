@@ -133,7 +133,7 @@ describe('HTTP transport authentication and discovery', () => {
       assert.equal(client.getServerVersion()?.name, 'flly-aerospace-mcp');
 
       const { tools } = await client.listTools();
-      assert.equal(tools.length, 9);
+      assert.equal(tools.length, 10);
 
       const result = await client.callTool({
         name: 'get_engineering_equation',

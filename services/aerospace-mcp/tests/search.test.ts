@@ -100,7 +100,7 @@ describe('entity services', () => {
 
   it('groups engines by manufacturer without inventing data', () => {
     const result = services.engines.lookup({ manufacturer: 'Illustrative dataset' });
-    assert.equal(result.totalMatches, 2);
+    assert.equal(result.totalMatches, 11);
     assert.ok(result.matches.every((engine) => engine.verificationStatus === 'estimated'));
   });
 

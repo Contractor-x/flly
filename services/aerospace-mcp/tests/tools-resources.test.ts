@@ -37,7 +37,7 @@ describe('MCP tools, resources, and prompts', () => {
     await server.close();
   });
 
-  it('advertises all nine tools', async () => {
+  it('advertises all ten tools', async () => {
     const { tools } = await client.listTools();
     const names = tools.map((tool) => tool.name);
     for (const expected of [
@@ -49,7 +49,8 @@ describe('MCP tools, resources, and prompts', () => {
       'lookup_engine',
       'get_technical_reference',
       'compare_aircraft_components',
-      'validate_component_data'
+      'validate_component_data',
+      'get_dataset_manifest'
     ]) {
       assert.ok(names.includes(expected), `missing tool ${expected}`);
     }
@@ -57,6 +58,26 @@ describe('MCP tools, resources, and prompts', () => {
       tools.every((tool) => tool.annotations?.readOnlyHint === true),
       'all tools must be annotated read-only'
     );
+  });
+
+  it('returns a dataset manifest with a passing audit', async () => {
+    const result = await client.callTool({
+      name: 'get_dataset_manifest',
+      arguments: {}
+    });
+    const payload = structured(result);
+    assert.equal(result.isError, undefined);
+    const data = payload.data as {
+      manifest: {
+        checksum: string;
+        audit: { ok: boolean; errors: number; warnings: number };
+        counts: { total: number };
+      };
+    };
+    assert.match(data.manifest.checksum, /^sha256:[0-9a-f]{64}$/);
+    assert.equal(data.manifest.audit.ok, true);
+    assert.equal(data.manifest.audit.errors, 0);
+    assert.equal(data.manifest.counts.total, 183);
   });
 
   it('returns a versioned envelope for a search', async () => {
@@ -68,8 +89,8 @@ describe('MCP tools, resources, and prompts', () => {
 
     assert.equal(result.isError, undefined);
     assert.equal(payload.ok, true);
-    assert.equal(payload.schemaVersion, 1);
-    assert.equal(payload.datasetVersion, 'flly-aerospace-fixtures-1');
+    assert.equal(payload.schemaVersion, 2);
+    assert.equal(payload.datasetVersion, 'flly-aerospace-fixtures-2');
     assert.match(String(payload.disclaimer), /airworthy/);
     const data = payload.data as { result: { results: Array<{ recordId: string }> } };
     assert.ok(data.result.results.length > 0);
@@ -182,6 +203,7 @@ describe('MCP tools, resources, and prompts', () => {
     assert.ok(uris.includes('aerospace://knowledge'));
     assert.ok(uris.includes('aerospace://aircraft'));
     assert.ok(uris.includes('aerospace://components'));
+    assert.ok(uris.includes('aerospace://manifest'));
 
     const index = await client.readResource({ uri: 'aerospace://components' });
     const first = index.contents[0];
@@ -192,10 +214,27 @@ describe('MCP tools, resources, and prompts', () => {
       total: number;
       bounded: boolean;
     };
-    assert.equal(payload.datasetVersion, 'flly-aerospace-fixtures-1');
+    assert.equal(payload.datasetVersion, 'flly-aerospace-fixtures-2');
     assert.ok(payload.count <= 25);
     assert.ok(payload.total >= payload.count);
     assert.equal(payload.bounded, payload.total > payload.count);
+  });
+
+  it('reads the dataset manifest resource', async () => {
+    const result = await client.readResource({ uri: 'aerospace://manifest' });
+    const first = result.contents[0];
+    assert.ok(first && 'text' in first);
+    const payload = JSON.parse(first.text) as {
+      datasetVersion: string;
+      audit: { ok: boolean; errors: number };
+      counts: { total: number };
+      uncertaintyPolicy: string[];
+    };
+    assert.equal(payload.datasetVersion, 'flly-aerospace-fixtures-2');
+    assert.equal(payload.audit.ok, true);
+    assert.equal(payload.audit.errors, 0);
+    assert.equal(payload.counts.total, 183);
+    assert.ok(payload.uncertaintyPolicy.length >= 5);
   });
 
   it('lists resource templates', async () => {
@@ -273,7 +312,8 @@ describe('data-source failure handling', () => {
         repository.getReference(id),
       stats(): DatasetStats {
         return repository.stats();
-      }
+      },
+      manifest: () => repository.manifest()
     };
 
     const services = createServices(failing);

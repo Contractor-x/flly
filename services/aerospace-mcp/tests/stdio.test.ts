@@ -42,7 +42,7 @@ describe('stdio transport with the official client', () => {
   it('negotiates capabilities and identifies the server', () => {
     const version = client.getServerVersion();
     assert.equal(version?.name, 'flly-aerospace-mcp');
-    assert.equal(version?.version, '0.7.0');
+    assert.equal(version?.version, '0.8.0');
     const capabilities = client.getServerCapabilities();
     assert.ok(capabilities?.tools);
     assert.ok(capabilities?.resources);
@@ -51,7 +51,7 @@ describe('stdio transport with the official client', () => {
 
   it('discovers tools and completes a real lookup over the process boundary', async () => {
     const { tools } = await client.listTools();
-    assert.equal(tools.length, 9);
+    assert.equal(tools.length, 10);
 
     const result = await client.callTool({
       name: 'lookup_aircraft',

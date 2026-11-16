@@ -100,7 +100,8 @@ describe('component validation', () => {
       {
         sourceId: 'anonymous',
         sourceTitle: 'Anonymous note',
-        verificationStatus: 'independently-verified'
+        verificationStatus: 'independently-verified',
+        confidence: 'low'
       }
     ];
     const result = validateComponentRecord(component);
@@ -122,7 +123,8 @@ describe('component validation', () => {
         organization: 'Example organisation',
         url: 'https://example.com/table',
         extractionMethod: 'machine-extracted',
-        verificationStatus: 'independently-verified'
+        verificationStatus: 'independently-verified',
+        confidence: 'low'
       }
     ];
     component.verificationStatus = 'independently-verified';
