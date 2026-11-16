@@ -61,6 +61,11 @@ function uniqueStrings(values: readonly string[]): string[] {
   return [...new Set(values)];
 }
 
+const DIAGNOSTIC_ASSUMPTIONS = [
+  'This finding is produced by flly-flight-model-1, a simplified point-mass model with a fixed 0.1 s timestep.',
+  'It is not an airworthiness, certification, or operational determination.'
+];
+
 function makeDiagnostic(
   code: string,
   severity: Diagnostic['severity'],
@@ -74,11 +79,14 @@ function makeDiagnostic(
   return {
     code,
     severity,
+    category: 'simulation',
+    source: 'simulation',
     title,
     primaryFinding,
     contributingFactors,
     evidence,
     explanation,
+    assumptions: [...DIAGNOSTIC_ASSUMPTIONS],
     investigationSuggestions
   };
 }
@@ -111,6 +119,16 @@ function baseResult(
     configurationRevision: configuration.version,
     timestepSeconds: options.timestepSeconds,
     sampleIntervalSeconds: options.sampleIntervalSeconds,
+    controls: {
+      runwayLengthM: options.runwayLengthM,
+      rotationSpeedFactor: options.rotationSpeedFactor,
+      cruiseAltitudeM: options.cruiseAltitudeM,
+      cruiseDurationSeconds: options.cruiseDurationSeconds,
+      targetClimbRateMs: options.targetClimbRateMs,
+      minClimbRateMs: options.minClimbRateMs,
+      targetDescentRateMs: options.targetDescentRateMs,
+      maxTouchdownSinkRateMs: options.maxTouchdownSinkRateMs
+    },
     assumptions
   };
 }
