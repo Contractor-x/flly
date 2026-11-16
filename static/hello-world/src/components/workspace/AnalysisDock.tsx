@@ -1,28 +1,41 @@
 import { useState } from 'react';
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { SimulationRunResult } from '../../engine/simulationEngine';
+import type { AnalysisReport } from '../../engine/diagnosticsEngine';
 import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { DiagnosticList } from '../analysis/DiagnosticList';
 import { EventLog } from '../analysis/EventLog';
+import { TelemetryChart } from '../analysis/TelemetryChart';
+import { AnalysisReportPanel } from '../analysis/AnalysisReportPanel';
 
 interface AnalysisDockProps {
   performance: CalculationResult;
   simulationResult: SimulationRunResult | null;
+  report: AnalysisReport;
   canRun: boolean;
   onRun: () => void;
+  onExportReport: () => void;
 }
 
-type AnalysisTab = 'overview' | 'telemetry' | 'diagnostics';
+type AnalysisTab = 'overview' | 'profile' | 'diagnostics' | 'report';
 
 const tabs: Array<{ id: AnalysisTab; label: string }> = [
   { id: 'overview', label: 'Overview' },
-  { id: 'telemetry', label: 'Telemetry' },
-  { id: 'diagnostics', label: 'Diagnostics' }
+  { id: 'profile', label: 'Profile' },
+  { id: 'diagnostics', label: 'Diagnostics' },
+  { id: 'report', label: 'Report' }
 ];
 
-export function AnalysisDock({ performance, simulationResult, canRun, onRun }: AnalysisDockProps) {
+export function AnalysisDock({
+  performance,
+  simulationResult,
+  report,
+  canRun,
+  onRun,
+  onExportReport
+}: AnalysisDockProps) {
   const [activeTab, setActiveTab] = useState<AnalysisTab>('overview');
 
   return (
@@ -42,6 +55,9 @@ export function AnalysisDock({ performance, simulationResult, canRun, onRun }: A
               onClick={() => setActiveTab(tab.id)}
             >
               {tab.label}
+              {tab.id === 'diagnostics' && report.diagnostics.length > 0 ? (
+                <span className="analysis__tab-count">{report.diagnostics.length}</span>
+              ) : null}
             </button>
           ))}
         </div>
@@ -50,32 +66,64 @@ export function AnalysisDock({ performance, simulationResult, canRun, onRun }: A
       <div className="analysis__body">
         <Metrics performance={performance} />
 
-        {!simulationResult ? (
-          <div className="empty" style={{ marginTop: '14px' }}>
-            <h3>No flight test yet</h3>
-            <p>
-              Run a deterministic, fixed-step simulation against this configuration to produce
-              telemetry and evidence-based diagnostics.
-            </p>
-            <button
-              type="button"
-              className="button button--primary"
-              onClick={onRun}
-              disabled={!canRun}
-            >
-              <Icon name="play" size={14} />
-              Run flight test
-            </button>
+        {activeTab === 'overview' ? (
+          simulationResult ? (
+            <Overview result={simulationResult} />
+          ) : (
+            <RunPrompt canRun={canRun} onRun={onRun} />
+          )
+        ) : activeTab === 'profile' ? (
+          simulationResult ? (
+            <Profile result={simulationResult} />
+          ) : (
+            <RunPrompt canRun={canRun} onRun={onRun} />
+          )
+        ) : activeTab === 'diagnostics' ? (
+          <div style={{ marginTop: '14px' }}>
+            {simulationResult ? (
+              <p className="analysis__note">
+                Findings combine the nominal engineering screen, assembly validation, the recorded
+                simulation events, and post-run performance against {report.simulation?.runId}.
+              </p>
+            ) : (
+              <p className="analysis__note">
+                Engineering and assembly findings are available before a flight test. Run the
+                simulator to add event and performance findings.
+              </p>
+            )}
+            <DiagnosticList
+              diagnostics={report.diagnostics}
+              emptyMessage="No diagnostics fired for this configuration and condition."
+            />
           </div>
-        ) : activeTab === 'overview' ? (
-          <Overview result={simulationResult} />
-        ) : activeTab === 'telemetry' ? (
-          <Telemetry result={simulationResult} />
         ) : (
-          <Diagnostics result={simulationResult} />
+          <div style={{ marginTop: '14px' }}>
+            <AnalysisReportPanel report={report} onExport={onExportReport} />
+          </div>
         )}
       </div>
     </section>
+  );
+}
+
+function RunPrompt({ canRun, onRun }: { canRun: boolean; onRun: () => void }) {
+  return (
+    <div className="empty" style={{ marginTop: '14px' }}>
+      <h3>No flight test yet</h3>
+      <p>
+        Run a deterministic, fixed-step simulation against this configuration to produce telemetry
+        and evidence-based diagnostics.
+      </p>
+      <button
+        type="button"
+        className="button button--primary"
+        onClick={onRun}
+        disabled={!canRun}
+      >
+        <Icon name="play" size={14} />
+        Run flight test
+      </button>
+    </div>
   );
 }
 
@@ -255,7 +303,7 @@ function Overview({ result }: { result: SimulationRunResult }) {
   );
 }
 
-function Telemetry({ result }: { result: SimulationRunResult }) {
+function Profile({ result }: { result: SimulationRunResult }) {
   if (result.telemetry.length === 0) {
     return (
       <div className="empty" style={{ marginTop: '14px' }}>
@@ -265,47 +313,43 @@ function Telemetry({ result }: { result: SimulationRunResult }) {
   }
 
   return (
-    <div className="telemetry-wrap" style={{ marginTop: '14px' }}>
-      <table className="telemetry">
-        <thead>
-          <tr>
-            <th scope="col">Time (s)</th>
-            <th scope="col">Airspeed (m/s)</th>
-            <th scope="col">Altitude (m)</th>
-            <th scope="col">Vertical speed (m/s)</th>
-            <th scope="col">AoA (°)</th>
-            <th scope="col">Pitch (°)</th>
-            <th scope="col">Lift (N)</th>
-            <th scope="col">Drag (N)</th>
-            <th scope="col">Thrust (N)</th>
-            <th scope="col">State</th>
-          </tr>
-        </thead>
-        <tbody>
-          {result.telemetry.map((sample, index) => (
-            <tr key={`${sample.time.value}-${index}`}>
-              <td>{sample.time.value.toFixed(1)}</td>
-              <td>{sample.airspeed.value.toFixed(1)}</td>
-              <td>{sample.altitude.value.toFixed(0)}</td>
-              <td>{sample.verticalVelocity.value.toFixed(1)}</td>
-              <td>{sample.angleOfAttack.value.toFixed(1)}</td>
-              <td>{sample.pitchAttitude.value.toFixed(1)}</td>
-              <td>{Math.round(sample.lift.value).toLocaleString()}</td>
-              <td>{Math.round(sample.drag.value).toLocaleString()}</td>
-              <td>{Math.round(sample.thrust.value).toLocaleString()}</td>
-              <td>{sample.state}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
-    </div>
-  );
-}
-
-function Diagnostics({ result }: { result: SimulationRunResult }) {
-  return (
     <div style={{ marginTop: '14px' }}>
-      <DiagnosticList diagnostics={result.diagnostics} />
+      <TelemetryChart telemetry={result.telemetry} events={result.events} />
+
+      <div className="telemetry-wrap" style={{ marginTop: '14px' }}>
+        <table className="telemetry">
+          <thead>
+            <tr>
+              <th scope="col">Time (s)</th>
+              <th scope="col">Airspeed (m/s)</th>
+              <th scope="col">Altitude (m)</th>
+              <th scope="col">Vertical speed (m/s)</th>
+              <th scope="col">AoA (°)</th>
+              <th scope="col">Pitch (°)</th>
+              <th scope="col">Lift (N)</th>
+              <th scope="col">Drag (N)</th>
+              <th scope="col">Thrust (N)</th>
+              <th scope="col">State</th>
+            </tr>
+          </thead>
+          <tbody>
+            {result.telemetry.map((sample, index) => (
+              <tr key={`${sample.time.value}-${index}`}>
+                <td>{sample.time.value.toFixed(1)}</td>
+                <td>{sample.airspeed.value.toFixed(1)}</td>
+                <td>{sample.altitude.value.toFixed(0)}</td>
+                <td>{sample.verticalVelocity.value.toFixed(1)}</td>
+                <td>{sample.angleOfAttack.value.toFixed(1)}</td>
+                <td>{sample.pitchAttitude.value.toFixed(1)}</td>
+                <td>{Math.round(sample.lift.value).toLocaleString()}</td>
+                <td>{Math.round(sample.drag.value).toLocaleString()}</td>
+                <td>{Math.round(sample.thrust.value).toLocaleString()}</td>
+                <td>{sample.state}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   );
 }
