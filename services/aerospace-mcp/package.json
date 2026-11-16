@@ -1,6 +1,6 @@
 {
   "name": "@flly/aerospace-mcp",
-  "version": "0.7.0",
+  "version": "0.8.0",
   "private": true,
   "type": "module",
   "description": "FLLY Aerospace MCP server \u2014 evidence-backed aerospace knowledge, equations, aircraft, components, and references.",
