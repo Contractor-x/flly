@@ -18,14 +18,15 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 02 — 3D environment | Implemented; Forge network validation pending |
 | 03 — Component catalogue and assembly | Implemented; Forge network validation pending |
 | 04 — Engineering engine | Implemented; Forge network validation pending |
-| 05–10 | Not started |
+| 05 — Flight simulation | Implemented; Forge network validation pending |
+| 06–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
 specifications. The engineering layer is deterministic and unit-checked, but its
-coefficients and assumptions are still educational estimates. The simulation state
-machine is a prototype from an earlier spike; Phase 05 replaces it with the validated
-flight model.
+coefficients and assumptions are still educational estimates. The flight simulation
+is a bounded, deterministic point-mass model with typed telemetry and explicit failure
+states. It is an educational model, not a six-degree-of-freedom or airworthiness tool.
 
 ## Architecture boundaries
 
