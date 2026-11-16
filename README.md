@@ -19,7 +19,8 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 03 — Component catalogue and assembly | Implemented; Forge network validation pending |
 | 04 — Engineering engine | Implemented; Forge network validation pending |
 | 05 — Flight simulation | Implemented; Forge network validation pending |
-| 06–10 | Not started |
+| 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
+| 07–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
