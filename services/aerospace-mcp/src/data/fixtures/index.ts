@@ -1,12 +1,14 @@
 import type {
   AircraftRecord,
   ComponentRecord,
+  DatasetManifest,
   DatasetStats,
   EngineRecord,
   EquationRecord,
   ReferenceRecord
 } from '../../domain/types.js';
 import { DATASET_VERSION, KNOWLEDGE_SCHEMA_VERSION } from '../../domain/types.js';
+import { createDatasetManifest } from '../dataset-manifest.js';
 import { AIRCRAFT_FIXTURES } from './aircraft.js';
 import { COMPONENT_FIXTURES } from './components.js';
 import { ENGINE_FIXTURES } from './engines.js';
@@ -20,6 +22,7 @@ export interface FixtureDataset {
   equations: readonly EquationRecord[];
   references: readonly ReferenceRecord[];
   stats: DatasetStats;
+  manifest: DatasetManifest;
 }
 
 export function createFixtureDataset(): FixtureDataset {
@@ -39,13 +42,18 @@ export function createFixtureDataset(): FixtureDataset {
       REFERENCE_FIXTURES.length
   };
 
-  return {
+  const base = {
     aircraft: AIRCRAFT_FIXTURES,
     components: COMPONENT_FIXTURES,
     engines: ENGINE_FIXTURES,
     equations: EQUATION_FIXTURES,
     references: REFERENCE_FIXTURES,
     stats
+  };
+
+  return {
+    ...base,
+    manifest: createDatasetManifest(base)
   };
 }
 
