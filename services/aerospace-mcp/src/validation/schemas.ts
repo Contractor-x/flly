@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  CONFIDENCE_LEVELS,
   EXTRACTION_METHODS,
   QUANTITY_KINDS,
   RECORD_TYPES,
@@ -30,6 +31,7 @@ export const provenanceSchema = z.object({
   licence: z.string().min(1).max(160).optional(),
   extractionMethod: z.enum(EXTRACTION_METHODS).optional(),
   verificationStatus: z.enum(VERIFICATION_STATUSES),
+  confidence: z.enum(CONFIDENCE_LEVELS),
   notes: z.string().max(1000).optional()
 });
 
@@ -48,7 +50,7 @@ export const componentInterfaceSchema = z.object({
 });
 
 export const componentRecordSchema = z.object({
-  schemaVersion: z.literal(1).optional(),
+  schemaVersion: z.literal(2).optional(),
   recordVersion: z
     .string()
     .regex(/^\d+\.\d+\.\d+$/, 'Use semantic versioning (MAJOR.MINOR.PATCH).'),
@@ -61,12 +63,18 @@ export const componentRecordSchema = z.object({
   category: z.enum([
     'wings',
     'fuselage',
+    'empennage',
     'engines',
     'landing-gear',
     'control-surfaces',
     'propellers',
     'fuel-systems',
-    'avionics'
+    'avionics',
+    'electrical',
+    'thermal',
+    'ice-protection',
+    'cabin-systems',
+    'structures'
   ]),
   mass: measurementSchema,
   dimensions: z.record(z.string(), measurementSchema),
