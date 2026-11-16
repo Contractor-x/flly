@@ -11,9 +11,9 @@ status attached to every record.
 > replace an approved engineering process.
 
 - **Server name:** `flly-aerospace-mcp`
-- **Version:** `0.7.0`
-- **Schema version:** `1`
-- **Dataset:** `flly-aerospace-fixtures-1` (2 aircraft, 11 components, 2 engines, 14 equations, 7 references)
+- **Version:** `0.8.0`
+- **Schema version:** `2`
+- **Dataset:** `flly-aerospace-fixtures-2` (14 aircraft, 88 components, 11 engines, 40 equations, 30 references; 183 records)
 - **MCP SDK:** `@modelcontextprotocol/sdk@1.27.1`
 - **Transports:** stdio, stateless Streamable HTTP with bearer authentication
 
@@ -40,7 +40,10 @@ evidence contract:
    components, and tool text at 64,000 characters.
 7. **Failures are part of the protocol.** Errors use stable codes and never leak
    stack traces or filesystem paths.
-8. **The transport is boring on purpose.** No sessions, no hidden state, no
+8. **The dataset audits itself.** A checksum, counts, coverage matrix, revision
+   history, correction log, uncertainty policy, and 15 automated consistency
+   checks are exposed by `get_dataset_manifest` and `aerospace://manifest`.
+9. **The transport is boring on purpose.** No sessions, no hidden state, no
    unauthenticated data route. One request, one server instance, one response.
 
 ---
@@ -189,6 +192,7 @@ All tools are annotated `readOnlyHint: true`, `destructiveHint: false`,
 | `get_technical_reference` | Reference metadata and permitted-use guidance | one record |
 | `compare_aircraft_components` | Normalise 2–6 components to canonical units and report gaps | 2–6 components |
 | `validate_component_data` | Validate a stored id or ad-hoc record: schema, units, physical domains, provenance, verification consistency | one record |
+| `get_dataset_manifest` | Dataset checksum, counts, coverage, corrections, uncertainty policy, and full self-audit | one manifest |
 
 ### Response envelope
 
@@ -197,9 +201,9 @@ Success:
 ```json
 {
   "ok": true,
-  "schemaVersion": 1,
-  "datasetVersion": "flly-aerospace-fixtures-1",
-  "server": { "name": "flly-aerospace-mcp", "version": "0.7.0" },
+  "schemaVersion": 2,
+  "datasetVersion": "flly-aerospace-fixtures-2",
+  "server": { "name": "flly-aerospace-mcp", "version": "0.8.0" },
   "disclaimer": "Verification status describes the source record only. ...",
   "data": {}
 }
@@ -210,9 +214,9 @@ Failure (`isError: true`):
 ```json
 {
   "ok": false,
-  "schemaVersion": 1,
-  "datasetVersion": "flly-aerospace-fixtures-1",
-  "server": { "name": "flly-aerospace-mcp", "version": "0.7.0" },
+  "schemaVersion": 2,
+  "datasetVersion": "flly-aerospace-fixtures-2",
+  "server": { "name": "flly-aerospace-mcp", "version": "0.8.0" },
   "error": {
     "code": "NOT_FOUND",
     "message": "No component record matches id \"missing-component\".",
@@ -235,6 +239,7 @@ catalogue; each carries `count`, `total`, and `bounded`.
 | URI | Kind | Content |
 | --- | --- | --- |
 | `aerospace://knowledge` | fixed | Dataset stats, topics, evidence policy |
+| `aerospace://manifest` | fixed | Checksum, coverage, revision history, corrections, uncertainty policy, audit |
 | `aerospace://equations` | fixed | Equation counts by topic and available disciplines |
 | `aerospace://equations/{topic}` | template | Bounded equation index for one topic |
 | `aerospace://aircraft` | fixed | Bounded aircraft summaries |
@@ -304,13 +309,22 @@ provenance. `manufacturer-published` and `independently-verified` require a
 source with both an organisation and a URL. Machine extraction is recorded but
 does not itself confer verification.
 
+`confidence` is a separate field: `high`, `medium`, or `low` describes how
+confidently a value was extracted or estimated. A high-confidence transcription
+of a weak secondary source is still not manufacturer data.
+
 ### Data honesty
 
-- Aircraft `flly-alpha-1` and `flly-beta-2` are **fictional design studies**.
+- All 14 aircraft records are **fictional design studies**, including `flly-alpha-1` and `flly-beta-2`.
+- Aircraft carry an explicit empty/payload/fuel/MTOW breakdown; electric aircraft count the battery in empty mass and set fuel to zero.
+- The Beta correction log records the old 4330 kg gross-mass error and the replacement breakdown.
 - Component and engine values are **illustrative estimates**, not manufacturer
   specifications.
-- The NACA 0012 section geometry is public domain; the coefficients on the
-  record are educational placeholders.
+- NACA section geometry is public domain; attached coefficients, masses, loads,
+  and performance values remain educational estimates.
+- Jet engines use TSFC in `kg/(kN*s)`; shaft engines use BSFC in `kg/(kW*h)`.
+  The old TF50 TSFC of `0.061` and the TP12 thrust-based SFC were corrected and
+  the corrections are retained in the records.
 - Reference records contain **metadata and permitted-use notes only**. No
   copyrighted document is redistributed by this service.
 - Equations are textbook relationships with stated assumptions and limitations;
@@ -331,7 +345,8 @@ corepack pnpm@10.18.0 build
 | `tests/units.test.ts` | Conversion factors, canonical units, unknown units, dimension mismatches, non-finite values |
 | `tests/search.test.ts` | Exact-id ranking, filters, normalisation, bounds, controlled input errors, comparison gaps |
 | `tests/validation.test.ts` | Schema, unit, physical-domain, provenance, and verification-consistency checks |
-| `tests/tools-resources.test.ts` | Official client over in-memory transport: all 9 tools, resources, templates, prompts, structured errors, injected data-source failure |
+| `tests/dataset.test.ts` | Zero audit errors, stable checksum, exact counts, referential integrity, mass closure, realistic SFC/BSFC bands, correction history, coverage |
+| `tests/tools-resources.test.ts` | Official client over in-memory transport: all 10 tools, manifest, resources, templates, prompts, structured errors, injected data-source failure |
 | `tests/stdio.test.ts` | A real child process through `StdioClientTransport`: capabilities, lookup, resource |
 | `tests/http.test.ts` | Health endpoint, 401/405/413/415/404 paths, constant-time token comparison, authenticated discovery and lookup over Streamable HTTP |
 
@@ -345,8 +360,8 @@ Run the built artefacts with `corepack pnpm@10.18.0 test:built` after a build.
 | --- | --- |
 | Server initialises with a supported SDK | `@modelcontextprotocol/sdk@1.27.1`; handshake asserted in stdio and HTTP tests |
 | Compatible client discovers tools/resources/prompts | Official `Client` in in-memory, stdio, HTTP, and demo paths |
-| Every tool validates input | Zod input schemas on all 9 tools; invalid-argument test |
-| Fixtures return expected results | Exact-id, equation, comparison, resource, and prompt assertions |
+| Every tool validates input | Zod input schemas on all 10 tools; invalid-argument test |
+| Fixtures return expected results | Exact-id, equation, comparison, resource, and prompt assertions; dataset audit has zero errors and warnings |
 | Missing records return controlled errors | `NOT_FOUND` and MCP `InvalidParams` tests |
 | Provenance is preserved | Envelope, record, resource, and prompt assertions |
 | Invalid units are detected | Unit and semantic validation tests |
