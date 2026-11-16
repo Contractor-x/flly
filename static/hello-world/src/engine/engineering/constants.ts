@@ -8,6 +8,9 @@
 /** Standard gravity, m/s². CGPM conventional value. */
 export const STANDARD_GRAVITY = 9.80665;
 
+/** Engineering model identity carried by analysis reports. */
+export const ENGINEERING_MODEL_VERSION = 'flly-engineering-1';
+
 /** ISA sea-level temperature, K. */
 export const SEA_LEVEL_TEMPERATURE_K = 288.15;
 
