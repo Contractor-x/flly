@@ -259,8 +259,10 @@ export default function App() {
     setSelectedComponentId(undefined);
   };
 
+  const canRun = aircraft.components.length > 0 && performance.status !== 'invalid';
+
   const handleRun = () => {
-    if (aircraft.components.length === 0) {
+    if (!canRun) {
       return;
     }
     setSimulationResult(runDeterministicSimulation(aircraft, SEED_CATALOGUE));
@@ -371,8 +373,6 @@ export default function App() {
       showNotice('The selected file could not be read.');
     }
   };
-
-  const canRun = aircraft.components.length > 0;
 
   return (
     <div className="app">
