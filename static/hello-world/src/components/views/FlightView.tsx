@@ -1,5 +1,6 @@
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type { SimulationRunResult } from '../../engine/simulationEngine';
+import type { AnalysisReport } from '../../engine/diagnosticsEngine';
 import { Icon } from '../ui/Icon';
 import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { AnalysisDock } from '../workspace/AnalysisDock';
@@ -7,17 +8,21 @@ import { AnalysisDock } from '../workspace/AnalysisDock';
 interface FlightViewProps {
   performance: CalculationResult;
   simulationResult: SimulationRunResult | null;
+  report: AnalysisReport;
   partCount: number;
   canRun: boolean;
   onRun: () => void;
+  onExportReport: () => void;
 }
 
 export function FlightView({
   performance,
   simulationResult,
+  report,
   partCount,
   canRun,
-  onRun
+  onRun,
+  onExportReport
 }: FlightViewProps) {
   const thrustToWeight = performance.forceBalance.thrustToWeight;
   const liftToWeight = performance.forceBalance.liftToWeight;
@@ -74,8 +79,10 @@ export function FlightView({
       <AnalysisDock
         performance={performance}
         simulationResult={simulationResult}
+        report={report}
         canRun={canRun}
         onRun={onRun}
+        onExportReport={onExportReport}
       />
     </section>
   );
