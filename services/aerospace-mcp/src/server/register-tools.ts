@@ -48,6 +48,21 @@ export function registerTools(
   );
 
   server.registerTool(
+    'get_dataset_manifest',
+    {
+      title: 'Get dataset manifest',
+      description:
+        'Return the dataset version, checksum, record counts, category coverage, correction history, uncertainty policy, and the full self-audit result. Use this to judge whether the dataset is internally consistent before relying on it.',
+      inputSchema: {},
+      annotations: READ_ONLY_ANNOTATIONS
+    },
+    async () =>
+      runTool(() => ({
+        manifest: services.repository.manifest()
+      }))
+  );
+
+  server.registerTool(
     'get_engineering_equation',
     {
       title: 'Get engineering equation',

@@ -1,6 +1,7 @@
 import type {
   AircraftRecord,
   ComponentRecord,
+  DatasetManifest,
   DatasetStats,
   EngineRecord,
   EquationRecord,
@@ -69,5 +70,9 @@ export class FixtureRepository implements KnowledgeRepository {
 
   stats(): DatasetStats {
     return { ...this.#dataset.stats };
+  }
+
+  manifest(): DatasetManifest {
+    return this.#dataset.manifest;
   }
 }

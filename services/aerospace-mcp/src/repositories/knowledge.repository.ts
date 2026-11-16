@@ -1,6 +1,7 @@
 import type {
   AircraftRecord,
   ComponentRecord,
+  DatasetManifest,
   DatasetStats,
   EngineRecord,
   EquationRecord,
@@ -28,4 +29,5 @@ export interface KnowledgeRepository {
   getReference(id: string): ReferenceRecord | undefined;
 
   stats(): DatasetStats;
+  manifest(): DatasetManifest;
 }

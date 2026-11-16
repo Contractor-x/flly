@@ -105,6 +105,22 @@ export function registerResources(
       })
   );
 
+  server.registerResource(
+    'dataset-manifest',
+    'aerospace://manifest',
+    {
+      title: 'FLLY dataset manifest and audit',
+      description:
+        'Dataset checksum, counts, coverage, revision history, corrections, uncertainty policy, and the self-audit result.',
+      mimeType: MIME
+    },
+    async (uri) =>
+      textResource(uri, {
+        resource: 'aerospace://manifest',
+        ...services.repository.manifest()
+      })
+  );
+
   const equationTemplate = new ResourceTemplate('aerospace://equations/{topic}', {
     list: async () => ({
       resources: TOPICS.map((topic) => ({
