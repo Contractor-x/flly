@@ -64,6 +64,17 @@ export interface SimulationSummary {
   totalDistanceM: number;
 }
 
+export interface SimulationControls {
+  runwayLengthM: number;
+  rotationSpeedFactor: number;
+  cruiseAltitudeM: number;
+  cruiseDurationSeconds: number;
+  targetClimbRateMs: number;
+  minClimbRateMs: number;
+  targetDescentRateMs: number;
+  maxTouchdownSinkRateMs: number;
+}
+
 export interface FlightSimulationResult {
   runId: string;
   modelVersion: string;
@@ -72,6 +83,7 @@ export interface FlightSimulationResult {
   configurationRevision: number;
   timestepSeconds: number;
   sampleIntervalSeconds: number;
+  controls: SimulationControls;
   durationSeconds: number;
   finalState: FlightState;
   telemetry: TelemetrySample[];
