@@ -184,17 +184,45 @@ export interface TelemetrySample {
   state: FlightState;
 }
 
+export const DIAGNOSTIC_SEVERITIES = ['info', 'warning', 'error', 'critical'] as const;
+
+export type DiagnosticSeverity = (typeof DIAGNOSTIC_SEVERITIES)[number];
+
+export const DIAGNOSTIC_CATEGORIES = [
+  'input',
+  'configuration',
+  'performance',
+  'simulation'
+] as const;
+
+export type DiagnosticCategory = (typeof DIAGNOSTIC_CATEGORIES)[number];
+
+export const DIAGNOSTIC_SOURCES = [
+  'engineering',
+  'configuration',
+  'simulation',
+  'analysis'
+] as const;
+
+export type DiagnosticSource = (typeof DIAGNOSTIC_SOURCES)[number];
+
+export interface DiagnosticEvidence {
+  parameter: string;
+  value: number;
+  unit: string;
+}
+
 export interface Diagnostic {
   code: string;
-  severity: 'info' | 'warning' | 'error' | 'critical';
+  severity: DiagnosticSeverity;
+  category: DiagnosticCategory;
+  source: DiagnosticSource;
   title: string;
   primaryFinding: string;
+  rootCause?: string;
   contributingFactors: string[];
-  evidence: {
-    parameter: string;
-    value: number;
-    unit: string;
-  }[];
+  evidence: DiagnosticEvidence[];
   explanation: string;
+  assumptions: string[];
   investigationSuggestions: string[];
 }
