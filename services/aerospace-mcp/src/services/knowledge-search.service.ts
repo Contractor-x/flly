@@ -5,7 +5,8 @@ import type {
   SearchHit,
   SearchResult,
   Topic,
-  VerificationStatus
+  VerificationStatus,
+  ConfidenceLevel
 } from '../domain/types.js';
 import { KNOWLEDGE_SCHEMA_VERSION } from '../domain/types.js';
 import { provenanceSources, strongestVerification } from '../domain/provenance.js';
@@ -98,9 +99,18 @@ function recordTopic(record: AnyRecord): Topic {
           return 'propulsion';
         case 'fuselage':
         case 'landing-gear':
+        case 'structures':
           return 'structures';
         case 'control-surfaces':
+        case 'empennage':
           return 'flight-mechanics';
+        case 'electrical':
+        case 'thermal':
+        case 'ice-protection':
+        case 'cabin-systems':
+        case 'avionics':
+        case 'fuel-systems':
+          return 'systems';
         default:
           return 'systems';
       }
@@ -175,6 +185,7 @@ function toSummary(record: AnyRecord): KnowledgeRecordSummary {
       record.verificationStatus,
       ...record.provenance.map((entry) => entry.verificationStatus)
     ]),
+    confidence: strongestConfidence(record.provenance),
     sources: provenanceSources(record.provenance),
     tags: [...record.tags]
   };
@@ -343,4 +354,17 @@ export function verificationSummary(
     case 'unverified':
       return 'No verification is claimed.';
   }
+}
+
+
+function strongestConfidence(
+  provenance: Array<{ confidence: ConfidenceLevel }>
+): ConfidenceLevel {
+  if (provenance.some((entry) => entry.confidence === 'high')) {
+    return 'high';
+  }
+  if (provenance.some((entry) => entry.confidence === 'medium')) {
+    return 'medium';
+  }
+  return 'low';
 }
