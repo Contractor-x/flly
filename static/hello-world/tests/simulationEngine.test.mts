@@ -13,7 +13,8 @@ test('the baseline configuration completes a deterministic run', () => {
 
   assert.equal(result.status, 'completed');
   assert.notEqual(result.finalState, 'failed');
-  assert.ok(result.runId.startsWith('sim-'));
+  assert.match(result.runId, /^sim:/);
+  assert.equal(result.modelVersion, 'flly-flight-model-1');
   assert.ok(result.telemetry.length > 0);
   assert.ok(result.durationSeconds > 0);
 
@@ -34,7 +35,7 @@ test('the baseline run reports the model assumptions it used', () => {
   );
 });
 
-test('a configuration the engine cannot evaluate fails instead of inventing forces', () => {
+test('a configuration the engine cannot evaluate aborts instead of inventing forces', () => {
   const empty: AircraftConfiguration = {
     ...baseline(),
     components: []
@@ -42,8 +43,10 @@ test('a configuration the engine cannot evaluate fails instead of inventing forc
 
   const result = runDeterministicSimulation(empty, SEED_CATALOGUE);
 
-  assert.equal(result.status, 'failed');
-  assert.equal(result.finalState, 'failed');
+  assert.equal(result.status, 'aborted');
+  assert.equal(result.finalState, 'idle');
+  assert.equal(result.durationSeconds, 0);
+  assert.deepEqual(result.telemetry, []);
 
   const diagnostic = result.diagnostics.find((entry) => entry.code === 'DIAG-INPUT-01');
   assert.ok(diagnostic, 'expected DIAG-INPUT-01 for unavailable engineering inputs');
