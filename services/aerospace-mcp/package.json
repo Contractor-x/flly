@@ -1,0 +1,28 @@
+{
+  "name": "@flly/aerospace-mcp",
+  "version": "0.7.0",
+  "private": true,
+  "type": "module",
+  "description": "FLLY Aerospace MCP server \u2014 evidence-backed aerospace knowledge, equations, aircraft, components, and references.",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "node dist/src/index.js",
+    "start:http": "node dist/src/index.js --transport http",
+    "test": "node --test --import tsx tests/*.test.ts",
+    "test:built": "node --test dist/tests/**/*.test.js",
+    "demo": "node --import tsx scripts/demo-client.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.27.1",
+    "zod": "3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "24.12.0",
+    "tsx": "4.23.1",
+    "typescript": "5.5.3"
+  }
+}
