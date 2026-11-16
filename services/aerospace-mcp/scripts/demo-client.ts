@@ -105,6 +105,34 @@ async function main(): Promise<void> {
         .join(', ')}`
     );
 
+    section('Dataset audit');
+    const manifestResult = await client.callTool({
+      name: 'get_dataset_manifest',
+      arguments: {}
+    });
+    const manifestPayload = manifestResult.structuredContent as {
+      data: {
+        manifest: {
+          datasetVersion: string;
+          checksum: string;
+          counts: { total: number; aircraft: number; components: number; engines: number; equations: number; references: number };
+          audit: { ok: boolean; errors: number; warnings: number; checksRun: string[] };
+        };
+      };
+    };
+    const manifest = manifestPayload.data.manifest;
+    stdout(
+      `${manifest.datasetVersion} ${manifest.checksum.slice(0, 23)}… ` +
+        `records=${manifest.counts.total} ` +
+        `(aircraft ${manifest.counts.aircraft}, components ${manifest.counts.components}, ` +
+        `engines ${manifest.counts.engines}, equations ${manifest.counts.equations}, ` +
+        `references ${manifest.counts.references})`
+    );
+    stdout(
+      `audit: ok=${manifest.audit.ok} errors=${manifest.audit.errors} ` +
+        `warnings=${manifest.audit.warnings} checks=${manifest.audit.checksRun.length}`
+    );
+
     section('Search');
     const search = await client.callTool({
       name: 'search_aerospace_knowledge',
