@@ -174,6 +174,9 @@ export interface TelemetrySample {
   time: Quantity;
   airspeed: Quantity;
   altitude: Quantity;
+  verticalVelocity: Quantity;
+  angleOfAttack: Quantity;
+  pitchAttitude: Quantity;
   lift: Quantity;
   drag: Quantity;
   thrust: Quantity;
