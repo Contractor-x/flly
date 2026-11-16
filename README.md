@@ -20,7 +20,8 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 04 — Engineering engine | Implemented; Forge network validation pending |
 | 05 — Flight simulation | Implemented; Forge network validation pending |
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
-| 07–10 | Not started |
+| 07 — Aerospace MCP service | Implemented; service tests and stdio/HTTP integration passing |
+| 08–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
@@ -35,7 +36,8 @@ states. It is an educational model, not a six-degree-of-freedom or airworthiness
 - Three.js renders the configuration; it does not own engineering data.
 - The engineering and simulation modules are plain TypeScript and must not import React
   or Three.js.
-- The future Aerospace MCP server remains a separate service from Forge resolvers.
+- The Aerospace MCP server is a separate service from Forge resolvers and from
+  Atlassian Forge MCP (`services/aerospace-mcp`).
 - AI/JEV, when added, may explain evidence but may not replace deterministic results.
 
 ## Requirements
@@ -86,6 +88,26 @@ corepack pnpm@10.18.0 build
 The production build is written to `static/hello-world/build`, matching the `main`
 resource path in `manifest.yml`.
 
+## Aerospace MCP service
+
+`services/aerospace-mcp` is a standalone MCP service over the aerospace
+knowledge base. It exposes nine read-only tools, six fixed resources, three resource
+templates, and five evidence-first prompts over stdio or authenticated
+Streamable HTTP.
+
+```sh
+cd services/aerospace-mcp
+corepack pnpm@10.18.0 install
+corepack pnpm@10.18.0 typecheck
+corepack pnpm@10.18.0 test
+corepack pnpm@10.18.0 build
+corepack pnpm@10.18.0 demo
+```
+
+HTTP mode requires `FLLY_MCP_AUTH_TOKEN` and refuses to start without it. See
+[`services/aerospace-mcp/README.md`](services/aerospace-mcp/README.md) for the
+tool contract, transport details, client configuration, and security notes.
+
 ## Deploy
 
 ```sh
@@ -104,3 +126,5 @@ The Forge app ID is preserved:
   network-dependent validation.
 - `/docs/phases/PHASE_03_COMPONENT_CATALOGUE.md` records the catalogue schema, assembly
   model, override policy, and compatibility rules.
+- `/docs/phases/PHASE_07_AEROSPACE_MCP.md` records the MCP service architecture,
+  evidence contract, transports, and acceptance evidence.
