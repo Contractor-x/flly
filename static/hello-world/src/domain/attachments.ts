@@ -16,7 +16,7 @@ export const ATTACHMENT_KIND_BY_CATEGORY: Record<ComponentCategory, AttachmentKi
   'landing-gear': 'landing-gear-mount',
   propellers: 'propeller-mount',
   'control-surfaces': 'tail-mount',
-  cockpit: 'avionics-bay',
+  cockpit: 'cockpit-mount',
   'fuel-systems': 'fuel-bay',
   avionics: 'avionics-bay'
 };

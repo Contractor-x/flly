@@ -31,7 +31,8 @@ export const ATTACHMENT_KINDS = [
   'tail-mount',
   'propeller-mount',
   'fuel-bay',
-  'avionics-bay'
+  'avionics-bay',
+  'cockpit-mount'
 ] as const;
 
 export type AttachmentKind = (typeof ATTACHMENT_KINDS)[number];

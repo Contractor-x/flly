@@ -2,6 +2,7 @@ import type { AircraftConfiguration } from '../../types/aerospace.ts';
 import { findPart } from '../../data/realPartsCatalogue.ts';
 import { geometryUrlForComponent } from './assetRegistry.ts';
 import { partShapeFromRecord } from './partShape.ts';
+import { WORLD_SCALE } from './parametricGeometry.ts';
 import { createViewportComponent, type ViewportComponent } from './viewportContract.ts';
 
 /**
@@ -20,7 +21,11 @@ export function toViewportComponents(aircraft: AircraftConfiguration): ViewportC
       displayName: component.name,
       category: component.category,
       geometryUrl: geometryUrlForComponent(component.componentId),
-      position: component.position,
+      position: {
+        x: component.position.x * WORLD_SCALE,
+        y: component.position.y * WORLD_SCALE,
+        z: component.position.z * WORLD_SCALE
+      },
       ...(shape ? { shape } : {})
     });
   });

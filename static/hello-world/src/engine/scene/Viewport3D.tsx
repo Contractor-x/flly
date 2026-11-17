@@ -45,9 +45,9 @@ function fitCamera(bundle: SceneBundle): void {
     const radius = Math.max(size.x, size.y, size.z, 4) / 2;
     const distance = Math.max(12, radius * 3.4);
     bundle.camera.position.set(
-      centre.x + distance * 0.7,
-      centre.y + distance * 0.35,
-      centre.z + distance * 0.9
+      centre.x + distance * 0.5,
+      centre.y + distance * 1.15,
+      centre.z + distance * 0.75
     );
     bundle.controls.target.copy(centre);
   }

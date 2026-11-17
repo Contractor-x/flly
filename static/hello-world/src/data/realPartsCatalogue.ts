@@ -71,12 +71,22 @@ const isPropeller = (spec: AircraftSpec): boolean =>
   ) || spec.thrustKN === 0;
 
 function fuselageAttachments(spec: AircraftSpec): AttachmentInterface[] {
+  const engineX =
+    spec.role === 'airliner' || spec.role === 'transport'
+      ? spec.length * 0.02
+      : spec.role === 'ga'
+        ? spec.length * 0.28
+        : -spec.length * 0.3;
   const engineMounts = Array.from({ length: Math.min(4, spec.engines) }, (_, index) => ({
     id: `engine-mount-${index + 1}`,
     label: `Engine mount ${index + 1}`,
     kind: 'engine-mount' as const,
     accepts: ['engine-mount' as const],
-    position: { x: round(-spec.length * 0.08), y: round(-spec.length * 0.045), z: round((index - (spec.engines - 1) / 2) * spec.span * 0.09) }
+    position: {
+      x: round(engineX),
+      y: round(-spec.length * 0.045),
+      z: round((index - (spec.engines - 1) / 2) * spec.span * 0.09)
+    }
   }));
 
   return [
@@ -119,9 +129,16 @@ function fuselageAttachments(spec: AircraftSpec): AttachmentInterface[] {
     {
       id: 'cockpit-bay',
       label: 'Cockpit bay',
+      kind: 'cockpit-mount',
+      accepts: ['cockpit-mount'],
+      position: { x: round(spec.length * 0.3), y: round(spec.length * 0.04), z: 0 }
+    },
+    {
+      id: 'avionics-bay',
+      label: 'Avionics bay',
       kind: 'avionics-bay',
       accepts: ['avionics-bay'],
-      position: { x: round(spec.length * 0.3), y: round(spec.length * 0.04), z: 0 }
+      position: { x: round(spec.length * 0.2), y: round(spec.length * 0.01), z: 0 }
     },
     {
       id: 'fuel-bay',
@@ -146,7 +163,7 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
   const empty = Math.max(spec.emptyMass, 400);
   const chord = meanChord(spec);
   const prop = isPropeller(spec);
-  const bodyRadius = round(Math.cbrt(Math.max(spec.mtow, 800)) * 0.15, 2);
+  const bodyRadius = round(Math.min(2.4, Math.max(0.45, 0.2 + Math.cbrt(Math.max(spec.emptyMass, 400)) * 0.032)), 2);
 
   const parts: PartSpec[] = [
     {
