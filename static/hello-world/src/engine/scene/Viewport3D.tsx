@@ -253,6 +253,7 @@ export function Viewport3D({
   const statusRef = useRef(onSceneStatus);
   const selectedRef = useRef(selectedInstanceId);
   const [sceneError, setSceneError] = useState<string | null>(null);
+  const lastFitRadius = useRef<number | null>(null);
 
   selectRef.current = onSelectInstance;
   errorRef.current = onSceneError;
@@ -539,7 +540,16 @@ export function Viewport3D({
     }
 
     if (components.length > 0) {
-      fitCamera(bundle);
+      // Keep the user's camera when a part is swapped. Only reframe when the
+      // aircraft's overall scale changes substantially (e.g. swapping a light
+      // airframe for an airliner), so clicking a part never feels like a reload.
+      const bounds = new THREE.Box3().setFromObject(aircraftGroup);
+      const radius = bounds.isEmpty() ? 0 : bounds.getSize(new THREE.Vector3()).length() / 2;
+      const previous = lastFitRadius.current;
+      if (previous === null || radius < previous * 0.6 || radius > previous * 1.7) {
+        fitCamera(bundle);
+        lastFitRadius.current = radius;
+      }
     }
 
     return () => {
@@ -626,6 +636,8 @@ export function Viewport3D({
       return;
     }
     fitCamera(bundle);
+    const bounds = new THREE.Box3().setFromObject(bundle.aircraftGroup);
+    lastFitRadius.current = bounds.isEmpty() ? null : bounds.getSize(new THREE.Vector3()).length() / 2;
   }, [resetViewToken]);
 
   if (sceneError) {
