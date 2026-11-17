@@ -1,6 +1,6 @@
 # Phase 09 — Atlassian Integration
 
-Status: **implemented; Forge lint passing, live Jira site verification pending**
+Status: **implemented; deployed to development and installed on an Atlassian demo Jira site; interactive issue workflow not yet exercised by a user**
 
 This document defines the FLL Jira integration: its verified Forge APIs, the
 least-privilege manifest, the server-side resolver contract, the authorization
@@ -198,16 +198,25 @@ forge install --environment development --site <your-site>.atlassian.net \
   --product Jira --non-interactive --confirm-scopes
 ```
 
-The logged-in account already has development, staging, and production
-environments for this app, but the app was **not installed on any site** at the
-time Phase 09 was completed. Deployment is therefore an explicit operator step.
-Use a dedicated Jira test site first; install to production only after the
-workflow is verified there.
+This was performed during Phase 09 verification:
+
+- `forge lint` — no issues found.
+- `forge deploy --environment development --non-interactive` — deployed app
+  version 2.0.0 (also reported eligible for the Runs on Atlassian program).
+- `forge install --environment development --site one-atlas-pupy.atlassian.net
+  --product Jira --non-interactive --confirm-scopes` — installed successfully
+  with exactly the three declared scopes.
+- `forge install list` — installation `22355ea1-d26f-46f7-849d-e03b727cb7f9`,
+  development environment, Jira on `one-atlas-pupy.atlassian.net`, up to date.
+
+The demo site expires 2027-02-15. Install to production only after the
+interactive workflow has been verified on a dedicated test site.
 
 ## Limitations
 
-- No live Jira site verification was performed during implementation; the
-  integration is covered by injected-fake tests and `forge lint`.
+- The app is installed on a live demo Jira site, but no interactive issue
+  creation or linking was performed during implementation; those paths are
+  covered by injected-fake tests and `forge lint`.
 - One shared installation store; associations are scoped to the installation,
   not to an individual user, but every Jira action re-checks the caller.
 - Issue status is a snapshot in the link list; use "Refresh status" for current

@@ -22,7 +22,7 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
 | 07 — Aerospace MCP service | Implemented; service tests and stdio/HTTP integration passing |
 | 08 — AI and JEV | Implemented; gateway and frontend tests passing, live provider call pending |
-| 09 — Atlassian integration | Implemented; Forge lint clean, live Jira site install pending |
+| 09 — Atlassian integration | Implemented; deployed to development and installed on a demo Jira site |
 | 10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
@@ -180,6 +180,11 @@ forge install --environment development \
 
 Then open the app from Jira's Apps menu. To update an existing installation,
 run `forge install --upgrade --environment development --site <your-site>`.
+
+FLL is currently deployed to the **development** environment and installed in
+Jira on the demo site `one-atlas-pupy.atlassian.net` (expires 2027-02-15). Open
+that site, go to **Apps**, and launch FLL. To use your own Jira site, run the
+install command above with your site URL.
 The Forge app ID is preserved:
 `ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`.
 
