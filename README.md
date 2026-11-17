@@ -22,7 +22,8 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
 | 07 — Aerospace MCP service | Implemented; service tests and stdio/HTTP integration passing |
 | 08 — AI and JEV | Implemented; gateway and frontend tests passing, live provider call pending |
-| 09–10 | Not started |
+| 09 — Atlassian integration | Implemented; Forge lint clean, live Jira site install pending |
+| 10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
@@ -43,6 +44,8 @@ states. It is an educational model, not a six-degree-of-freedom or airworthiness
   never reaches the browser or a Forge resolver.
 - Jev selects from supplied identifiers; FLLY writes the prose. AI may explain
   evidence but may not calculate, change, or replace deterministic results.
+- Jira access runs through Forge resolvers with `api.asUser()`; Atlassian
+  permissions are enforced server-side and no Jira credential reaches the browser.
 
 ## Requirements
 
@@ -136,13 +139,47 @@ AI failure never disables assembly, simulation, or diagnostics. See
 [`services/ai-gateway/README.md`](services/ai-gateway/README.md) for the wire
 contract, grounding rules, security notes, and configuration.
 
-## Deploy
+## Jira integration
+
+The Jira view is live when FLL runs inside an Atlassian Jira site. Forge
+resolvers associate a configuration with a project, create investigation issues
+from selected deterministic findings, link reports to existing issues, and
+return issue status. Jira permissions are enforced with `api.asUser()`; only
+three scopes are requested (`read:jira-work`, `write:jira-work`, `storage:app`).
+In standalone preview the view states that it is not connected and shows no
+fetched Jira data.
 
 ```sh
-forge deploy
-forge install
+# Root (Forge app)
+corepack pnpm@10.18.0 test
+forge lint
+
+# Custom UI
+cd static/hello-world
+corepack pnpm@10.18.0 typecheck
+corepack pnpm@10.18.0 test
+corepack pnpm@10.18.0 build
 ```
 
+See [`docs/phases/PHASE_09_ATLASSIAN_INTEGRATION.md`](docs/phases/PHASE_09_ATLASSIAN_INTEGRATION.md)
+for resolver contracts, storage keys, ADF issue content, and error handling.
+
+## Deploy to Jira
+
+The Forge CLI must be logged in to your Atlassian account. Deploy to a
+development environment and install on a dedicated Jira test site first:
+
+```sh
+# From the repository root
+forge lint
+forge deploy --environment development --non-interactive
+forge install --environment development \
+  --site <your-site>.atlassian.net --product Jira \
+  --non-interactive --confirm-scopes
+```
+
+Then open the app from Jira's Apps menu. To update an existing installation,
+run `forge install --upgrade --environment development --site <your-site>`.
 The Forge app ID is preserved:
 `ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`.
 
@@ -158,3 +195,5 @@ The Forge app ID is preserved:
   evidence contract, transports, and acceptance evidence.
 - `/docs/phases/PHASE_08_AI_JEV.md` records the verified JEV contract, decision
   boundary, grounding and fallback rules, and acceptance evidence.
+- `/docs/phases/PHASE_09_ATLASSIAN_INTEGRATION.md` records the verified Forge
+  APIs, least-privilege scopes, resolver contract, and deployment steps.
