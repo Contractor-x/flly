@@ -1,5 +1,11 @@
 import type { CatalogueRecord } from '../../types/aerospace.ts';
-import type { PartGeometryKind, PartShape, TailLayout } from './parametricGeometry.ts';
+import type {
+  CockpitEra,
+  CockpitStyle,
+  PartGeometryKind,
+  PartShape,
+  TailLayout
+} from './parametricGeometry.ts';
 
 /**
  * Translate catalogue engineering properties into render geometry parameters.
@@ -31,6 +37,16 @@ export function partShapeFromRecord(record: CatalogueRecord): PartShape | undefi
     const value = record.engineeringProperties[key];
     return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
   };
+  const text = (key: string): string | undefined => {
+    const value = record.engineeringProperties[key];
+    return typeof value === 'string' ? value : undefined;
+  };
+  const flag = (key: string): boolean | undefined => {
+    const value = record.engineeringProperties[key];
+    return typeof value === 'boolean' ? value : undefined;
+  };
+  const cockpitStyles: CockpitStyle[] = ['bubble', 'framed', 'side-by-side', 'tandem', 'flat-windscreen'];
+  const cockpitEras: CockpitEra[] = ['ww2', 'jet', 'modern'];
 
   return {
     kind: raw as PartGeometryKind,
@@ -48,6 +64,15 @@ export function partShapeFromRecord(record: CatalogueRecord): PartShape | undefi
       ? { layout: record.engineeringProperties.tailLayout as TailLayout }
       : {}),
     ...(record.engineeringProperties.bogie === true ? { bogie: true } : {}),
-    ...(record.engineeringProperties.winglets === true ? { winglets: true } : {})
+    ...(record.engineeringProperties.winglets === true ? { winglets: true } : {}),
+    ...(cockpitStyles.includes(text('canopyStyle') as CockpitStyle)
+      ? { canopyStyle: text('canopyStyle') as CockpitStyle }
+      : {}),
+    ...(number('seatCount') !== undefined ? { seatCount: number('seatCount') } : {}),
+    ...(cockpitEras.includes(text('era') as CockpitEra)
+      ? { era: text('era') as CockpitEra }
+      : {}),
+    ...(number('glassTint') !== undefined ? { glassTint: number('glassTint') } : {}),
+    ...(flag('hud') !== undefined ? { hud: flag('hud') } : {})
   };
 }

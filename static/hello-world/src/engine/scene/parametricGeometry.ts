@@ -30,6 +30,12 @@ export type PartGeometryKind =
 
 export type TailLayout = 'conventional' | 't-tail' | 'v-tail' | 'cruciform';
 
+/** Canopy / cockpit enclosure style, derived from an aircraft's era and role. */
+export type CockpitStyle = 'bubble' | 'framed' | 'side-by-side' | 'tandem' | 'flat-windscreen';
+
+/** Instrument era of the cockpit: WWII/early, first-generation jet, or modern glass. */
+export type CockpitEra = 'ww2' | 'jet' | 'modern';
+
 export interface PartShape {
   kind: PartGeometryKind;
   span?: number;
@@ -45,6 +51,12 @@ export interface PartShape {
   layout?: TailLayout;
   bogie?: boolean;
   winglets?: boolean;
+  /** Cockpit-only styling: canopy shape, seat count, instruments and glazing. */
+  canopyStyle?: CockpitStyle;
+  seatCount?: number;
+  era?: CockpitEra;
+  glassTint?: number;
+  hud?: boolean;
 }
 
 const DEG = Math.PI / 180;

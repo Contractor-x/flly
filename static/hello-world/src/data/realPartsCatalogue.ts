@@ -8,6 +8,7 @@ import type {
 import { AIRCRAFT_REGISTRY, type AircraftSpec, findAircraft } from './aircraftRegistry.ts';
 import { CONFIG_SCHEMA_VERSION, addComponent } from '../domain/configuration.ts';
 import type { AircraftConfiguration } from '../types/aerospace.ts';
+import type { CockpitEra, CockpitStyle } from '../engine/scene/parametricGeometry.ts';
 
 /**
  * Real-aircraft parts catalogue.
@@ -69,6 +70,55 @@ const isPropeller = (spec: AircraftSpec): boolean =>
   /R-[\d]|PT6|Dart|Allison|AE 2100|TPE|Gemini|Tyne|J18|T56|R-3350|R-1820|V-12|Merlin|AE 3007/i.test(
     spec.engine
   ) || spec.thrustKN === 0;
+
+/* ---------------------------------------------------------------------- */
+/* Cockpit variant derivation                                              */
+/* ---------------------------------------------------------------------- */
+
+/** Roles whose flight deck is a wide, flat "office" rather than a fighter canopy. */
+const FLIGHT_DECK_ROLES: ReadonlySet<AircraftSpec['role']> = new Set([
+  'airliner',
+  'transport',
+  'bomber'
+]);
+
+/** Types with two seats in line (combat conversion or tandem trainer). */
+const TANDEM_TYPES =
+  /F-14|Tomcat|F-15E|Su-30|Su-33|Su-34|Su-24|MiG-31|F-111|F-4 Phantom|RF-4|Tornado|Jaguar|Alpha Jet|A-6 Intruder|Super Hornet|PC-9|Super Tucano|Yak-152|L-159|CT-4|RV-8|T-42/i;
+
+const cockpitEraFor = (spec: AircraftSpec): CockpitEra =>
+  spec.year < 1946 ? 'ww2' : spec.year < 1970 ? 'jet' : 'modern';
+
+function cockpitStyleFor(spec: AircraftSpec, era: CockpitEra): CockpitStyle {
+  if (FLIGHT_DECK_ROLES.has(spec.role) || spec.span >= 25) return 'flat-windscreen';
+  if (spec.role === 'trainer' || spec.role === 'ga') {
+    if (TANDEM_TYPES.test(spec.short)) return 'tandem';
+    return era === 'ww2' ? 'framed' : 'side-by-side';
+  }
+  if (TANDEM_TYPES.test(spec.short)) return 'tandem';
+  return era === 'modern' ? 'bubble' : 'framed';
+}
+
+function cockpitSeatsFor(style: CockpitStyle): 1 | 2 {
+  return style === 'bubble' || style === 'framed' ? 1 : 2;
+}
+
+function cockpitTintFor(spec: AircraftSpec, style: CockpitStyle, era: CockpitEra): number {
+  if (/F-35|Lightning II/i.test(spec.short)) return 0.42; // distinctive gold-tinted bubble
+  if (style === 'flat-windscreen') return 0.3;
+  if (style === 'side-by-side' || style === 'tandem') {
+    return spec.role === 'trainer' || spec.role === 'ga' ? 0.1 : 0.24;
+  }
+  if (era === 'ww2') return 0.06;
+  if (era === 'jet') return 0.2;
+  return 0.38;
+}
+
+function cockpitHudFor(spec: AircraftSpec, era: CockpitEra): boolean {
+  if (era === 'ww2' || spec.year < 1960) return false;
+  if (FLIGHT_DECK_ROLES.has(spec.role) || spec.span >= 25) return false;
+  return spec.role !== 'ga' && spec.role !== 'trainer';
+}
 
 function fuselageAttachments(spec: AircraftSpec): AttachmentInterface[] {
   const engineX =
@@ -164,6 +214,11 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
   const chord = meanChord(spec);
   const prop = isPropeller(spec);
   const bodyRadius = round(Math.min(2.4, Math.max(0.45, 0.2 + Math.cbrt(Math.max(spec.emptyMass, 400)) * 0.032)), 2);
+  const cockpitEra = cockpitEraFor(spec);
+  const cockpitStyle = cockpitStyleFor(spec, cockpitEra);
+  const cockpitSeats = cockpitSeatsFor(cockpitStyle);
+  const cockpitTint = cockpitTintFor(spec, cockpitStyle, cockpitEra);
+  const cockpitHud = cockpitHudFor(spec, cockpitEra);
 
   const parts: PartSpec[] = [
     {
@@ -253,9 +308,14 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
       properties: {
         geometryKind: 'canopy',
         lengthM: round(Math.min(3.2, spec.length * 0.18)),
-        radiusM: round(Math.min(0.85, bodyRadius * 0.75))
+        radiusM: round(Math.min(0.85, bodyRadius * 0.75)),
+        canopyStyle: cockpitStyle,
+        seatCount: cockpitSeats,
+        era: cockpitEra,
+        glassTint: cockpitTint,
+        hud: cockpitHud
       },
-      description: `${spec.short} cockpit enclosure (shape inferred from era and role).`
+      description: `${spec.short} ${cockpitStyle.replace('-', ' ')} cockpit: ${cockpitSeats} seat, ${cockpitEra} instruments (shape inferred from era and role).`
     },
     {
       suffix: 'fuel',
