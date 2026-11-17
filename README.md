@@ -109,8 +109,10 @@ Fuselage, Engines, Landing gear, Propellers, Control surfaces, Cockpit, Fuel
 systems, Avionics) and the search box to find a part by aircraft, maker or
 engine. Clicking a part **replaces** the installed part of that section, so an
 airframe can be assembled from several different aircraft. The viewer shows a
-complete exterior by default; the cutaway button makes the outer skin
-transparent so fuel tanks, avionics, engine internals and gear can be inspected.
+complete exterior by default. When a fuselage is installed the viewer synthesises
+one fused airframe — wing roots blended into the body, canopy and tail emerging
+from it — instead of drawing loose parts; the cutaway button makes that outer
+skin transparent so fuel tanks, avionics, engine internals and gear remain visible.
 
 See
 [`docs/phases/PHASE_03_REAL_PARTS_REBUILD.md`](docs/phases/PHASE_03_REAL_PARTS_REBUILD.md)

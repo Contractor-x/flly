@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildParametricPart } from './parametricGeometry.ts';
+import { buildIntegratedAirframe } from './integratedAircraft.ts';
 import {
   createSceneStatus,
   resolveGeometrySource,
@@ -465,6 +466,14 @@ export function Viewport3D({
 
     report();
 
+    const integrated = buildIntegratedAirframe(components);
+    if (integrated) {
+      aircraftGroup.add(integrated.group);
+      settled = total;
+      report();
+    }
+
+    if (!integrated) {
     components.forEach((component) => {
       const instanceGroup = new THREE.Group();
       instanceGroup.name = component.displayName;
@@ -527,6 +536,7 @@ export function Viewport3D({
         }
       );
     });
+    }
 
     if (components.length > 0) {
       fitCamera(bundle);

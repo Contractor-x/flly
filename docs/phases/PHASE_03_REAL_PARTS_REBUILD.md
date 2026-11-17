@@ -40,10 +40,31 @@ CatalogueRecord.engineeringProperties
   -> partShapeFromRecord()
   -> PartShape { kind, span, chord, taper, sweep, dihedral, thickness,
                   length, radius, layout, bogie, winglets }
-  -> buildParametricPart()
+  -> buildParametricPart()          (individual part detail and cutaway internals)
+  -> buildIntegratedAirframe()      (one fused exterior from the selected sections)
   -> Three.js BufferGeometry groups
   -> Viewport3D (camera auto-fit, selection, cutaway)
 ```
+
+### Unified body synthesis
+
+Rendering each section as a separate mesh makes an aircraft look like a
+toothpick with objects attached. When a fuselage is installed, the viewport now
+builds one integrated airframe instead:
+
+- the wing roots are embedded inside a shaped fuselage and blended with lofted
+  root fairings, so the wing grows out of the body;
+- the canopy grows from the dorsal spine; the tail emerges from the tail cone;
+- single engines are buried in the aft body, multi-engine nacelles hang from
+  short pylons;
+- every exterior surface shares one light-grey aircraft livery with navigation
+  lights, so the result reads as a single plane;
+- fuel tanks, avionics racks, engine internals and gear remain separate interior
+  meshes for the cutaway view.
+
+Meshes carry the instance id of the part they came from, so clicking a wing or
+engine still selects it even though the exterior is one fused shape. If no
+fuselage is installed, the viewer falls back to drawing individual parts.
 
 - Wings: NACA symmetric thickness distribution lofted over 16 span stations,
   taper, sweep, dihedral, separate trailing-edge control surfaces, and optional
@@ -77,7 +98,7 @@ is a pure render effect — it does not change the engineering model.
 ```sh
 cd static/hello-world
 corepack pnpm@10.18.0 typecheck
-corepack pnpm@10.18.0 test        # 193 tests pass
+corepack pnpm@10.18.0 test        # 196 tests pass
 corepack pnpm@10.18.0 build
 corepack pnpm@10.18.0 start       # http://localhost:3000
 ```

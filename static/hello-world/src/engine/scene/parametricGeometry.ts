@@ -55,9 +55,9 @@ function airfoilThickness(x: number, t: number): number {
   return 5 * t * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c ** 2 + 0.2843 * c ** 3 - 0.1015 * c ** 4);
 }
 
-interface Point { x: number; y: number; z: number }
+export interface Point { x: number; y: number; z: number }
 
-function loft(stations: Point[][], cap = true): THREE.BufferGeometry {
+export function loft(stations: Point[][], cap = true): THREE.BufferGeometry {
   const ringSize = stations[0]?.length ?? 0;
   if (ringSize < 3 || stations.length < 2) {
     return new THREE.BufferGeometry();
@@ -104,7 +104,7 @@ function loft(stations: Point[][], cap = true): THREE.BufferGeometry {
   return geometry;
 }
 
-interface WingOptions {
+export interface WingOptions {
   span: number;
   chord: number;
   taper: number;
@@ -115,7 +115,7 @@ interface WingOptions {
 }
 
 /** A tapered, swept, dihedral airfoil wing half with separate trailing surfaces. */
-function wingHalf(options: WingOptions): THREE.BufferGeometry {
+export function wingHalf(options: WingOptions): THREE.BufferGeometry {
   const { span, chord, taper, sweepDeg, dihedralDeg, thickness, side } = options;
   const halfSpan = Math.max(0.4, span) / 2;
   const stations = 16;
@@ -167,7 +167,7 @@ function controlSurfaces(options: WingOptions): THREE.BufferGeometry {
 }
 
 /** Elliptical body lofted along X with a nose and tail profile. */
-function body(radius: number, length: number, stations = 24, sides = 18, nose = 0.16, tail = 0.24): THREE.BufferGeometry {
+export function body(radius: number, length: number, stations = 24, sides = 18, nose = 0.16, tail = 0.24): THREE.BufferGeometry {
   const rings: Point[][] = [];
   for (let s = 0; s <= stations; s += 1) {
     const f = s / stations;
