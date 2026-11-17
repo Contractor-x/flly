@@ -256,11 +256,11 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
       </div>
 
       {error ? (
-        <div className="ai-panel__error" role="alert" data-code={error.code}>
+        <div className="jira-error" role="alert" data-code={error.code}>
           <strong>{error.code}</strong>
           <span>{error.message}</span>
           {error.code === 'UNAUTHORIZED' || error.code === 'FORBIDDEN' ? (
-            <span className="ai-panel__note">
+            <span className="jira-note">
               FLL only requests the Jira permissions it needs. Grant access in Jira and retry.
             </span>
           ) : null}
@@ -268,7 +268,7 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
       ) : null}
 
       {notice ? (
-        <p className="ai-panel__summary" role="status">
+        <p className="jira-notice" role="status">
           {notice}
         </p>
       ) : null}
@@ -338,7 +338,7 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
                     </select>
                   </label>
                   {context.projects.length === 0 ? (
-                    <p className="ai-panel__note">
+                    <p className="jira-note">
                       No browsable projects were returned. Ask a Jira administrator for project
                       access.
                     </p>
@@ -353,7 +353,7 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
                     {busy === 'associate' ? 'Associating…' : 'Associate configuration'}
                   </button>
                   {association ? (
-                    <p className="ai-panel__note">
+                    <p className="jira-note">
                       Currently associated with <strong>{association.projectKey}</strong> (updated{' '}
                       {association.updatedAt}).
                     </p>
@@ -413,7 +413,7 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
                 {busy === 'create' ? 'Creating…' : 'Create investigation issue'}
               </button>
               {created ? (
-                <p className="ai-panel__note">
+                <p className="jira-note">
                   Created <strong>{created.issueKey}</strong> · checksum {created.checksum}
                 </p>
               ) : null}
@@ -461,7 +461,7 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
 
             <h3 className="jira-card__subtitle">Linked issues ({links.length})</h3>
             {links.length === 0 ? (
-              <p className="ai-panel__note">No reports have been linked to this configuration.</p>
+              <p className="jira-note">No reports have been linked to this configuration.</p>
             ) : (
               <ul className="jira-links">
                 {links.map((link) => (
@@ -469,7 +469,7 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
                     <div>
                       <strong>{link.issue.key}</strong> — {link.issue.summary}
                     </div>
-                    <div className="ai-panel__note">
+                    <div className="jira-note">
                       {link.issue.status} · {link.kind} · {link.checksum.slice(0, 19)}…
                     </div>
                     <button

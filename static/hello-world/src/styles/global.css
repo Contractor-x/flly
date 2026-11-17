@@ -3058,61 +3058,8 @@ input:focus-visible,
   color: var(--amber);
 }
 
-/* AI interpretation — decision support shown beside, never inside, the report. */
-.ai-panel {
-  margin-top: 22px;
-  padding: 15px 16px;
-  border: 1px solid var(--line);
-  border-left: 3px solid var(--blue);
-  border-radius: var(--radius-sm);
-  background: var(--paper);
-}
-
-.ai-panel__head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 10px;
-}
-
-.ai-panel__head .sim-section__title {
-  margin-bottom: 0;
-}
-
-.ai-panel__lede {
-  margin: 6px 0 0;
-  max-width: 68ch;
-  font-size: 11px;
-  line-height: 1.55;
-  color: var(--muted);
-}
-
-.ai-panel__note {
-  margin: 8px 0 0;
-  font-size: 10.5px;
-  line-height: 1.5;
-  color: var(--muted);
-}
-
-.ai-panel__meta {
-  margin: 12px 0 0;
-  font-size: 10px;
-  font-variant-numeric: tabular-nums;
-  color: var(--faint);
-}
-
-.ai-panel__summary {
-  margin: 12px 0 0;
-  padding: 10px 12px;
-  border-radius: var(--radius-xs);
-  background: var(--blue-soft);
-  color: var(--ink-2);
-  font-size: 11px;
-  line-height: 1.55;
-}
-
-.ai-panel__error {
+/* Jira status surfaces */
+.jira-error {
   display: flex;
   flex-direction: column;
   gap: 4px;
@@ -3124,68 +3071,21 @@ input:focus-visible,
   font-size: 11px;
 }
 
-.ai-panel__warnings,
-.ai-panel__list,
-.ai-panel__uncertainty {
-  margin: 0;
-  padding-left: 17px;
-}
-
-.ai-panel__warnings {
-  margin-top: 12px;
-  color: var(--muted);
-  font-size: 10.5px;
+.jira-notice {
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border-radius: var(--radius-xs);
+  background: var(--blue-soft);
+  color: var(--ink-2);
+  font-size: 11px;
   line-height: 1.55;
 }
 
-.ai-panel__warnings li + li,
-.ai-panel__list > li + li {
-  margin-top: 8px;
-}
-
-.ai-panel__warnings strong {
-  color: var(--ink-2);
-  font-weight: 600;
-}
-
-.ai-panel__list {
-  margin-top: 12px;
-  list-style: none;
-  padding-left: 0;
-}
-
-.ai-panel__item {
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-xs);
-  background: var(--white);
-}
-
-.ai-panel__item-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.ai-panel__item-title {
-  font-size: 11.5px;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.ai-panel__item-line {
-  margin: 5px 0 0;
+.jira-note {
+  margin: 8px 0 0;
   font-size: 10.5px;
-  color: var(--ink-2);
-}
-
-.ai-panel__uncertainty {
-  margin-top: 6px;
-  color: var(--muted);
-  font-size: 10px;
   line-height: 1.5;
+  color: var(--muted);
 }
 
 /* Jira workspace */
