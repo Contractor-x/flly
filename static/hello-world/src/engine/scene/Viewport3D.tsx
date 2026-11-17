@@ -16,6 +16,8 @@ interface Viewport3DProps {
   showGrid?: boolean;
   showAxes?: boolean;
   resetViewToken?: number;
+  /** Hide the outer skin so fuel, avionics and propulsion are visible. */
+  cutaway?: boolean;
   onSelectInstance?: (instanceId: string) => void;
   onSceneError?: (message: string | null) => void;
   onSceneStatus?: (status: SceneStatus) => void;
@@ -166,6 +168,10 @@ function markInstance(root: THREE.Object3D, instanceId: string): void {
   root.userData.instanceId = instanceId;
   root.traverse((child) => {
     child.userData.instanceId = instanceId;
+    if (child instanceof THREE.Mesh) {
+      const materials = Array.isArray(child.material) ? child.material : [child.material];
+      child.userData.outer = materials.some((material) => material.userData.outer === true);
+    }
   });
 }
 
@@ -234,6 +240,7 @@ export function Viewport3D({
   showGrid = true,
   showAxes = true,
   resetViewToken = 0,
+  cutaway = false,
   onSelectInstance,
   onSceneError,
   onSceneStatus
@@ -534,6 +541,39 @@ export function Viewport3D({
       });
     };
   }, [components]);
+
+  useEffect(() => {
+    const bundle = bundleRef.current;
+    if (!bundle) {
+      return;
+    }
+    bundle.aircraftGroup.traverse((object) => {
+      if (!(object instanceof THREE.Mesh)) {
+        return;
+      }
+      const materials = Array.isArray(object.material) ? object.material : [object.material];
+      for (const material of materials) {
+        if (!(material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
+          continue;
+        }
+        if (typeof material.userData.baseOpacity !== 'number') {
+          material.userData.baseOpacity = material.opacity;
+          material.userData.baseTransparent = material.transparent;
+          material.userData.baseDepthWrite = material.depthWrite;
+        }
+        const outer = object.userData.outer === true || material.userData.outer === true;
+        if (cutaway && outer) {
+          material.transparent = true;
+          material.opacity = 0.1;
+          material.depthWrite = false;
+        } else {
+          material.opacity = material.userData.baseOpacity as number;
+          material.transparent = material.userData.baseTransparent as boolean;
+          material.depthWrite = material.userData.baseDepthWrite as boolean;
+        }
+      }
+    });
+  }, [cutaway, components]);
 
   useEffect(() => {
     const bundle = bundleRef.current;

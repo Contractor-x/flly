@@ -179,7 +179,8 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
         sweepDeg: spec.sweep,
         dihedralDeg: spec.role === 'airliner' ? 6 : spec.role === 'bomber' ? 3 : 4,
         thicknessRatio: spec.role === 'fighter' ? 0.1 : 0.14,
-        sourceWingAreaM2: spec.wingArea
+        sourceWingAreaM2: spec.wingArea,
+        winglets: spec.role === 'airliner' && spec.year >= 1995
       },
       description: `${spec.short} wing: ${spec.span} m span, ${spec.wingArea} m² area, ${spec.sweep || 0}° sweep (approx).`
     },
@@ -216,7 +217,8 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
       massKg: empty * 0.06,
       properties: {
         geometryKind: 'landing-gear',
-        count: spec.mtow > 20000 ? 3 : 3
+        count: 3,
+        bogie: spec.mtow > 90000
       },
       description: `${spec.short} tricycle landing gear (layout inferred from role).`
     },
@@ -232,7 +234,14 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
         taperRatio: 0.5,
         sweepDeg: spec.sweep ? Math.min(55, spec.sweep + 12) : 18,
         dihedralDeg: 6,
-        thicknessRatio: 0.1
+        thicknessRatio: 0.1,
+        tailLayout: /727|Trident|VC-?10|Il-62|Tu-134|Tu-154|DC-9|Boeing 717|Vanguard|One-Eleven/i.test(spec.short)
+          ? 't-tail'
+          : /Bonanza|F-117|V-tail|Viking/i.test(spec.short)
+            ? 'v-tail'
+            : /Tornado|Jaguar|Alpha Jet/i.test(spec.short)
+              ? 'cruciform'
+              : 'conventional'
       },
       description: `${spec.short} tail surfaces, scaled from the reference wing.`
     },

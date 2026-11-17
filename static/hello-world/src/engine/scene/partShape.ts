@@ -1,5 +1,5 @@
 import type { CatalogueRecord } from '../../types/aerospace.ts';
-import type { PartGeometryKind, PartShape } from './parametricGeometry.ts';
+import type { PartGeometryKind, PartShape, TailLayout } from './parametricGeometry.ts';
 
 /**
  * Translate catalogue engineering properties into render geometry parameters.
@@ -43,6 +43,11 @@ export function partShapeFromRecord(record: CatalogueRecord): PartShape | undefi
     ...(number('lengthM') !== undefined ? { length: number('lengthM') } : {}),
     ...(number('radiusM') !== undefined ? { radius: number('radiusM') } : {}),
     ...(number('count') !== undefined ? { count: number('count') } : {}),
-    ...(number('blades') !== undefined ? { blades: number('blades') } : {})
+    ...(number('blades') !== undefined ? { blades: number('blades') } : {}),
+    ...(typeof record.engineeringProperties.tailLayout === 'string'
+      ? { layout: record.engineeringProperties.tailLayout as TailLayout }
+      : {}),
+    ...(record.engineeringProperties.bogie === true ? { bogie: true } : {}),
+    ...(record.engineeringProperties.winglets === true ? { winglets: true } : {})
   };
 }

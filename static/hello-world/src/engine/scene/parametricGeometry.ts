@@ -3,13 +3,16 @@ import * as THREE from 'three';
 /**
  * Parametric aircraft geometry.
  *
- * Every mesh is lofted from an airfoil or an elliptical body profile rather
- * than assembled from boxes and cylinders. A wing carries the span, taper,
- * sweep, dihedral, and thickness of the aircraft it came from, so swapping
- * F-22 wings for 737 wings visibly changes the model.
+ * Every part is lofted from an airfoil or an elliptical body profile. The
+ * renderer does not use boxes-as-wings or cylinders-as-fuselages: wings carry
+ * span, taper, sweep, dihedral and thickness; tails carry their layout; landing
+ * gear carries tricycle/bogie detail; engines carry an inlet, fan and nozzle.
  *
- * Dimensions are metres in the source data. WORLD_SCALE keeps a 70 m airliner
- * and a 7 m light aircraft in the same viewport.
+ * Outer parts (fuselage, wings, tail, canopy) can be made transparent by the
+ * cutaway view so internal fuel, avionics and propulsion are visible.
+ *
+ * Dimensions are metres. WORLD_SCALE keeps a light plane and a 70 m airliner in
+ * the same viewport; the camera auto-fits the assembled bounding box.
  */
 
 export const WORLD_SCALE = 0.5;
@@ -25,6 +28,8 @@ export type PartGeometryKind =
   | 'fuel'
   | 'avionics';
 
+export type TailLayout = 'conventional' | 't-tail' | 'v-tail' | 'cruciform';
+
 export interface PartShape {
   kind: PartGeometryKind;
   span?: number;
@@ -37,46 +42,31 @@ export interface PartShape {
   radius?: number;
   count?: number;
   blades?: number;
+  layout?: TailLayout;
+  bogie?: boolean;
+  winglets?: boolean;
 }
 
 const DEG = Math.PI / 180;
 
 /** NACA symmetric thickness distribution, x in [0,1]. */
 function airfoilThickness(x: number, t: number): number {
-  const clamped = Math.min(1, Math.max(0, x));
-  return (
-    5 *
-    t *
-    (0.2969 * Math.sqrt(clamped) -
-      0.126 * clamped -
-      0.3516 * clamped ** 2 +
-      0.2843 * clamped ** 3 -
-      0.1015 * clamped ** 4)
-  );
+  const c = Math.min(1, Math.max(0, x));
+  return 5 * t * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c ** 2 + 0.2843 * c ** 3 - 0.1015 * c ** 4);
 }
 
-interface Point {
-  x: number;
-  y: number;
-  z: number;
-}
+interface Point { x: number; y: number; z: number }
 
-/** Build a closed, lofted surface from stations of equally sized rings. */
 function loft(stations: Point[][], cap = true): THREE.BufferGeometry {
   const ringSize = stations[0]?.length ?? 0;
   if (ringSize < 3 || stations.length < 2) {
     return new THREE.BufferGeometry();
   }
-
   const positions: number[] = [];
   const indices: number[] = [];
-
   for (const station of stations) {
-    for (const point of station) {
-      positions.push(point.x, point.y, point.z);
-    }
+    for (const p of station) positions.push(p.x, p.y, p.z);
   }
-
   for (let s = 0; s < stations.length - 1; s += 1) {
     for (let i = 0; i < ringSize; i += 1) {
       const next = (i + 1) % ringSize;
@@ -87,36 +77,31 @@ function loft(stations: Point[][], cap = true): THREE.BufferGeometry {
       indices.push(a, b, c, a, c, d);
     }
   }
-
   if (cap) {
-    const firstCentre = centroid(stations[0]!);
-    const lastCentre = centroid(stations[stations.length - 1]!);
-    const firstIndex = positions.length / 3;
-    positions.push(firstCentre.x, firstCentre.y, firstCentre.z);
-    const lastIndex = positions.length / 3;
-    positions.push(lastCentre.x, lastCentre.y, lastCentre.z);
-
+    const first = stations[0]!;
+    const last = stations[stations.length - 1]!;
+    const centre = (points: Point[]): Point => {
+      const sum = points.reduce((acc, p) => ({ x: acc.x + p.x, y: acc.y + p.y, z: acc.z + p.z }), { x: 0, y: 0, z: 0 });
+      return { x: sum.x / points.length, y: sum.y / points.length, z: sum.z / points.length };
+    };
+    const c0 = centre(first);
+    const c1 = centre(last);
+    const i0 = positions.length / 3;
+    positions.push(c0.x, c0.y, c0.z);
+    const i1 = positions.length / 3;
+    positions.push(c1.x, c1.y, c1.z);
     for (let i = 0; i < ringSize; i += 1) {
       const next = (i + 1) % ringSize;
-      indices.push(firstIndex, next, i);
+      indices.push(i0, next, i);
       const base = (stations.length - 1) * ringSize;
-      indices.push(lastIndex, base + i, base + next);
+      indices.push(i1, base + i, base + next);
     }
   }
-
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
   geometry.setIndex(indices);
   geometry.computeVertexNormals();
   return geometry;
-}
-
-function centroid(points: readonly Point[]): Point {
-  const sum = points.reduce(
-    (acc, point) => ({ x: acc.x + point.x, y: acc.y + point.y, z: acc.z + point.z }),
-    { x: 0, y: 0, z: 0 }
-  );
-  return { x: sum.x / points.length, y: sum.y / points.length, z: sum.z / points.length };
 }
 
 interface WingOptions {
@@ -129,81 +114,97 @@ interface WingOptions {
   side: 1 | -1;
 }
 
-/** A tapered, swept, dihedral airfoil wing half. */
+/** A tapered, swept, dihedral airfoil wing half with separate trailing surfaces. */
 function wingHalf(options: WingOptions): THREE.BufferGeometry {
   const { span, chord, taper, sweepDeg, dihedralDeg, thickness, side } = options;
-  const halfSpan = Math.max(0.5, span) / 2;
-  const stations = 14;
-  const profileSteps = 12;
+  const halfSpan = Math.max(0.4, span) / 2;
+  const stations = 16;
+  const steps = 12;
   const rings: Point[][] = [];
-
   for (let s = 0; s <= stations; s += 1) {
     const f = s / stations;
     const z = side * f * halfSpan;
-    const localChord = chord * (1 - (1 - taper) * f);
-    const sweepOffset = Math.tan(sweepDeg * DEG) * f * halfSpan;
+    const local = chord * (1 - (1 - taper) * f);
+    const sweep = Math.tan(sweepDeg * DEG) * f * halfSpan;
     const dihedral = Math.tan(dihedralDeg * DEG) * f * halfSpan;
-    const xCentre = -sweepOffset;
+    const centreX = -sweep;
     const ring: Point[] = [];
-
-    // Upper surface leading edge -> trailing edge, then lower surface back.
-    for (let i = 0; i <= profileSteps; i += 1) {
-      const x = i / profileSteps;
-      const yt = airfoilThickness(x, thickness) * localChord;
-      ring.push({ x: xCentre + (x - 0.25) * localChord, y: dihedral + yt, z });
+    for (let i = 0; i <= steps; i += 1) {
+      const x = i / steps;
+      const yt = airfoilThickness(x, thickness) * local;
+      ring.push({ x: centreX + (x - 0.25) * local, y: dihedral + yt, z });
     }
-    for (let i = profileSteps - 1; i >= 1; i -= 1) {
-      const x = i / profileSteps;
-      const yt = airfoilThickness(x, thickness) * localChord;
-      ring.push({ x: xCentre + (x - 0.25) * localChord, y: dihedral - yt, z });
+    for (let i = steps - 1; i >= 1; i -= 1) {
+      const x = i / steps;
+      const yt = airfoilThickness(x, thickness) * local;
+      ring.push({ x: centreX + (x - 0.25) * local, y: dihedral - yt, z });
     }
     rings.push(ring);
   }
-
   return loft(rings);
 }
 
-/** Elliptical fuselage/nacelle lofted along X. */
-function body(radius: number, length: number, stations = 22, sides = 16): THREE.BufferGeometry {
+/** Trailing-edge flap/aileron panels for a wing half. */
+function controlSurfaces(options: WingOptions): THREE.BufferGeometry {
+  const { span, chord, taper, sweepDeg, dihedralDeg, side } = options;
+  const halfSpan = Math.max(0.4, span) / 2;
+  const rings: Point[][] = [];
+  for (let s = 0; s <= 6; s += 1) {
+    const f = 0.32 + (s / 6) * 0.66;
+    const z = side * f * halfSpan;
+    const local = chord * (1 - (1 - taper) * f);
+    const sweep = Math.tan(sweepDeg * DEG) * f * halfSpan;
+    const dihedral = Math.tan(dihedralDeg * DEG) * f * halfSpan;
+    const ring: Point[] = [
+      { x: -sweep + local * 0.28, y: dihedral + 0.012, z },
+      { x: -sweep + local * 0.47, y: dihedral + 0.012, z },
+      { x: -sweep + local * 0.47, y: dihedral - 0.012, z },
+      { x: -sweep + local * 0.28, y: dihedral - 0.012, z }
+    ];
+    rings.push(ring);
+  }
+  return loft(rings);
+}
+
+/** Elliptical body lofted along X with a nose and tail profile. */
+function body(radius: number, length: number, stations = 24, sides = 18, nose = 0.16, tail = 0.24): THREE.BufferGeometry {
   const rings: Point[][] = [];
   for (let s = 0; s <= stations; s += 1) {
     const f = s / stations;
     const x = (0.5 - f) * length;
-    // Nose and tail taper; the cabin/engine section stays near full radius.
-    let rScale: number;
-    if (f < 0.14) {
-      rScale = 0.08 + 0.92 * Math.sin((f / 0.14) * Math.PI * 0.5) ** 2;
-    } else if (f > 0.78) {
-      rScale = 0.04 + 0.96 * Math.sin(((1 - f) / 0.22) * Math.PI * 0.5) ** 1.4;
-    } else {
-      rScale = 1;
+    let scale = 1;
+    if (f < nose) {
+      scale = 0.04 + 0.96 * Math.sin((f / nose) * Math.PI * 0.5) ** 1.7;
+    } else if (f > 1 - tail) {
+      scale = 0.03 + 0.97 * Math.sin(((1 - f) / tail) * Math.PI * 0.5) ** 1.5;
     }
     const ring: Point[] = [];
     for (let i = 0; i < sides; i += 1) {
-      const angle = (i / sides) * Math.PI * 2;
-      ring.push({
-        x,
-        y: Math.cos(angle) * radius * rScale,
-        z: Math.sin(angle) * radius * rScale * 0.92
-      });
+      const a = (i / sides) * Math.PI * 2;
+      ring.push({ x, y: Math.cos(a) * radius * scale, z: Math.sin(a) * radius * scale * 0.94 });
     }
     rings.push(ring);
   }
   return loft(rings);
 }
 
-function mesh(
+function add(
   group: THREE.Group,
   geometry: THREE.BufferGeometry,
   material: THREE.Material,
-  position?: { x: number; y: number; z: number }
+  position?: Partial<Point>,
+  rotation?: Partial<Point>
 ): THREE.Mesh {
-  const result = new THREE.Mesh(geometry, material);
-  if (position) {
-    result.position.set(position.x, position.y, position.z);
-  }
-  group.add(result);
-  return result;
+  const m = new THREE.Mesh(geometry, material);
+  m.position.set(position?.x ?? 0, position?.y ?? 0, position?.z ?? 0);
+  m.rotation.set(rotation?.x ?? 0, rotation?.y ?? 0, rotation?.z ?? 0);
+  group.add(m);
+  return m;
+}
+
+function mark(material: THREE.Material, outer: boolean): THREE.Material {
+  material.userData.outer = outer;
+  return material;
 }
 
 /** Build a complete part group from a descriptor. */
@@ -215,16 +216,18 @@ export function buildParametricPart(
   const group = new THREE.Group();
   const s = WORLD_SCALE;
 
-  // Lofts may be wound differently for left/right halves. Double-sided
-  // materials keep every surface visible and correctly lit from either side.
   material.side = THREE.DoubleSide;
   dark.side = THREE.DoubleSide;
+  const shell = mark(material, true);
+  const trim = material.clone();
+  trim.color.offsetHSL(0, 0, -0.08);
+  const inner = dark.clone();
 
   switch (shape.kind) {
     case 'wing': {
       const span = (shape.span ?? 10) * s;
       const chord = (shape.chord ?? 1.8) * s;
-      const options = {
+      const opts = {
         span,
         chord,
         taper: shape.taper ?? 0.45,
@@ -232,93 +235,148 @@ export function buildParametricPart(
         dihedralDeg: shape.dihedralDeg ?? 3,
         thickness: shape.thickness ?? 0.12
       };
-      mesh(group, wingHalf({ ...options, side: 1 }), material);
-      mesh(group, wingHalf({ ...options, side: -1 }), material);
-
-      // Wing-root fairing hides the join between the two halves.
-      const fairing = body(chord * 0.22, chord * 1.5, 8, 12);
-      mesh(group, fairing, material.clone(), { x: 0, y: 0, z: 0 });
+      for (const side of [1, -1] as const) {
+        add(group, wingHalf({ ...opts, side }), shell);
+        add(group, controlSurfaces({ ...opts, side }), trim);
+        if (shape.winglets) {
+          const tip = wingHalf({
+            span: span * 0.14,
+            chord: chord * 0.45,
+            taper: 0.6,
+            sweepDeg: opts.sweepDeg + 25,
+            dihedralDeg: 70,
+            thickness: 0.08,
+            side
+          });
+          add(group, tip, shell, { z: side * span * 0.5 }, { y: side > 0 ? -0.1 : 0.1 });
+        }
+      }
+      add(group, body(chord * 0.2, chord * 1.6, 8, 12), shell);
       break;
     }
 
     case 'fuselage': {
       const length = (shape.length ?? 15) * s;
-      const radius = (shape.radius ?? 1) * s;
-      mesh(group, body(radius, length), material);
-
-      // A dorsal spine and a belly keel give the body a non-cylindrical planform.
-      const spine = body(radius * 0.22, length * 0.5, 10, 10);
-      mesh(group, spine, material.clone(), { x: -length * 0.1, y: radius * 0.82, z: 0 });
+      const radius = (shape.radius ?? 0.8) * s;
+      add(group, body(radius, length), shell);
+      // Radome and tail cone give a pointed, recognisable profile.
+      add(group, body(radius * 0.62, length * 0.12, 8, 14, 0.5, 0.5), trim, { x: length * 0.52 });
+      add(group, body(radius * 0.5, length * 0.13, 8, 14, 0.4, 0.6), trim, { x: -length * 0.53 });
+      add(group, body(radius * 0.26, length * 0.48, 10, 12), shell, { x: -length * 0.05, y: radius * 0.84 });
+      add(group, body(radius * 0.3, length * 0.3, 10, 12), trim, { x: -length * 0.2, y: -radius * 0.8 });
       break;
     }
 
     case 'engine': {
       const length = (shape.length ?? 3) * s;
       const radius = (shape.radius ?? 0.6) * s;
-      mesh(group, body(radius, length, 16, 18), material);
+      add(group, body(radius, length, 18, 20, 0.08, 0.22), shell);
 
-      const lip = new THREE.TorusGeometry(radius * 0.96, radius * 0.1, 8, 24);
-      const inlet = new THREE.Mesh(lip, dark);
-      inlet.rotation.y = Math.PI / 2;
-      inlet.position.x = length * 0.5;
-      group.add(inlet);
+      const lip = new THREE.TorusGeometry(radius * 0.97, radius * 0.09, 8, 24);
+      add(group, lip, inner, { x: length * 0.5 }, { y: Math.PI / 2 });
+      add(group, new THREE.CircleGeometry(radius * 0.82, 24), inner, { x: length * 0.49 }, { y: Math.PI / 2 });
 
-      const fan = new THREE.CircleGeometry(radius * 0.84, 24);
-      const fanMesh = new THREE.Mesh(fan, dark.clone());
-      fanMesh.rotation.y = Math.PI / 2;
-      fanMesh.position.x = length * 0.49;
-      group.add(fanMesh);
+      const blades = 14;
+      for (let i = 0; i < blades; i += 1) {
+        const blade = new THREE.BoxGeometry(radius * 0.62, radius * 0.06, radius * 0.14);
+        blade.translate(radius * 0.42, 0, 0);
+        add(group, blade, inner, { x: length * 0.485 }, { x: (i / blades) * Math.PI * 2 });
+      }
 
-      const nozzle = new THREE.CylinderGeometry(radius * 0.62, radius * 0.82, length * 0.22, 18);
-      const exhaust = new THREE.Mesh(nozzle, dark.clone());
-      exhaust.rotation.z = Math.PI / 2;
-      exhaust.position.x = -length * 0.54;
-      group.add(exhaust);
+      const nozzle = new THREE.CylinderGeometry(radius * 0.58, radius * 0.84, length * 0.2, 20);
+      add(group, nozzle, inner, { x: -length * 0.53 }, { z: Math.PI / 2 });
+      for (let i = 0; i < 8; i += 1) {
+        const petal = new THREE.BoxGeometry(length * 0.18, radius * 0.1, radius * 0.16);
+        petal.translate(0, radius * 0.64, 0);
+        add(group, petal, trim, { x: -length * 0.5 }, { x: (i / 8) * Math.PI * 2 });
+      }
+      // Pylon for underwing engines.
+      if ((shape.count ?? 1) > 1) {
+        add(group, new THREE.BoxGeometry(length * 0.5, radius * 1.5, radius * 0.18), shell, { y: radius * 1.1 });
+      }
       break;
     }
 
     case 'tail': {
       const span = (shape.span ?? 5) * s;
       const chord = (shape.chord ?? 1.2) * s;
-      const options = {
+      const layout = shape.layout ?? 'conventional';
+      const sweep = shape.sweepDeg ?? 25;
+      const opts = {
         span,
         chord,
         taper: shape.taper ?? 0.5,
-        sweepDeg: shape.sweepDeg ?? 25,
-        dihedralDeg: shape.dihedralDeg ?? 6,
-        thickness: shape.thickness ?? 0.1,
-        side: 1 as const
+        sweepDeg: sweep,
+        dihedralDeg: shape.dihedralDeg ?? 5,
+        thickness: 0.1
       };
-      mesh(group, wingHalf(options), material);
-      mesh(group, wingHalf({ ...options, side: -1 }), material);
+      const finHeight = span * 0.62;
 
-      const finSpan = (shape.span ?? 5) * s * 0.6;
-      const finChord = chord * 1.1;
-      const fin = wingHalf({
-        span: finSpan,
-        chord: finChord,
-        taper: 0.55,
-        sweepDeg: (shape.sweepDeg ?? 25) + 12,
-        dihedralDeg: 0,
-        thickness: 0.09,
-        side: 1
-      });
-      fin.rotateX(Math.PI / 2);
-      mesh(group, fin, material.clone(), { x: -finChord * 0.4, y: 0, z: 0 });
+      if (layout === 'v-tail') {
+        for (const side of [1, -1] as const) {
+          const v = wingHalf({ ...opts, span: span * 0.9, side });
+          v.rotateX(side * 42 * DEG);
+          add(group, v, shell);
+        }
+      } else {
+        for (const side of [1, -1] as const) {
+          add(group, wingHalf({ ...opts, side }), shell);
+          add(group, controlSurfaces({ ...opts, side }), trim);
+        }
+
+        const fin = wingHalf({
+          span: finHeight * 2,
+          chord: chord * 1.15,
+          taper: 0.55,
+          sweepDeg: sweep + 12,
+          dihedralDeg: 0,
+          thickness: 0.09,
+          side: 1
+        });
+        fin.rotateX(Math.PI / 2);
+        const yOffset = layout === 't-tail' ? span * 0.42 : layout === 'cruciform' ? span * 0.2 : chord * 0.5;
+        add(group, fin, shell, { x: -chord * 0.35, y: yOffset });
+        if (layout === 't-tail') {
+          add(group, wingHalf({ ...opts, span: span * 0.7, side: 1 }), shell, { y: span * 0.8 });
+          add(group, wingHalf({ ...opts, span: span * 0.7, side: -1 }), shell, { y: span * 0.8 });
+        }
+      }
       break;
     }
 
     case 'landing-gear': {
       const count = Math.max(1, shape.count ?? 3);
+      const bogie = shape.bogie === true;
+      const wheelRadius = 0.24 * s * (bogie ? 1.25 : 1);
+      const tyre = new THREE.TorusGeometry(wheelRadius, wheelRadius * 0.36, 8, 16);
+      const hub = new THREE.CylinderGeometry(wheelRadius * 0.45, wheelRadius * 0.45, wheelRadius * 0.32, 12);
+      const strutLength = (bogie ? 1.7 : 1.4) * s;
+
       for (let i = 0; i < count; i += 1) {
-        const z = count === 1 ? 0 : (i - (count - 1) / 2) * 1.8 * s;
-        const strut = new THREE.CylinderGeometry(0.055 * s, 0.055 * s, 1.4 * s, 8);
-        mesh(group, strut, dark, { x: 0, y: -0.7 * s, z });
-        const wheel = new THREE.TorusGeometry(0.22 * s, 0.075 * s, 8, 18);
-        const wheelMesh = new THREE.Mesh(wheel, dark.clone());
-        wheelMesh.rotation.y = Math.PI / 2;
-        wheelMesh.position.set(0, -1.42 * s, z);
-        group.add(wheelMesh);
+        const isNose = count === 3 && i === 0;
+        const z = count === 1 ? 0 : (i - (count - 1) / 2) * 2.4 * s;
+        const x = isNose ? 3.4 * s : -0.4 * s;
+
+        // Oleo strut: an upper cylinder, a sliding lower piston and a torque link.
+        add(group, new THREE.CylinderGeometry(0.07 * s, 0.07 * s, strutLength * 0.6, 10), dark, { x, y: -strutLength * 0.3, z });
+        add(group, new THREE.CylinderGeometry(0.045 * s, 0.045 * s, strutLength * 0.55, 10), trim, { x, y: -strutLength * 0.78, z });
+        add(group, new THREE.BoxGeometry(0.03 * s, strutLength * 0.34, 0.03 * s), inner, { x: x + 0.09 * s, y: -strutLength * 0.62, z });
+
+        const axleY = -strutLength * 1.06;
+        const wheels = isNose ? 1 : bogie ? 2 : 2;
+        for (let w = 0; w < wheels; w += 1) {
+          const wz = z + (w - (wheels - 1) / 2) * wheelRadius * 1.5;
+          const wheel = new THREE.Mesh(tyre, inner);
+          wheel.rotation.y = Math.PI / 2;
+          wheel.position.set(x, axleY, wz);
+          group.add(wheel);
+          const h = new THREE.Mesh(hub, trim);
+          h.rotation.z = Math.PI / 2;
+          h.position.copy(wheel.position);
+          group.add(h);
+        }
+        // Gear door, visible in cutaway as a separate panel.
+        add(group, new THREE.BoxGeometry(0.12 * s, strutLength * 0.5, 0.7 * s), shell, { x: x - 0.12 * s, y: -strutLength * 0.3, z });
       }
       break;
     }
@@ -326,17 +384,23 @@ export function buildParametricPart(
     case 'canopy': {
       const length = (shape.length ?? 2.4) * s;
       const radius = (shape.radius ?? 0.7) * s;
-      const transparent = new THREE.MeshPhysicalMaterial({
-        color: 0x16384a,
-        metalness: 0.1,
-        roughness: 0.08,
-        transmission: 0.55,
+      const glass = new THREE.MeshPhysicalMaterial({
+        color: 0x1b4a63,
+        metalness: 0.05,
+        roughness: 0.1,
+        transmission: 0.6,
         transparent: true,
-        opacity: 0.75,
+        opacity: 0.7,
         side: THREE.DoubleSide
       });
-      const canopy = body(radius, length, 12, 14);
-      mesh(group, canopy, transparent, { x: length * 0.3, y: radius * 0.75, z: 0 });
+      glass.userData.outer = true;
+      add(group, body(radius, length, 14, 16, 0.25, 0.35), glass, { x: length * 0.2, y: radius * 0.8 });
+      for (const x of [-length * 0.22, length * 0.12, length * 0.42]) {
+        add(group, new THREE.TorusGeometry(radius * 0.92, radius * 0.045, 6, 16), inner, { x, y: radius * 0.8 }, { y: Math.PI / 2 });
+      }
+      // Ejection seat and instrument panel are visible when the shell goes transparent.
+      add(group, new THREE.BoxGeometry(radius * 0.5, radius * 1.1, radius * 0.35), inner, { x: -length * 0.08, y: radius * 0.55 });
+      add(group, new THREE.BoxGeometry(radius * 0.25, radius * 0.35, radius * 0.9), trim, { x: length * 0.36, y: radius * 0.45 });
       break;
     }
 
@@ -344,27 +408,42 @@ export function buildParametricPart(
       const blades = Math.max(2, shape.blades ?? 3);
       const radius = (shape.radius ?? 1.4) * s;
       for (let i = 0; i < blades; i += 1) {
-        const blade = new THREE.BoxGeometry(radius * 1.7, radius * 0.1, radius * 0.22);
-        const bladeMesh = new THREE.Mesh(blade, dark);
-        bladeMesh.rotation.x = (i / blades) * Math.PI * 2;
-        bladeMesh.position.y = radius * 0.5;
-        bladeMesh.rotation.z = (i / blades) * 0.4;
-        group.add(bladeMesh);
+        const angle = (i / blades) * Math.PI * 2;
+        const blade = new THREE.BoxGeometry(radius * 1.7, radius * 0.06, radius * 0.2);
+        blade.translate(radius * 0.5, 0, 0);
+        const mesh = add(group, blade, inner, undefined, { x: angle, z: 0.22 });
+        mesh.rotation.x = angle;
       }
-      mesh(group, new THREE.SphereGeometry(radius * 0.16, 12, 8), dark.clone());
+      add(group, new THREE.SphereGeometry(radius * 0.18, 12, 8), trim);
+      add(group, body(radius * 0.32, radius * 0.6, 8, 12), shell, { x: -radius * 0.25 });
       break;
     }
 
     case 'fuel': {
       const length = (shape.length ?? 2.5) * s;
       const radius = (shape.radius ?? 0.45) * s;
-      mesh(group, body(radius, length, 12, 12), material);
+      add(group, body(radius, length, 12, 14), inner, { x: -length * 0.1 });
+      for (const side of [1, -1] as const) {
+        add(group, body(radius * 0.7, length * 1.3, 10, 12), inner, { x: -length * 0.2, z: side * radius * 4 });
+        add(group, new THREE.CylinderGeometry(0.02 * s, 0.02 * s, radius * 3.4, 6), trim, {
+          x: -length * 0.2,
+          y: -radius * 0.4,
+          z: side * radius * 2
+        }, { z: Math.PI / 2 });
+      }
       break;
     }
 
     case 'avionics': {
-      const box = new THREE.BoxGeometry((shape.length ?? 0.9) * s, 0.45 * s, 0.6 * s);
-      mesh(group, box, material);
+      const length = (shape.length ?? 0.9) * s;
+      for (let i = 0; i < 3; i += 1) {
+        add(group, new THREE.BoxGeometry(length, length * 0.35, length * 0.6), inner, {
+          x: i * length * 0.1,
+          y: -i * length * 0.4,
+          z: (i - 1) * length * 0.2
+        });
+      }
+      add(group, new THREE.CylinderGeometry(0.015 * s, 0.015 * s, length * 2.4, 6), trim, { x: length * 0.2, y: length * 1.1 });
       break;
     }
   }

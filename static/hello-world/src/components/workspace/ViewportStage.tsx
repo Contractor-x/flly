@@ -43,6 +43,7 @@ export function ViewportStage({
   const [showGrid, setShowGrid] = useState(true);
   const [showAxes, setShowAxes] = useState(true);
   const [resetViewToken, setResetViewToken] = useState(0);
+  const [cutaway, setCutaway] = useState(false);
   const [sceneError, setSceneError] = useState<string | null>(null);
   const [sceneStatus, setSceneStatus] = useState<SceneStatus | null>(null);
   const isEmpty = aircraft.components.length === 0;
@@ -64,6 +65,7 @@ export function ViewportStage({
           showGrid={showGrid}
           showAxes={showAxes}
           resetViewToken={resetViewToken}
+          cutaway={cutaway}
           onSelectInstance={onSelectInstance}
           onSceneError={setSceneError}
           onSceneStatus={setSceneStatus}
@@ -76,7 +78,9 @@ export function ViewportStage({
 
       <div className="stage__chrome stage__top">
         <div>
-          <p className="stage__eyebrow">Live assembly</p>
+          <p className="stage__eyebrow">
+            Live assembly{cutaway ? ' · cutaway: outer skin transparent' : ''}
+          </p>
           <h2 className="stage__title">Airframe view</h2>
         </div>
 
@@ -100,6 +104,16 @@ export function ViewportStage({
             onClick={() => setShowAxes((current) => !current)}
           >
             <Icon name="axes" size={15} />
+          </button>
+          <button
+            type="button"
+            className="stage__tool"
+            aria-pressed={cutaway}
+            aria-label={cutaway ? 'Show exterior skin' : 'Show internal parts (cutaway)'}
+            title={cutaway ? 'Show exterior skin' : 'Cutaway: make outer skin transparent'}
+            onClick={() => setCutaway((current) => !current)}
+          >
+            <Icon name="info" size={15} />
           </button>
           <button
             type="button"
