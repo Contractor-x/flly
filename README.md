@@ -16,7 +16,7 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 00 — Repository foundation | Implemented; Forge network validation pending |
 | 01 — Application UI | Implemented |
 | 02 — 3D environment | Implemented; Forge network validation pending |
-| 03 — Component catalogue and assembly | Implemented; Forge network validation pending |
+| 03 — Component catalogue and assembly | Rebuilt around 334 real aircraft and 2,828 mixable parts |
 | 04 — Engineering engine | Implemented; Forge network validation pending |
 | 05 — Flight simulation | Implemented; Forge network validation pending |
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
@@ -25,17 +25,26 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 09 — Atlassian integration | Implemented; deployed to development and installed on a demo Jira site |
 | 10 | Not started |
 
-The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
-masses, coefficients, and sources are educational estimates, not manufacturer
-specifications. The engineering layer is deterministic and unit-checked, but its
-coefficients and assumptions are still educational estimates. The flight simulation
-is a bounded, deterministic point-mass model with typed telemetry and explicit failure
-states. It is an educational model, not a six-degree-of-freedom or airworthiness tool.
+The parts library is generated from a curated registry of **334 real aircraft**
+(fighters, bombers, airliners, transports, trainers, general aviation, attack and
+reconnaissance types). Each aircraft contributes nine structural parts — wings,
+fuselage, engines, landing gear, tail, cockpit, propeller where applicable, fuel
+system and avionics — for **2,828 mix-and-match parts**. F-22 wings can be fitted
+to a Kfir fuselage with an F119 engine and Boeing 737 landing gear.
+
+Dimensions are approximate public reference figures cited to Wikipedia; derived
+chords, body radii and part masses are explicitly labelled estimates. They are
+not manufacturer data or type-certificated specifications. The viewer builds
+each part from lofted NACA airfoil surfaces and elliptical bodies using the
+source aircraft's span, sweep, taper and length, so swapping a section visibly
+changes the model. The engineering layer remains deterministic and unit-checked;
+the flight simulation is a bounded point-mass model, not an airworthiness tool.
 
 ## Architecture boundaries
 
 - The aircraft configuration model is the source of truth.
-- Three.js renders the configuration; it does not own engineering data.
+- Three.js renders lofted part geometry from each part's real-aircraft dimensions;
+  it does not own engineering data.
 - The engineering and simulation modules are plain TypeScript and must not import React
   or Three.js.
 - The Aerospace MCP server is a separate service from Forge resolvers and from
@@ -90,6 +99,22 @@ corepack pnpm@10.18.0 build
 
 The production build is written to `static/hello-world/build`, matching the `main`
 resource path in `manifest.yml`.
+
+
+## Real aircraft parts library
+
+The library is generated from `static/hello-world/src/data/aircraftRegistry.ts`
+and `realPartsCatalogue.ts`. Open the app and use the section chips (Wings,
+Fuselage, Engines, Landing gear, Propellers, Control surfaces, Cockpit, Fuel
+systems, Avionics) and the search box to find a part by aircraft, maker or
+engine. Clicking a part **replaces** the installed part of that section, so an
+airframe can be assembled from several different aircraft. The viewer shows a
+complete exterior by default; the cutaway button makes the outer skin
+transparent so fuel tanks, avionics, engine internals and gear can be inspected.
+
+See
+[`docs/phases/PHASE_03_REAL_PARTS_REBUILD.md`](docs/phases/PHASE_03_REAL_PARTS_REBUILD.md)
+for the registry, part generation, geometry pipeline and verification.
 
 ## Aerospace MCP service
 
@@ -168,6 +193,8 @@ The Forge app ID is preserved:
   network-dependent validation.
 - `/docs/phases/PHASE_03_COMPONENT_CATALOGUE.md` records the catalogue schema, assembly
   model, override policy, and compatibility rules.
+- `/docs/phases/PHASE_03_REAL_PARTS_REBUILD.md` records the real-aircraft parts
+  registry, geometry pipeline and cutaway view.
 - `/docs/phases/PHASE_07_AEROSPACE_MCP.md` records the MCP service architecture,
   evidence contract, transports, and acceptance evidence.
 - `/docs/phases/PHASE_09_ATLASSIAN_INTEGRATION.md` records the verified Forge

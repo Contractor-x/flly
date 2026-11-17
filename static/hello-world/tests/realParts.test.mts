@@ -16,7 +16,7 @@ import {
 import { COMPONENT_CATEGORIES } from '../src/types/aerospace.ts';
 
 test('the registry is a large, broad real-aircraft dataset', () => {
-  assert.ok(AIRCRAFT_REGISTRY.length >= 150, `expected 150+ aircraft, got ${AIRCRAFT_REGISTRY.length}`);
+  assert.ok(AIRCRAFT_REGISTRY.length >= 300, `expected 300+ aircraft, got ${AIRCRAFT_REGISTRY.length}`);
   assert.equal(CATALOGUE_AIRCRAFT_COUNT, AIRCRAFT_REGISTRY.length);
   assert.equal(new Set(AIRCRAFT_REGISTRY.map((aircraft) => aircraft.id)).size, AIRCRAFT_REGISTRY.length);
   assert.equal(Object.keys(AIRCRAFT_BY_ROLE).length, 9);
@@ -47,7 +47,7 @@ test('lookup and search work by name, maker and engine', () => {
 });
 
 test('the parts catalogue covers every structural section across all aircraft', () => {
-  assert.ok(PARTS_CATALOGUE.length > 1200, `expected 1200+ parts, got ${PARTS_CATALOGUE.length}`);
+  assert.ok(PARTS_CATALOGUE.length > 2500, `expected 2500+ parts, got ${PARTS_CATALOGUE.length}`);
   for (const category of COMPONENT_CATEGORIES) {
     const parts = partsByCategory(category);
     assert.ok(parts.length > 0, `${category} has no parts`);
