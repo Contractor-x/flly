@@ -21,7 +21,8 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 05 — Flight simulation | Implemented; Forge network validation pending |
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
 | 07 — Aerospace MCP service | Implemented; service tests and stdio/HTTP integration passing |
-| 08–10 | Not started |
+| 08 — AI and JEV | Implemented; gateway and frontend tests passing, live provider call pending |
+| 09–10 | Not started |
 
 The current catalogue is an explicitly labelled **illustrative seed dataset**. Its
 masses, coefficients, and sources are educational estimates, not manufacturer
@@ -38,7 +39,10 @@ states. It is an educational model, not a six-degree-of-freedom or airworthiness
   or Three.js.
 - The Aerospace MCP server is a separate service from Forge resolvers and from
   Atlassian Forge MCP (`services/aerospace-mcp`).
-- AI/JEV, when added, may explain evidence but may not replace deterministic results.
+- The AI gateway is a separate process (`services/ai-gateway`); the TypeSafe key
+  never reaches the browser or a Forge resolver.
+- Jev selects from supplied identifiers; FLLY writes the prose. AI may explain
+  evidence but may not calculate, change, or replace deterministic results.
 
 ## Requirements
 
@@ -108,6 +112,30 @@ HTTP mode requires `FLLY_MCP_AUTH_TOKEN` and refuses to start without it. See
 [`services/aerospace-mcp/README.md`](services/aerospace-mcp/README.md) for the
 tool contract, transport details, client configuration, and security notes.
 
+## AI gateway
+
+`services/ai-gateway` is a standalone decision-support service. It offers four
+capabilities — explain diagnostics, rank investigations, map a concept, and
+structure a comparison — over a vendor-neutral `DecisionModel` boundary. The
+TypeSafe Jev adapter is isolated in one file; a deterministic, clearly labelled
+mock covers local development and tests. Live, auto-fallback, and mock-only
+modes are selected with `FLLY_AI_MODE`.
+
+```sh
+cd services/ai-gateway
+corepack pnpm@10.18.0 install
+corepack pnpm@10.18.0 typecheck
+corepack pnpm@10.18.0 test
+corepack pnpm@10.18.0 build
+corepack pnpm@10.18.0 demo
+```
+
+The diagnostics view mounts the AI panel beside the findings. With no gateway
+URL configured it shows **Not connected** rather than a fabricated answer; an
+AI failure never disables assembly, simulation, or diagnostics. See
+[`services/ai-gateway/README.md`](services/ai-gateway/README.md) for the wire
+contract, grounding rules, security notes, and configuration.
+
 ## Deploy
 
 ```sh
@@ -128,3 +156,5 @@ The Forge app ID is preserved:
   model, override policy, and compatibility rules.
 - `/docs/phases/PHASE_07_AEROSPACE_MCP.md` records the MCP service architecture,
   evidence contract, transports, and acceptance evidence.
+- `/docs/phases/PHASE_08_AI_JEV.md` records the verified JEV contract, decision
+  boundary, grounding and fallback rules, and acceptance evidence.
