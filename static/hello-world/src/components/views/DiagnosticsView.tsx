@@ -4,6 +4,7 @@ import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import { DiagnosticList } from '../analysis/DiagnosticList';
 import { EventLog } from '../analysis/EventLog';
+import { AiInterpretationPanel } from '../analysis/AiInterpretationPanel';
 
 interface DiagnosticsViewProps {
   simulationResult: SimulationRunResult | null;
@@ -82,6 +83,8 @@ export function DiagnosticsView({
           emptyMessage="No diagnostics fired for this configuration and condition. This is a clean screen, not an airworthiness finding."
         />
       </div>
+
+      <AiInterpretationPanel report={report} />
 
       {report.performance && report.performance.observations.length > 0 ? (
         <div className="sim-section">
