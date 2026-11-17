@@ -18,12 +18,16 @@ export interface Transform3D {
   scale: Vec3;
 }
 
+import type { PartShape } from './parametricGeometry.ts';
+
 export interface ViewportComponent {
   instanceId: string;
   geometryUrl?: string;
   transform: Transform3D;
   displayName: string;
   category?: string;
+  /** Parametric geometry derived from the part's real-aircraft dimensions. */
+  shape?: PartShape;
 }
 
 export interface ViewportComponentInput {
@@ -34,10 +38,12 @@ export interface ViewportComponentInput {
   position: Vec3;
   rotation?: Vec3;
   scale?: Vec3;
+  shape?: PartShape;
 }
 
 export type GeometrySource =
   | { kind: 'asset'; url: string }
+  | { kind: 'parametric' }
   | { kind: 'fallback'; reason: 'no-asset' | 'invalid-url' };
 
 export type ScenePhase = 'empty' | 'loading' | 'ready' | 'partial';
@@ -76,6 +82,9 @@ export function normalizeGeometryUrl(raw?: string): string | undefined {
 }
 
 export function resolveGeometrySource(component: ViewportComponent): GeometrySource {
+  if (component.shape) {
+    return { kind: 'parametric' };
+  }
   const url = normalizeGeometryUrl(component.geometryUrl);
   if (url) {
     return { kind: 'asset', url };
@@ -92,6 +101,7 @@ export function createViewportComponent(input: ViewportComponentInput): Viewport
     displayName: input.displayName,
     category: input.category,
     geometryUrl: normalizeGeometryUrl(input.geometryUrl),
+    ...(input.shape ? { shape: input.shape } : {}),
     transform: {
       position: { ...input.position },
       rotation: { ...(input.rotation ?? IDENTITY_ROTATION) },

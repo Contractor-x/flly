@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { buildParametricPart } from './parametricGeometry.ts';
 import {
   createSceneStatus,
   resolveGeometrySource,
@@ -32,6 +33,27 @@ interface SceneBundle {
 const cameraHome = new THREE.Vector3(14, 6.5, 16);
 const origin = new THREE.Vector3(0, 0, 0);
 
+/** Frame the assembled aircraft, from a light plane to a 70 m airliner. */
+function fitCamera(bundle: SceneBundle): void {
+  const box = new THREE.Box3().setFromObject(bundle.aircraftGroup);
+  if (box.isEmpty()) {
+    bundle.camera.position.copy(cameraHome);
+    bundle.controls.target.copy(origin);
+  } else {
+    const size = box.getSize(new THREE.Vector3());
+    const centre = box.getCenter(new THREE.Vector3());
+    const radius = Math.max(size.x, size.y, size.z, 4) / 2;
+    const distance = Math.max(12, radius * 3.4);
+    bundle.camera.position.set(
+      centre.x + distance * 0.7,
+      centre.y + distance * 0.35,
+      centre.z + distance * 0.9
+    );
+    bundle.controls.target.copy(centre);
+  }
+  bundle.controls.update();
+}
+
 function materialFor(category?: string): THREE.MeshStandardMaterial {
   const palette: Record<string, number> = {
     wings: 0x2f7fd8,
@@ -39,6 +61,7 @@ function materialFor(category?: string): THREE.MeshStandardMaterial {
     engines: 0xf5a524,
     'landing-gear': 0x203947,
     'control-surfaces': 0x0f8f70,
+    cockpit: 0x16384a,
     propellers: 0x203947,
     'fuel-systems': 0x6f8b99,
     avionics: 0x6f8b99
@@ -74,6 +97,10 @@ function buildFallbackGeometry(component: ViewportComponent): THREE.Group {
     roughness: 0.5,
     metalness: 0.35
   });
+
+  if (component.shape) {
+    return buildParametricPart(component.shape, material, dark);
+  }
 
   switch (component.category) {
     case 'fuselage': {
@@ -241,13 +268,13 @@ export function Viewport3D({
     }
 
     const scene = new THREE.Scene();
-    scene.fog = new THREE.Fog(0xb9e2f4, 34, 78);
+    scene.fog = new THREE.Fog(0xb9e2f4, 90, 260);
 
     const camera = new THREE.PerspectiveCamera(
       38,
       container.clientWidth / Math.max(container.clientHeight, 1),
       0.1,
-      160
+      400
     );
     camera.position.copy(cameraHome);
 
@@ -266,8 +293,8 @@ export function Viewport3D({
     controls.enablePan = true;
     controls.screenSpacePanning = true;
     controls.enableZoom = true;
-    controls.minDistance = 7;
-    controls.maxDistance = 54;
+    controls.minDistance = 3;
+    controls.maxDistance = 220;
     controls.maxPolarAngle = Math.PI * 0.92;
     controls.target.copy(origin);
     controls.update();
@@ -401,9 +428,10 @@ export function Viewport3D({
     }
 
     const total = components.length;
-    const withAsset = components.filter(
-      (component) => resolveGeometrySource(component).kind === 'asset'
-    ).length;
+    const withAsset = components.filter((component) => {
+      const kind = resolveGeometrySource(component).kind;
+      return kind === 'asset' || kind === 'parametric';
+    }).length;
     let settled = 0;
     let failed = 0;
     let cancelled = false;
@@ -493,6 +521,10 @@ export function Viewport3D({
       );
     });
 
+    if (components.length > 0) {
+      fitCamera(bundle);
+    }
+
     return () => {
       cancelled = true;
 
@@ -532,9 +564,7 @@ export function Viewport3D({
     if (!bundle || resetViewToken === 0) {
       return;
     }
-    bundle.camera.position.copy(cameraHome);
-    bundle.controls.target.copy(origin);
-    bundle.controls.update();
+    fitCamera(bundle);
   }, [resetViewToken]);
 
   if (sceneError) {
