@@ -50,7 +50,7 @@ export interface PartShape {
 const DEG = Math.PI / 180;
 
 /** NACA symmetric thickness distribution, x in [0,1]. */
-function airfoilThickness(x: number, t: number): number {
+export function airfoilThickness(x: number, t: number): number {
   const c = Math.min(1, Math.max(0, x));
   return 5 * t * (0.2969 * Math.sqrt(c) - 0.126 * c - 0.3516 * c ** 2 + 0.2843 * c ** 3 - 0.1015 * c ** 4);
 }

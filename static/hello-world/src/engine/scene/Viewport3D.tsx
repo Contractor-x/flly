@@ -561,6 +561,15 @@ export function Viewport3D({
       if (!(object instanceof THREE.Mesh)) {
         return;
       }
+
+      // Visibility policy: cutaway-only geometry is hidden with the skin on and
+      // revealed in cutaway; everything else is always shown.
+      if (object.userData.internalOnly === true) {
+        object.visible = cutaway;
+      } else if (!object.visible) {
+        object.visible = true;
+      }
+
       const materials = Array.isArray(object.material) ? object.material : [object.material];
       for (const material of materials) {
         if (!(material instanceof THREE.MeshStandardMaterial || material instanceof THREE.MeshPhysicalMaterial)) {
@@ -577,6 +586,8 @@ export function Viewport3D({
           material.opacity = 0.1;
           material.depthWrite = false;
         } else {
+          // Restore fully, including the original transparency flags, so the
+          // exterior is never left ghosted after leaving cutaway.
           material.opacity = material.userData.baseOpacity as number;
           material.transparent = material.userData.baseTransparent as boolean;
           material.depthWrite = material.userData.baseDepthWrite as boolean;
