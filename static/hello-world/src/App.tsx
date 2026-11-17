@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { SEED_CATALOGUE, createInitialAircraft } from './data/seedCatalogue';
+import { PARTS_CATALOGUE, createInitialAircraft } from './data/realPartsCatalogue';
 import type {
   AircraftConfiguration,
   CatalogueRecord,
@@ -112,12 +112,12 @@ export default function App() {
   }, [notice]);
 
   const performance: CalculationResult = useMemo(
-    () => calculateAircraftPerformance(aircraft, SEED_CATALOGUE),
+    () => calculateAircraftPerformance(aircraft, PARTS_CATALOGUE),
     [aircraft]
   );
 
   const compatibility = useMemo(
-    () => checkCompatibility(aircraft, SEED_CATALOGUE),
+    () => checkCompatibility(aircraft, PARTS_CATALOGUE),
     [aircraft]
   );
 
@@ -125,7 +125,7 @@ export default function App() {
     () =>
       buildAnalysisReport({
         configuration: aircraft,
-        catalogue: SEED_CATALOGUE,
+        catalogue: PARTS_CATALOGUE,
         performance,
         compatibility,
         simulation: simulationResult ?? undefined
@@ -140,7 +140,7 @@ export default function App() {
   const selectedRecord = useMemo(() => {
     const componentId = selectedInstance?.componentId ?? selectedComponentId;
     return componentId
-      ? SEED_CATALOGUE.find((component) => component.id === componentId)
+      ? PARTS_CATALOGUE.find((component) => component.id === componentId)
       : undefined;
   }, [selectedComponentId, selectedInstance]);
 
@@ -184,10 +184,29 @@ export default function App() {
   };
 
   const handleAddComponent = (component: CatalogueRecord) => {
+    // One part per structural section. Selecting another wing, engine, gear set,
+    // tail, cockpit or avionics bay replaces the installed part so airframes can
+    // be mixed directly from the real-aircraft catalogue.
+    const existing = aircraft.components.find(
+      (entry) => entry.category === component.category
+    );
+    let base = aircraft;
+    let replacedName: string | undefined;
+
+    if (existing) {
+      base = removeComponentWithReport(aircraft, existing.instanceId).configuration;
+      replacedName = existing.name;
+      if (component.category === 'fuselage') {
+        showNotice(
+          'Replacing the fuselage removes its attached parts. Add them again from the library.'
+        );
+      }
+    }
+
     const result = addComponent({
-      configuration: aircraft,
+      configuration: base,
       record: component,
-      catalogue: SEED_CATALOGUE,
+      catalogue: PARTS_CATALOGUE,
       instanceId: createInstanceId()
     });
 
@@ -196,7 +215,9 @@ export default function App() {
     setSelectedInstanceId(result.instance.instanceId);
     showNotice(
       result.warning ??
-        `${component.name} added to revision ${result.configuration.version}.`
+        (replacedName
+          ? `${component.name} installed in place of ${replacedName}.`
+          : `${component.name} added to revision ${result.configuration.version}.`)
     );
   };
 
@@ -235,7 +256,7 @@ export default function App() {
       (component) => component.instanceId === instanceId
     );
     const record = instance
-      ? SEED_CATALOGUE.find((entry) => entry.id === instance.componentId)
+      ? PARTS_CATALOGUE.find((entry) => entry.id === instance.componentId)
       : undefined;
 
     if (!instance || !record) {
@@ -257,7 +278,7 @@ export default function App() {
       (component) => component.instanceId === instanceId
     );
     const record = instance
-      ? SEED_CATALOGUE.find((entry) => entry.id === instance.componentId)
+      ? PARTS_CATALOGUE.find((entry) => entry.id === instance.componentId)
       : undefined;
 
     if (!instance) {
@@ -289,7 +310,7 @@ export default function App() {
     if (!canRun) {
       return;
     }
-    setSimulationResult(runDeterministicSimulation(aircraft, SEED_CATALOGUE));
+    setSimulationResult(runDeterministicSimulation(aircraft, PARTS_CATALOGUE));
     setActiveView('flight');
   };
 
@@ -445,7 +466,7 @@ export default function App() {
         {activeView === 'assembly' ? (
           <div className="workspace">
             <CataloguePanel
-              components={SEED_CATALOGUE}
+              components={PARTS_CATALOGUE}
               selectedComponentId={selectedRecord?.id}
               onSelect={handleSelectComponent}
               onAdd={handleAddComponent}
@@ -461,7 +482,7 @@ export default function App() {
             <InspectorPanel
               aircraft={aircraft}
               performance={performance}
-              catalogue={SEED_CATALOGUE}
+              catalogue={PARTS_CATALOGUE}
               compatibility={compatibility}
               selectedComponent={selectedRecord}
               selectedInstance={selectedInstance}

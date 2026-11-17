@@ -12,7 +12,7 @@ interface CataloguePanelProps {
   onAdd: (component: CatalogueRecord) => void;
 }
 
-const PAGE_SIZE = 6;
+const PAGE_SIZE = 12;
 
 const verificationOptions: Array<{ value: VerificationStatus | 'all'; label: string }> = [
   { value: 'all', label: 'Any provenance' },
@@ -79,7 +79,7 @@ export function CataloguePanel({
             setQuery(event.target.value);
             resetPage();
           }}
-          placeholder="Search parts, makers, models"
+          placeholder="Search 1,500+ parts: F-22 wing, Raptor engine, 737 gear…"
         />
       </label>
 
@@ -170,7 +170,7 @@ export function CataloguePanel({
 
         {result.total === 0 ? (
           <div className="part__empty">
-            No parts match that search. Try a different maker, model, or category.
+            No parts match. Try an aircraft name (F-22, Kfir, 737), a maker, or another section.
           </div>
         ) : null}
       </div>
@@ -199,8 +199,8 @@ export function CataloguePanel({
         </button>
       </nav>
 
-      <Badge tone="quiet" title="Illustrative dataset. Every mass and coefficient is an estimate.">
-        Illustrative catalogue · schema 1
+      <Badge tone="quiet" title="Public reference figures for real aircraft. Derived geometry and masses are estimates, not manufacturer data.">
+        Real aircraft parts · public reference data · derived geometry
       </Badge>
     </section>
   );

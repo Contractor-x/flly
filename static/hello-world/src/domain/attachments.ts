@@ -16,6 +16,7 @@ export const ATTACHMENT_KIND_BY_CATEGORY: Record<ComponentCategory, AttachmentKi
   'landing-gear': 'landing-gear-mount',
   propellers: 'propeller-mount',
   'control-surfaces': 'tail-mount',
+  cockpit: 'avionics-bay',
   'fuel-systems': 'fuel-bay',
   avionics: 'avionics-bay'
 };
@@ -27,6 +28,7 @@ const DEFAULT_POSITIONS: Record<ComponentCategory, Vec3> = {
   'landing-gear': { x: 0, y: -1.2, z: 0 },
   propellers: { x: 6.9, y: 0, z: 0 },
   'control-surfaces': { x: -6.5, y: 1, z: 0 },
+  cockpit: { x: 5.2, y: 0.4, z: 0 },
   'fuel-systems': { x: -1, y: 0, z: 0 },
   avionics: { x: 4, y: 0.2, z: 0 }
 };

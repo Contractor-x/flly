@@ -58,6 +58,7 @@ function categoryColor(category: string): string {
     engines: '#f5a524',
     'landing-gear': '#203947',
     'control-surfaces': '#0f8f70',
+    cockpit: '#16384a',
     propellers: '#203947',
     'fuel-systems': '#8f6f2a',
     avionics: '#4a6fa8'

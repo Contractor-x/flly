@@ -16,6 +16,7 @@ export const COMPONENT_CATEGORIES = [
   'landing-gear',
   'propellers',
   'control-surfaces',
+  'cockpit',
   'fuel-systems',
   'avionics'
 ] as const;
