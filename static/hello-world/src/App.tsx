@@ -150,11 +150,18 @@ export default function App() {
     async function connectToForge() {
       try {
         const { invoke } = await import('@forge/bridge');
-        const response = await invoke<{ example: string }, string>('getText', {
-          example: 'init'
-        });
+        const raw = await invoke('fllyJiraGetContext', { limit: 5 });
+        // Bridge may wrap the resolver body with rate-limit metadata.
+        const wrapper = raw as unknown as {
+          body?: { contractVersion?: number; data?: unknown };
+          contractVersion?: number;
+          data?: unknown;
+        };
+        const envelope = wrapper.body ?? wrapper;
         if (active) {
-          setConnection(response ? 'connected' : 'standalone');
+          setConnection(
+            envelope.contractVersion === 1 && envelope.data ? 'connected' : 'standalone'
+          );
         }
       } catch {
         if (active) {
@@ -496,7 +503,12 @@ export default function App() {
         ) : activeView === 'notes' ? (
           <NotesView />
         ) : (
-          <JiraView />
+          <JiraView
+            report={analysisReport}
+            configuration={aircraft}
+            forgeConnected={connection === 'connected'}
+            hasSimulation={simulationResult !== null}
+          />
         )}
       </div>
 
