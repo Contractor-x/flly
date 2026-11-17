@@ -221,6 +221,167 @@ av8b|AV-8B Harrier II|McDonnell Douglas / BAE|USA|vtol|1981|9.25|14.12|21.5|6340
 yak38|Yakovlev Yak-38|Yakovlev|USSR|vtol|1971|7.32|15.5|17.5|7400|11300|3|Tumansky R-27|0|0|Yakovlev_Yak-38
 yak141|Yakovlev Yak-141|Yakovlev|USSR|vtol|1987|8.1|18.3|21.5|11700|19500|3|Soyuz R-79V-300|108|0|Yakovlev_Yak-141
 v22|V-22 Osprey|Bell Boeing|USA|vtol|1989|25.55|17.5|28.0|15000|27400|2|Rolls-Royce AE 1107C|0|0|Bell_Boeing_V-22_Osprey
+spitfire|Supermarine Spitfire|Supermarine|UK|fighter|1936|11.23|9.12|22.5|2300|3100|1|Rolls-Royce Merlin|0|0|Supermarine_Spitfire
+hurricane|Hawker Hurricane|Hawker Aircraft|UK|fighter|1935|12.19|9.6|23.9|2900|3800|1|Rolls-Royce Merlin|0|0|Hawker_Hurricane
+p51|North American P-51 Mustang|North American Aviation|USA|fighter|1940|11.28|9.83|21.7|3460|5500|1|Rolls-Royce Merlin|0|0|North_American_P-51_Mustang
+p47|Republic P-47 Thunderbolt|Republic Aviation|USA|fighter|1941|12.43|11.0|27.9|4500|7900|1|Pratt & Whitney R-2800|0|0|Republic_P-47_Thunderbolt
+p40|Curtiss P-40 Warhawk|Curtiss-Wright|USA|fighter|1938|11.38|9.68|21.9|2900|4000|1|Allison V-1710|0|0|Curtiss_P-40_Warhawk
+bf109|Messerschmitt Bf 109|Messerschmitt|Germany|fighter|1935|9.87|8.94|16.05|2250|3400|1|Daimler-Benz DB 605|0|0|Messerschmitt_Bf_109
+fw190|Focke-Wulf Fw 190|Focke-Wulf|Germany|fighter|1939|10.5|8.8|18.3|3200|4900|1|BMW 801|0|0|Focke-Wulf_Fw_190
+yak9|Yakovlev Yak-9|Yakovlev|USSR|fighter|1942|9.8|8.55|17.15|2350|3200|1|Klimov VK-105|0|0|Yakovlev_Yak-9
+la5|Lavochkin La-5|Lavochkin|USSR|fighter|1942|9.8|8.67|17.5|3290|4400|1|Shvetsov ASh-82|0|0|Lavochkin_La-5
+la7|Lavochkin La-7|Lavochkin|USSR|fighter|1944|9.8|8.67|17.6|3180|4400|1|Shvetsov ASh-82|0|0|Lavochkin_La-7
+a6m|Mitsubishi A6M Zero|Mitsubishi|Japan|fighter|1939|12.0|9.06|22.44|1680|2700|1|Nakajima Sakae|0|0|Mitsubishi_A6M_Zero
+ki84|Nakajima Ki-84|Nakajima|Japan|fighter|1943|11.24|9.92|19.4|2670|3890|1|Nakajima Homare|0|0|Nakajima_Ki-84
+ki61|Kawasaki Ki-61|Kawasaki|Japan|fighter|1941|12.0|8.94|20.0|2630|3500|1|Kawasaki Ha-40|0|0|Kawasaki_Ki-61
+mosquito|de Havilland Mosquito|de Havilland|UK|fighter|1940|16.51|12.43|40.2|6400|10000|2|Rolls-Royce Merlin|0|0|de_Havilland_Mosquito
+tempest|Hawker Tempest|Hawker Aircraft|UK|fighter|1942|12.5|10.26|24.6|4190|6200|1|Napier Sabre|0|0|Hawker_Tempest
+p43|Republic P-43 Lancer|Republic Aviation|USA|fighter|1940|10.97|8.69|16.6|2700|3800|1|Pratt & Whitney R-1830|0|0|Republic_P-43_Lancer
+p36|Curtiss P-36 Hawk|Curtiss-Wright|USA|fighter|1935|11.28|8.79|21.9|2070|3000|1|Pratt & Whitney R-1535|0|0|Curtiss_P-36_Hawk
+bv155|Blohm & Voss BV 155|Blohm & Voss|Germany|fighter|1944|20.5|12.0|38.0|5200|7000|1|Daimler-Benz DB 603|0|0|Blohm_%26_Voss_BV_155
+he162|Heinkel He 162|Heinkel|Germany|fighter|1944|7.2|9.05|11.1|1750|2800|1|BMW 003|9|0|Heinkel_He_162
+me262|Messerschmitt Me 262|Messerschmitt|Germany|fighter|1942|12.6|10.6|21.7|4400|6400|2|Junkers Jumo 004|8.8|0|Messerschmitt_Me_262
+meteor|Gloster Meteor|Gloster Aircraft|UK|fighter|1943|13.1|12.6|31.2|4800|7100|2|Rolls-Royce Welland|7.1|0|Gloster_Meteor
+vampire|de Havilland Vampire|de Havilland|UK|fighter|1943|12.2|9.37|24.3|3300|5600|1|de Havilland Goblin|13.5|0|de_Havilland_Vampire
+swift|Supermarine Swift|Supermarine|UK|fighter|1948|9.86|11.86|19.3|5210|7800|1|Rolls-Royce Avon|42|0|Supermarine_Swift
+mystere|Dassault Mystère|Dassault|France|fighter|1951|11.5|12.9|30.3|5250|8500|1|SNECMA Atar|47|0|Dassault_Myst%C3%A8re
+mirage1|Dassault Mirage I|Dassault|France|fighter|1954|7.3|9.0|17.0|1800|3500|1|SNECMA Atar|37|60|Dassault_Mirage_I
+mirage2|Dassault Mirage II|Dassault|France|fighter|1955|8.7|11.0|22.0|3000|6000|1|SNECMA Atar|47|60|Dassault_Mirage_II
+saab21|Saab 21|Saab|Sweden|fighter|1943|11.4|10.45|22.2|2500|3800|1|Pratt & Whitney R-1830|0|0|Saab_21
+cf100|Avro Canada CF-100 Canuck|Avro Canada|Canada|fighter|1950|17.4|16.5|54.9|10500|16000|2|Avro Orenda|33|0|Avro_Canada_CF-100
+f101|McDonnell F-101 Voodoo|McDonnell|USA|fighter|1954|12.09|20.55|34.1|13100|24000|2|Pratt & Whitney J57|68|35|McDonnell_F-101_Voodoo
+f102|Convair F-102 Delta Dagger|Convair|USA|fighter|1953|11.61|20.83|61.5|8900|14000|1|Pratt & Whitney J57|71|60|Convair_F-102_Delta_Dagger
+f106|Convair F-106 Delta Dart|Convair|USA|fighter|1956|11.67|21.15|61.5|10800|16000|1|Pratt & Whitney J75|109|60|Convair_F-106_Delta_Dart
+su7|Sukhoi Su-7|Sukhoi|USSR|fighter|1955|9.3|17.0|27.6|8300|15200|1|Saturn AL-7|94|0|Sukhoi_Su-7
+su9|Sukhoi Su-9|Sukhoi|USSR|fighter|1956|10.5|17.4|34.0|10000|16800|1|Saturn AL-7|94|53|Sukhoi_Su-9
+su11|Sukhoi Su-11|Sukhoi|USSR|fighter|1958|10.5|17.4|34.0|10900|18000|1|Saturn AL-7|94|53|Sukhoi_Su-11
+su15|Sukhoi Su-15|Sukhoi|USSR|fighter|1962|10.5|19.0|36.5|12000|21000|2|Tumansky R-98|71|53|Sukhoi_Su-15
+su20|Sukhoi Su-20|Sukhoi|USSR|fighter|1972|13.68|19.0|45.0|11200|19500|1|Saturn AL-21|113|0|Sukhoi_Su-20
+mig25|Mikoyan-Gurevich MiG-25|Mikoyan-Gurevich|USSR|fighter|1964|14.0|23.8|61.4|20000|41000|2|Tumansky R-15|112|0|Mikoyan-Gurevich_MiG-25
+yak25|Yakovlev Yak-25|Yakovlev|USSR|fighter|1952|11.0|15.4|28.0|6600|11000|2|Mikulin AM-5|20|0|Yakovlev_Yak-25
+yak28|Yakovlev Yak-28|Yakovlev|USSR|fighter|1958|12.5|20.4|34.6|10000|16000|2|Tumansky R-11|57|45|Yakovlev_Yak-28
+f9|Grumman F-9 Cougar|Grumman|USA|fighter|1951|10.5|13.8|30.0|6800|11000|1|Pratt & Whitney J48|33|0|Grumman_F-9_Cougar
+f10|Douglas F3D Skynight|Douglas|USA|fighter|1948|13.1|13.8|42.0|8800|12500|2|Westinghouse J34|15|0|Douglas_F3D_Skynight
+f11|Grumman F11F Tiger|Grumman|USA|fighter|1954|10.5|14.3|22.5|6150|9500|1|Wright J65|34|0|Grumman_F11F_Tiger
+mig29k|Mikoyan MiG-29K|Mikoyan|Russia|fighter|1988|11.99|17.3|38.0|11000|22000|2|Klimov RD-33|91|42|Mikoyan_MiG-29K
+saab32|Saab 32 Lansen|Saab|Sweden|fighter|1952|13.0|14.94|37.0|8100|13000|1|Rolls-Royce Avon|45|0|Saab_32_Lansen
+a1|Douglas A-1 Skyraider|Douglas|USA|attack|1945|15.24|11.84|37.2|5900|10000|1|Wright R-3350|0|0|Douglas_A-1_Skyraider
+a3|Douglas A-3 Skywarrior|Douglas|USA|attack|1952|22.1|23.27|75.5|18000|37000|2|Pratt & Whitney J57|46|0|Douglas_A-3_Skywarrior
+a5|North American A-5 Vigilante|North American Aviation|USA|attack|1958|16.15|23.11|65.0|15000|28000|2|General Electric J79|74|0|North_American_A-5_Vigilante
+su39|Sukhoi Su-39|Sukhoi|Russia|attack|1991|14.36|15.53|33.7|9600|17500|2|Tumansky R-195|45|0|Sukhoi_Su-39
+su28|Sukhoi Su-28|Sukhoi|USSR|attack|1990|14.36|15.53|33.7|9600|17500|2|Tumansky R-195|45|0|Sukhoi_Su-28
+amx|AMX International AMX|AMX International|Italy / Brazil|attack|1984|8.87|13.23|21.0|6700|13000|1|Rolls-Royce Spey|49|0|AMX_International_AMX
+alpha|Dassault/Dornier Alpha Jet|Dassault / Dornier|France / Germany|attack|1973|9.11|13.23|17.5|4100|8000|2|SNECMA Larzac|27|0|Dassault/Dornier_Alpha_Jet
+hawk|BAE Systems Hawk|BAE Systems|UK|attack|1974|9.94|11.85|16.7|4500|9100|1|Rolls-Royce Adour|29|0|BAE_Systems_Hawk
+mb339|Aermacchi MB-339|Aermacchi|Italy|attack|1976|10.86|11.22|19.3|3725|6350|1|Rolls-Royce Viper|17.6|0|Aermacchi_MB-339
+soko|Soko J-22 Orao|Soko|Yugoslavia|attack|1972|9.3|13.0|26.0|5500|10500|2|Rolls-Royce Viper|17.6|0|Soko_J-22_Orao
+iar|IAR-93 Vultur|IAR|Romania|attack|1974|9.3|13.0|26.0|5500|10400|2|Rolls-Royce Viper|17.6|0|IAR-93
+b24|Consolidated B-24 Liberator|Consolidated Aircraft|USA|bomber|1939|33.5|20.6|97.4|16500|29000|4|Pratt & Whitney R-1830|0|0|Consolidated_B-24_Liberator
+b25|North American B-25 Mitchell|North American Aviation|USA|bomber|1940|20.6|16.13|43.5|7600|12000|2|Wright R-2600|0|0|North_American_B-25_Mitchell
+b26|Martin B-26 Marauder|Martin|USA|bomber|1940|19.8|17.0|45.3|8300|12500|2|Pratt & Whitney R-2800|0|0|Martin_B-26_Marauder
+lancaster|Avro Lancaster|Avro|UK|bomber|1941|31.09|21.11|120.0|17500|29000|4|Rolls-Royce Merlin|0|0|Avro_Lancaster
+halifax|Handley Page Halifax|Handley Page|UK|bomber|1940|31.75|21.74|110.0|17500|29000|4|Rolls-Royce Merlin|0|0|Handley_Page_Halifax
+stirling|Short Stirling|Short Brothers|UK|bomber|1939|30.2|21.5|134.0|19500|31000|4|Bristol Hercules|0|0|Short_Stirling
+he111|Heinkel He 111|Heinkel|Germany|bomber|1935|22.6|16.4|87.5|7700|14000|2|Junkers Jumo 211|0|0|Heinkel_He_111
+ju88|Junkers Ju 88|Junkers|Germany|bomber|1936|20.0|14.4|38.6|8000|14000|2|Junkers Jumo 213|0|0|Junkers_Ju_88
+do217|Dornier Do 217|Dornier|Germany|bomber|1938|19.0|18.2|56.0|10000|16500|2|Daimler-Benz DB 603|0|0|Dornier_Do_217
+ju87|Junkers Ju 87 Stuka|Junkers|Germany|bomber|1935|13.8|11.0|31.9|3900|6600|1|Junkers Jumo 211|0|0|Junkers_Ju_87
+g4m|Mitsubishi G4M|Mitsubishi|Japan|bomber|1939|24.9|19.5|78.0|9800|16000|2|Mitsubishi Kasei|0|0|Mitsubishi_G4M
+ki48|Kawasaki Ki-48|Kawasaki|Japan|bomber|1939|17.5|13.5|40.0|4800|8000|2|Nakajima Sakae|0|0|Kawasaki_Ki-48
+b45|Douglas B-45 Tornado|Douglas|USA|bomber|1947|27.0|22.7|96.4|12000|24000|4|General Electric J47|24|0|Douglas_B-45_Tornado
+b66|Douglas B-66 Destroyer|Douglas|USA|bomber|1954|22.1|22.9|64.6|17000|33000|2|Allison J71|45|0|Douglas_B-66_Destroyer
+b36|Convair B-36 Peacemaker|Convair|USA|bomber|1946|70.1|49.4|443.5|75000|162000|6|Pratt & Whitney R-4360|0|0|Convair_B-36
+tu4|Tupolev Tu-4|Tupolev|USSR|bomber|1947|43.1|30.2|161.3|35000|66000|4|Shvetsov ASh-73|0|0|Tupolev_Tu-4
+tu22|Tupolev Tu-22|Tupolev|USSR|bomber|1959|23.2|41.0|89.0|34000|92000|2|Kuznetsov NK-22|138|0|Tupolev_Tu-22
+b720|Boeing 720|Boeing|USA|airliner|1959|39.3|42.4|237.0|46000|106000|4|Pratt & Whitney JT3D|80|35|Boeing_720
+b737100|Boeing 737-100|Boeing|USA|airliner|1967|28.4|28.7|91.0|28000|50000|2|Pratt & Whitney JT8D|69|32|Boeing_737-100
+b7478|Boeing 747-8|Boeing|USA|airliner|2010|68.4|76.3|658.0|220000|442000|4|General Electric GEnx|296|37|Boeing_747-8
+b777300|Boeing 777-300ER|Boeing|USA|airliner|2004|64.8|73.9|436.4|167000|351500|2|General Electric GE90|512|31|Boeing_777-300ER
+b78710|Boeing 787-10|Boeing|USA|airliner|2017|60.1|68.3|437.0|150000|254000|2|General Electric GEnx|330|32|Boeing_787-10
+dc6|Douglas DC-6|Douglas|USA|airliner|1946|35.4|30.7|140.0|25000|46000|4|Pratt & Whitney R-2800|0|0|Douglas_DC-6
+dc7|Douglas DC-7|Douglas|USA|airliner|1953|38.9|33.2|157.0|29000|58000|4|Wright R-3350|0|0|Douglas_DC-7
+convair880|Convair 880|Convair|USA|airliner|1959|36.7|39.4|116.0|43000|88000|4|General Electric CJ805|56|0|Convair_880
+convair990|Convair 990|Convair|USA|airliner|1961|36.7|42.4|116.0|49000|101000|4|General Electric CJ805|70|0|Convair_990
+visc|Vickers Viscount|Vickers|UK|airliner|1948|28.6|24.9|89.0|17000|30600|4|Rolls-Royce Dart|0|0|Vickers_Viscount
+trident|Hawker Siddeley Trident|Hawker Siddeley|UK|airliner|1962|29.9|40.0|135.0|33000|65000|3|Rolls-Royce Spey|53|0|Hawker_Siddeley_Trident
+oneeleven|BAC One-Eleven|BAC|UK|airliner|1963|28.5|32.6|105.0|24500|47500|2|Rolls-Royce Spey|56|0|BAC_One-Eleven
+caravelle|Sud Aviation Caravelle|Sud Aviation|France|airliner|1955|34.3|36.2|146.5|31000|56000|2|Rolls-Royce Avon|56|0|Sud_Aviation_Caravelle
+tu124|Tupolev Tu-124|Tupolev|USSR|airliner|1960|25.6|31.0|61.0|23000|37500|2|Soloviev D-20|59|0|Tupolev_Tu-124
+tu204|Tupolev Tu-204|Tupolev|Russia|airliner|1989|41.8|46.0|182.0|58500|110000|2|Aviadvigatel PS-90|157|0|Tupolev_Tu-204
+tu214|Tupolev Tu-214|Tupolev|Russia|airliner|1996|41.8|46.0|182.0|58500|111000|2|Aviadvigatel PS-90|157|0|Tupolev_Tu-214
+il114|Ilyushin Il-114|Ilyushin|Russia|airliner|1990|30.0|26.9|81.0|13000|23600|2|Ivchenko-Progress TV7-117|0|0|Ilyushin_Il-114
+an10|Antonov An-10|Antonov|USSR|airliner|1957|38.0|34.4|121.0|27000|55000|4|Ivchenko AI-20|0|0|Antonov_An-10
+an24|Antonov An-24|Antonov|USSR|airliner|1959|29.3|23.5|74.98|13300|21600|2|Ivchenko AI-24|0|0|Antonov_An-24
+e170|Embraer E170|Embraer|Brazil|airliner|2001|26.0|27.2|72.0|21400|37200|2|General Electric CF34|62|0|Embraer_E170
+e175|Embraer E175|Embraer|Brazil|airliner|2003|28.7|31.7|82.0|24400|44000|2|General Electric CF34|71|0|Embraer_E175
+e195|Embraer E195|Embraer|Brazil|airliner|2004|28.7|38.7|92.5|31000|52200|2|General Electric CF34|89|0|Embraer_E195
+crj200|Bombardier CRJ200|Bombardier|Canada|airliner|1991|21.2|26.8|48.4|13500|24000|2|General Electric CF34|41|0|Bombardier_CRJ200
+crj900|Bombardier CRJ900|Bombardier|Canada|airliner|2001|24.9|36.4|70.0|21500|36500|2|General Electric CF34|65|0|Bombardier_CRJ900
+atr42|ATR 42|ATR|France / Italy|airliner|1984|24.57|22.67|50.3|10200|16700|2|Pratt & Whitney Canada PW127|0|0|ATR_42
+q100|de Havilland Canada Dash 8 Q100|de Havilland Canada|Canada|airliner|1983|25.9|22.25|56.0|11200|15600|2|Pratt & Whitney Canada PW120|0|0|de_Havilland_Canada_Dash_8
+q400|Bombardier Dash 8 Q400|Bombardier|Canada|airliner|1998|28.4|32.8|61.9|17500|29300|2|Pratt & Whitney Canada PW150A|0|0|Bombardier_Dash_8_Q400
+f50|Fokker 50|Fokker|Netherlands|airliner|1985|29.0|25.25|70.0|12500|20700|2|Pratt & Whitney Canada PW125B|0|0|Fokker_50
+fokker100|Fokker 100|Fokker|Netherlands|airliner|1986|28.08|35.53|93.5|24500|44500|2|Rolls-Royce Tay|69|0|Fokker_100
+l188|Lockheed L-188 Electra|Lockheed|USA|airliner|1957|30.18|32.82|130.0|26000|52000|4|Allison T56|0|0|Lockheed_L-188_Electra
+il96|Ilyushin Il-96|Ilyushin|Russia|airliner|1988|60.3|64.7|392.0|120000|240000|4|Aviadvigatel PS-90|157|30|Ilyushin_Il-96
+c119|Fairchild C-119 Flying Boxcar|Fairchild|USA|transport|1947|33.3|23.7|125.0|14000|29000|2|Wright R-3350|0|0|Fairchild_C-119_Flying_Boxcar
+c123|Fairchild C-123 Provider|Fairchild|USA|transport|1949|33.5|22.7|112.0|12500|22000|2|Pratt & Whitney R-2800|0|0|Fairchild_C-123_Provider
+c133|Douglas C-133 Cargomaster|Douglas|USA|transport|1956|54.9|48.0|265.0|54000|126000|4|Pratt & Whitney T34|0|0|Douglas_C-133_Cargomaster
+c141|Lockheed C-141 Starlifter|Lockheed|USA|transport|1963|48.7|51.3|299.0|67000|147000|4|Pratt & Whitney TF33|94|25|Lockheed_C-141_Starlifter
+c130j|Lockheed Martin C-130J Super Hercules|Lockheed Martin|USA|transport|1996|40.4|29.8|162.1|38000|74000|4|Rolls-Royce AE 2100D3|0|0|Lockheed_Martin_C-130J_Super_Hercules
+c212|CASA C-212 Aviocar|CASA|Spain|transport|1971|19.0|15.16|41.0|4400|8100|2|Garrett TPE331|0|0|CASA_C-212
+an26|Antonov An-26|Antonov|USSR|transport|1969|29.3|23.8|74.98|15000|24000|2|Ivchenko AI-24|0|0|Antonov_An-26
+an32|Antonov An-32|Antonov|USSR / Ukraine|transport|1976|29.3|23.8|74.98|16800|27000|2|Ivchenko AI-20|0|0|Antonov_An-32
+an74|Antonov An-74|Antonov|Ukraine|transport|1983|31.9|23.2|98.6|16500|29000|2|Lotarev D-36|64|0|Antonov_An-74
+il112|Ilyushin Il-112|Ilyushin|Russia|transport|2019|23.14|20.3|43.2|12000|21000|2|Klimov TV7-117|0|0|Ilyushin_Il-112
+kc130|Lockheed KC-130 Hercules|Lockheed|USA|transport|1958|40.4|29.8|162.1|36000|70000|4|Rolls-Royce AE 2100|0|0|Lockheed_KC-130_Hercules
+kc135|Boeing KC-135 Stratotanker|Boeing|USA|transport|1956|39.9|41.5|226.0|49000|147000|4|Pratt & Whitney TF33|80|35|Boeing_KC-135_Stratotanker
+kc10|McDonnell Douglas KC-10 Extender|McDonnell Douglas|USA|transport|1980|50.4|55.5|338.9|109000|267000|3|General Electric CF6|238|25|McDonnell_Douglas_KC-10_Extender
+vc25|Boeing VC-25|Boeing|USA|transport|1987|59.6|70.7|590.0|185000|375000|4|General Electric CF6|222|37|Boeing_VC-25
+an12|Antonov An-12|Antonov|USSR|transport|1957|38.0|24.4|121.0|28000|61000|4|Ivchenko AI-20|0|0|Antonov_An-12
+t41|Cessna T-41 Mescalero|Cessna|USA|trainer|1964|10.97|8.36|16.2|700|1100|1|Continental O-300|0|0|Cessna_T-41_Mescalero
+t42|Beechcraft T-42 Cochise|Beechcraft|USA|trainer|1965|13.4|10.4|20.9|2200|3400|2|Continental IO-470|0|0|Beechcraft_T-42_Cochise
+t43|Boeing T-43 Bobcat|Boeing|USA|trainer|1973|34.3|39.5|124.6|41000|79000|2|Pratt & Whitney JT8D|69|25|Boeing_T-43
+pc6|Pilatus PC-6 Porter|Pilatus|Switzerland|trainer|1959|17.6|11.0|30.0|1200|2800|1|Pratt & Whitney Canada PT6A|0|0|Pilatus_PC-6
+pc9|Pilatus PC-9|Pilatus|Switzerland|trainer|1984|10.1|9.1|16.0|1725|3200|1|Pratt & Whitney Canada PT6A|0|0|Pilatus_PC-9
+g115|Grob G 115|Grob Aircraft|Germany|trainer|1985|10.0|7.8|13.8|720|1100|1|Lycoming IO-360|0|0|Grob_G_115
+emb314|Embraer EMB 314 Super Tucano|Embraer|Brazil|trainer|2003|11.14|9.99|19.4|2420|4330|1|Pratt & Whitney Canada PT6A|0|0|Embraer_EMB_314
+yak152|Yakovlev Yak-152|Yakovlev|Russia|trainer|2016|10.0|7.5|14.0|1320|1900|1|Vedeneyev M14P|0|0|Yakovlev_Yak-152
+l159|Aero L-159 Alca|Aero Vodochody|Czech Republic|trainer|1997|9.54|12.72|18.8|4400|8000|1|Honeywell F124|28|0|Aero_L-159_Alca
+ct4|CT-4 Airtrainer|Pacific Aerospace|Australia|trainer|1972|7.92|7.45|10.0|770|1160|1|Lycoming IO-360|0|0|CT-4_Airtrainer
+c150|Cessna 150|Cessna|USA|ga|1957|9.96|7.27|14.8|454|726|1|Continental O-200|0|0|Cessna_150
+c207|Cessna 207|Cessna|USA|ga|1968|10.97|10.4|16.2|1050|1750|1|Lycoming IO-520|0|0|Cessna_207
+c210|Cessna 210 Centurion|Cessna|USA|ga|1957|11.2|8.6|16.2|1130|1800|1|Continental IO-550|0|0|Cessna_210
+c310|Cessna 310|Cessna|USA|ga|1953|10.0|9.0|16.0|1400|2200|2|Continental IO-470|0|0|Cessna_310
+c337|Cessna 337 Skymaster|Cessna|USA|ga|1963|11.5|9.1|18.6|1300|2100|2|Continental IO-360|0|0|Cessna_337_Skymaster
+c402|Cessna 402|Cessna|USA|ga|1966|12.3|11.0|19.4|1800|2850|2|Continental TSIO-520|0|0|Cessna_402
+j3|Piper J-3 Cub|Piper|USA|ga|1937|10.97|6.83|17.0|345|550|1|Continental A-65|0|0|Piper_J-3_Cub
+pa18|Piper PA-18 Super Cub|Piper Aircraft|USA|ga|1949|10.77|6.88|16.5|430|790|1|Lycoming O-235|0|0|Piper_PA-18
+pa20|Piper PA-20 Pacer|Piper Aircraft|USA|ga|1949|11.0|7.1|17.0|600|1000|1|Lycoming O-290|0|0|Piper_PA-20
+pa22|Piper PA-22 Tri-Pacer|Piper Aircraft|USA|ga|1951|11.0|6.25|17.0|550|907|1|Lycoming O-290|0|0|Piper_PA-22
+pa24|Piper PA-24 Comanche|Piper Aircraft|USA|ga|1956|11.0|7.9|16.0|850|1400|1|Lycoming IO-540|0|0|Piper_PA-24
+pa32|Piper PA-32 Cherokee Six|Piper Aircraft|USA|ga|1963|11.3|8.4|17.0|1000|1630|1|Lycoming IO-540|0|0|Piper_PA-32
+pa34|Piper PA-34 Seneca|Piper Aircraft|USA|ga|1971|11.8|8.7|19.2|1240|1900|2|Lycoming O-360|0|0|Piper_PA-34_Seneca
+pa38|Piper PA-38 Tomahawk|Piper Aircraft|USA|ga|1977|9.6|7.0|12.6|500|820|1|Lycoming O-235|0|0|Piper_PA-38
+musketeer|Beechcraft Musketeer|Beechcraft|USA|ga|1962|9.9|7.8|15.4|700|1150|1|Lycoming O-540|0|0|Beechcraft_Musketeer
+baron|Beechcraft Baron|Beechcraft|USA|ga|1960|11.5|9.3|18.4|1600|2500|2|Continental IO-550|0|0|Beechcraft_Baron
+kingair200|Beechcraft King Air 200|Beechcraft|USA|ga|1972|16.6|13.3|28.0|3600|5700|2|Pratt & Whitney Canada PT6A|0|0|Beechcraft_King_Air_200
+kingair350|Beechcraft King Air 350|Beechcraft|USA|ga|1990|17.4|14.2|29.4|4400|6800|2|Pratt & Whitney Canada PT6A|0|0|Beechcraft_King_Air_350
+da50|Diamond DA50|Diamond Aircraft|Austria|ga|2006|12.3|9.2|17.0|1100|1800|1|Continental IO-550|0|0|Diamond_DA50
+aa5|Grumman AA-5|Grumman|USA|ga|1970|10.0|7.5|14.0|700|1100|1|Lycoming O-320|0|0|Grumman_AA-5
+rv8|Van's Aircraft RV-8|Van's Aircraft|USA|ga|1995|7.6|6.4|10.5|560|900|1|Lycoming IO-540|0|0|Van%27s_Aircraft_RV-8
+christavia|Christavia Mk I|Christavia|Canada|ga|1982|10.0|7.0|14.0|500|800|1|Lycoming O-320|0|0|Christavia
+tr1|Lockheed TR-1|Lockheed|USA|recon|1981|31.39|19.13|92.9|7000|18200|1|Pratt & Whitney J75|76|0|Lockheed_TR-1
+ep3|Lockheed EP-3 Aries|Lockheed|USA|recon|1962|30.37|35.61|120.6|28000|64400|4|Rolls-Royce AE 2100|0|0|Lockheed_EP-3
+e4|Boeing E-4|Boeing|USA|recon|1973|59.6|70.7|590.0|185000|375000|4|General Electric CF6|222|37|Boeing_E-4
+ac130|Lockheed AC-130|Lockheed|USA|recon|1968|40.4|29.8|162.1|35000|70000|4|Rolls-Royce AE 2100|0|0|Lockheed_AC-130
+wc130|Lockheed WC-130|Lockheed|USA|recon|1962|40.4|29.8|162.1|34000|70300|4|Rolls-Royce AE 2100|0|0|Lockheed_WC-130
+a12|Lockheed A-12|Lockheed|USA|recon|1962|16.95|30.0|146.0|25000|54000|2|Pratt & Whitney J58|91|60|Lockheed_A-12
+d21|Lockheed D-21|Lockheed|USA|recon|1964|5.0|13.0|12.0|4500|8000|1|Marquardt RJ43|0|50|Lockheed_D-21
+rf4|McDonnell Douglas RF-4 Phantom II|McDonnell Douglas|USA|recon|1964|11.71|19.2|49.2|14000|28000|2|General Electric J79|79|45|McDonnell_Douglas_F-4_Phantom_II
+harriergr3|Hawker Siddeley Harrier GR.3|Hawker Siddeley|UK|vtol|1969|7.7|14.2|18.7|6400|11400|1|Rolls-Royce Pegasus|0|0|Hawker_Siddeley_Harrier
+av8bplus|Boeing AV-8B Harrier II Plus|Boeing|USA|vtol|1992|9.25|14.55|21.5|6600|14700|1|Rolls-Royce Pegasus|0|0|McDonnell_Douglas_AV-8B_Harrier_II
+f35b|Lockheed Martin F-35B Lightning II|Lockheed Martin|USA|vtol|2008|10.7|15.6|42.7|14700|31800|1|Pratt & Whitney F135|191|40|Lockheed_Martin_F-35B
 `;
 
 function parseRow(line: string): AircraftSpec {
