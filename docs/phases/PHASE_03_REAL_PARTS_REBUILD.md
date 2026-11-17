@@ -93,6 +93,26 @@ tail, canopy) are tagged as exterior; when cutaway is on their materials become
 tanks, engine blades, gear struts and avionics racks remain readable. The mode
 is a pure render effect — it does not change the engineering model.
 
+## Specialist part modules
+
+Each section is owned by one researched module under `src/engine/scene/parts/`:
+
+| Module | Section |
+|---|---|
+| `nozzle.ts` | One continuous convergent-divergent nozzle, surface petal lines, no split |
+| `cockpit.ts` | Bubble canopy, frame bows, ejection seat, HUD, instruments |
+| `wing.ts` | Skins, flap/aileron/slat/spoiler panels, seam lines, pylons |
+| `landingGear.ts` + `wheels.ts` | Oleo struts, torque links, treaded tires, hubs, brakes |
+| `fuselageShell.ts` + `fuselageDetails.ts` | Skin, radome, panel lines, probes, antennas, lights |
+| `fuselageStructure.ts` | Cutaway-only frames, stringers and wing box |
+| `tailSurfaces.ts` + `tailDetails.ts` | Stabilizers, fin, elevators, rudder, trim tabs, tailhook |
+| `internals.ts` | Fuel plumbing, avionics racks, hydraulics, compressor |
+
+Each module went online to study its real-world counterpart, then built its own
+geometry. Four visual QA agents subsequently reviewed screenshots, corrected
+floating tail fins, exposed wing trusses, duplicate gear/nozzles and noisy
+markings, and verified normal and cutaway modes.
+
 ## Verification
 
 ```sh
