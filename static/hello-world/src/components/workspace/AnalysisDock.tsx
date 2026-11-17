@@ -37,71 +37,131 @@ export function AnalysisDock({
   onExportReport
 }: AnalysisDockProps) {
   const [activeTab, setActiveTab] = useState<AnalysisTab>('overview');
+  const [expanded, setExpanded] = useState(false);
+
+  const statusLabel =
+    performance.status === 'ok'
+      ? 'Inputs valid'
+      : performance.status === 'partial'
+        ? 'Warnings'
+        : 'Blocking issues';
 
   return (
-    <section className="analysis" aria-labelledby="analysis-title">
+    <section
+      className={`analysis ${expanded ? 'analysis--expanded' : ''}`}
+      aria-labelledby="analysis-title"
+    >
       <div className="analysis__head">
-        <h2 className="analysis__title" id="analysis-title">
-          Flight analysis
-        </h2>
-        <div className="analysis__tabs" role="tablist" aria-label="Analysis views">
-          {tabs.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              className="analysis__tab"
-              aria-selected={activeTab === tab.id}
-              onClick={() => setActiveTab(tab.id)}
-            >
-              {tab.label}
-              {tab.id === 'diagnostics' && report.diagnostics.length > 0 ? (
-                <span className="analysis__tab-count">{report.diagnostics.length}</span>
-              ) : null}
-            </button>
-          ))}
-        </div>
-      </div>
+        <button
+          type="button"
+          className="analysis__toggle"
+          onClick={() => setExpanded((current) => !current)}
+          aria-expanded={expanded}
+          aria-controls="analysis-content"
+          title={expanded ? 'Collapse flight analysis' : 'Expand flight analysis'}
+        >
+          <Icon name="chevron-right" size={13} className="analysis__chevron" />
+          <h2 className="analysis__title" id="analysis-title">
+            Flight analysis
+          </h2>
+        </button>
 
-      <div className="analysis__body">
-        <Metrics performance={performance} />
-
-        {activeTab === 'overview' ? (
-          simulationResult ? (
-            <Overview result={simulationResult} />
-          ) : (
-            <RunPrompt canRun={canRun} onRun={onRun} />
-          )
-        ) : activeTab === 'profile' ? (
-          simulationResult ? (
-            <Profile result={simulationResult} />
-          ) : (
-            <RunPrompt canRun={canRun} onRun={onRun} />
-          )
-        ) : activeTab === 'diagnostics' ? (
-          <div style={{ marginTop: '14px' }}>
+        {expanded ? null : (
+          <div className="analysis__strip">
+            <span>
+              Mass <strong>{formatScalar(performance.mass.totalMassKg)} {scalarUnit(performance.mass.totalMassKg)}</strong>
+            </span>
+            <span>
+              Lift <strong>{formatScalar(performance.aerodynamics.liftN)} {scalarUnit(performance.aerodynamics.liftN)}</strong>
+            </span>
+            <span>
+              Net <strong>{formatScalar(performance.forceBalance.netLongitudinalForceN)} {scalarUnit(performance.forceBalance.netLongitudinalForceN)}</strong>
+            </span>
+            <span className="analysis__status" data-status={performance.status}>
+              {statusLabel}
+            </span>
             {simulationResult ? (
-              <p className="analysis__note">
-                Findings combine the nominal engineering screen, assembly validation, the recorded
-                simulation events, and post-run performance against {report.simulation?.runId}.
-              </p>
+              <Badge tone={simulationResult.status === 'completed' ? 'good' : simulationResult.status === 'failed' ? 'danger' : 'quiet'}>
+                {simulationResult.status}
+              </Badge>
             ) : (
-              <p className="analysis__note">
-                Engineering and assembly findings are available before a flight test. Run the
-                simulator to add event and performance findings.
-              </p>
+              <button
+                type="button"
+                className="button button--small button--ghost"
+                onClick={onRun}
+                disabled={!canRun}
+              >
+                <Icon name="play" size={12} />
+                Run test
+              </button>
             )}
-            <DiagnosticList
-              diagnostics={report.diagnostics}
-              emptyMessage="No diagnostics fired for this configuration and condition."
-            />
-          </div>
-        ) : (
-          <div style={{ marginTop: '14px' }}>
-            <AnalysisReportPanel report={report} onExport={onExportReport} />
           </div>
         )}
       </div>
+
+      {expanded ? (
+        <>
+          <div className="analysis__tabbar">
+            <div className="analysis__tabs" role="tablist" aria-label="Analysis views">
+              {tabs.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  className="analysis__tab"
+                  aria-selected={activeTab === tab.id}
+                  onClick={() => setActiveTab(tab.id)}
+                >
+                  {tab.label}
+                  {tab.id === 'diagnostics' && report.diagnostics.length > 0 ? (
+                    <span className="analysis__tab-count">{report.diagnostics.length}</span>
+                  ) : null}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="analysis__body" id="analysis-content">
+            <Metrics performance={performance} />
+
+            {activeTab === 'overview' ? (
+              simulationResult ? (
+                <Overview result={simulationResult} />
+              ) : (
+                <RunPrompt canRun={canRun} onRun={onRun} />
+              )
+            ) : activeTab === 'profile' ? (
+              simulationResult ? (
+                <Profile result={simulationResult} />
+              ) : (
+                <RunPrompt canRun={canRun} onRun={onRun} />
+              )
+            ) : activeTab === 'diagnostics' ? (
+              <div style={{ marginTop: '14px' }}>
+                {simulationResult ? (
+                  <p className="analysis__note">
+                    Findings combine the nominal engineering screen, assembly validation, the recorded
+                    simulation events, and post-run performance against {report.simulation?.runId}.
+                  </p>
+                ) : (
+                  <p className="analysis__note">
+                    Engineering and assembly findings are available before a flight test. Run the
+                    simulator to add event and performance findings.
+                  </p>
+                )}
+                <DiagnosticList
+                  diagnostics={report.diagnostics}
+                  emptyMessage="No diagnostics fired for this configuration and condition."
+                />
+              </div>
+            ) : (
+              <div style={{ marginTop: '14px' }}>
+                <AnalysisReportPanel report={report} onExport={onExportReport} />
+              </div>
+            )}
+          </div>
+        </>
+      ) : null}
     </section>
   );
 }

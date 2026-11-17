@@ -12,7 +12,7 @@ interface CataloguePanelProps {
   onAdd: (component: CatalogueRecord) => void;
 }
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE = 8;
 
 const verificationOptions: Array<{ value: VerificationStatus | 'all'; label: string }> = [
   { value: 'all', label: 'Any provenance' },
@@ -60,73 +60,77 @@ export function CataloguePanel({
 
   return (
     <section className="library" aria-labelledby="parts-library-title">
-      <div className="library__head">
-        <h2 className="library__title" id="parts-library-title">
-          Parts library
-        </h2>
-        <span className="library__count">
-          {rangeStart}–{rangeEnd} of {result.total}
-        </span>
-      </div>
+      <div className="library__filters">
+        <div className="library__head">
+          <h2 className="library__title" id="parts-library-title">
+            Parts library
+          </h2>
+          <span className="library__count">
+            {rangeStart}–{rangeEnd} of {result.total}
+          </span>
+        </div>
 
-      <label className="search">
-        <span className="sr-only">Search the parts library</span>
-        <Icon name="search" size={15} className="search__icon" />
-        <input
-          type="search"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            resetPage();
-          }}
-          placeholder="Search 1,500+ parts: F-22 wing, Raptor engine, 737 gear…"
-        />
-      </label>
-
-      <div className="chips" role="group" aria-label="Filter parts by category">
-        <button
-          type="button"
-          className="chip"
-          aria-pressed={category === 'all'}
-          onClick={() => {
-            setCategory('all');
-            resetPage();
-          }}
-        >
-          All parts
-        </button>
-        {COMPONENT_CATEGORIES.map((item) => (
-          <button
-            key={item}
-            type="button"
-            className="chip"
-            aria-pressed={category === item}
-            onClick={() => {
-              setCategory(item);
+        <label className="search">
+          <span className="sr-only">Search the parts library</span>
+          <Icon name="search" size={15} className="search__icon" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value);
               resetPage();
             }}
-          >
-            {formatCategory(item)}
-          </button>
-        ))}
-      </div>
+            placeholder="Search 1,500+ parts: F-22 wing, Raptor engine, 737 gear…"
+          />
+        </label>
 
-      <label className="filter-select">
-        <span className="sr-only">Filter parts by provenance</span>
-        <select
-          value={verification}
-          onChange={(event) => {
-            setVerification(event.target.value as VerificationStatus | 'all');
-            resetPage();
-          }}
-        >
-          {verificationOptions.map((option) => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </label>
+        <div className="library__filter-row">
+          <div className="chips" role="group" aria-label="Filter parts by category">
+            <button
+              type="button"
+              className="chip"
+              aria-pressed={category === 'all'}
+              onClick={() => {
+                setCategory('all');
+                resetPage();
+              }}
+            >
+              All parts
+            </button>
+            {COMPONENT_CATEGORIES.map((item) => (
+              <button
+                key={item}
+                type="button"
+                className="chip"
+                aria-pressed={category === item}
+                onClick={() => {
+                  setCategory(item);
+                  resetPage();
+                }}
+              >
+                {formatCategory(item)}
+              </button>
+            ))}
+          </div>
+
+          <label className="filter-select">
+            <span className="sr-only">Filter parts by provenance</span>
+            <select
+              value={verification}
+              onChange={(event) => {
+                setVerification(event.target.value as VerificationStatus | 'all');
+                resetPage();
+              }}
+            >
+              {verificationOptions.map((option) => (
+                <option key={option.value} value={option.value}>
+                  {option.label}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+      </div>
 
       <div className="library__list">
         {result.items.map((component) => (
@@ -200,7 +204,7 @@ export function CataloguePanel({
       </nav>
 
       <Badge tone="quiet" title="Public reference figures for real aircraft. Derived geometry and masses are estimates, not manufacturer data.">
-        Real aircraft parts · public reference data · derived geometry
+        Public reference data · derived estimates
       </Badge>
     </section>
   );

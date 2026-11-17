@@ -445,7 +445,7 @@ export default function App() {
     <div className="app">
       <Sidebar activeView={activeView} onNavigate={setActiveView} connection={connection} />
 
-      <div className="shell">
+      <div className={activeView === 'assembly' ? 'shell shell--workspace' : 'shell'}>
         <TopBar
           name={aircraft.name}
           description={aircraft.description}

@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CalculationResult } from '../../engine/engineeringEngine';
 import type {
   AircraftConfiguration,
@@ -131,10 +132,33 @@ export function InspectorPanel({
             performance={performance}
             compatibility={compatibility}
             onInspectInstance={onInspectInstance}
+            onRemoveInstance={onRemoveInstance}
           />
         )}
       </div>
     </aside>
+  );
+}
+
+function CollapseSection({
+  title,
+  meta,
+  open = false,
+  children
+}: {
+  title: string;
+  meta?: string;
+  open?: boolean;
+  children: ReactNode;
+}) {
+  return (
+    <details className="inspector__section collapse" open={open}>
+      <summary className="inspector__section-title">
+        {title}
+        {meta ? <span className="collapse__meta">{meta}</span> : null}
+      </summary>
+      <div className="collapse__body">{children}</div>
+    </details>
   );
 }
 
@@ -179,6 +203,7 @@ function RecordDetails({
     : [];
   const properties = Object.entries(component.engineeringProperties);
   const interfaces = component.attachments ?? [];
+  const overrideCount = instance?.overrides?.length ?? 0;
   const instanceIssues = instance ? compatibility.forInstance(instance.instanceId) : [];
   const parent = instance?.attachment
     ? aircraft.components.find(
@@ -227,8 +252,7 @@ function RecordDetails({
       </div>
 
       {instance ? (
-        <div className="inspector__section">
-          <h3 className="inspector__section-title">Attachment</h3>
+        <CollapseSection title="Attachment">
           {instance.attachment ? (
             <>
               <div className="kv">
@@ -261,23 +285,21 @@ function RecordDetails({
               {instance.position.z.toFixed(2)} m
             </span>
           </div>
-        </div>
+        </CollapseSection>
       ) : null}
 
       {dimensions.length > 0 ? (
-        <div className="inspector__section">
-          <h3 className="inspector__section-title">Dimensions</h3>
+        <CollapseSection title="Dimensions" meta={`${dimensions.length} values`}>
           {dimensions.map(([key, value]) => (
             <div className="kv" key={key}>
               <span className="kv__key">{key}</span>
               <span className="kv__value">{formatProperty(value)}</span>
             </div>
           ))}
-        </div>
+        </CollapseSection>
       ) : null}
 
-      <div className="inspector__section">
-        <h3 className="inspector__section-title">Engineering properties</h3>
+      <CollapseSection title="Engineering properties" meta={`${properties.length} values`}>
         {properties.length > 0 ? (
           properties.map(([key, value]) => {
             const override = instance ? findOverride(instance, key) : undefined;
@@ -300,22 +322,20 @@ function RecordDetails({
         ) : (
           <p className="provenance">No engineering properties recorded yet.</p>
         )}
-      </div>
+      </CollapseSection>
 
       {interfaces.length > 0 ? (
-        <div className="inspector__section">
-          <h3 className="inspector__section-title">Attachment interfaces</h3>
+        <CollapseSection title="Attachment interfaces" meta={`${interfaces.length} interfaces`}>
           {interfaces.map((attachment) => (
             <div className="kv" key={attachment.id}>
               <span className="kv__key">{attachment.label}</span>
               <span className="kv__value kv__value--code">{attachment.kind}</span>
             </div>
           ))}
-        </div>
+        </CollapseSection>
       ) : null}
 
-      <div className="inspector__section">
-        <h3 className="inspector__section-title">Provenance</h3>
+      <CollapseSection title="Provenance">
         {component.provenance && component.provenance.length > 0 ? (
           component.provenance.map((source) => (
             <div className="source" key={source.sourceId}>
@@ -332,11 +352,10 @@ function RecordDetails({
         ) : (
           <p className="provenance">No source has been attached to this record.</p>
         )}
-      </div>
+      </CollapseSection>
 
       {component.licensing || (component.corrections && component.corrections.length > 0) ? (
-        <div className="inspector__section">
-          <h3 className="inspector__section-title">Record stewardship</h3>
+        <CollapseSection title="Record stewardship">
           {component.licensing ? (
             <>
               <div className="kv">
@@ -363,28 +382,29 @@ function RecordDetails({
               ) : null}
             </div>
           ))}
-        </div>
+        </CollapseSection>
       ) : null}
 
       {instance ? (
-        <div className="inspector__section">
-          <h3 className="inspector__section-title">Compatibility</h3>
+        <CollapseSection title="Compatibility">
           <CompatibilityList
             issues={instanceIssues}
             emptyLabel="This part is compatible with the current configuration."
           />
-        </div>
+        </CollapseSection>
       ) : null}
 
       {instance ? (
-        <OverrideEditor
-          record={component}
-          instance={instance}
-          onApply={(parameter, value, reason) =>
-            onApplyOverride(instance.instanceId, parameter, value, reason)
-          }
-          onRemove={(parameter) => onRemoveOverride(instance.instanceId, parameter)}
-        />
+        <CollapseSection title="Experimental overrides" meta={`${overrideCount} active`}>
+          <OverrideEditor
+            record={component}
+            instance={instance}
+            onApply={(parameter, value, reason) =>
+              onApplyOverride(instance.instanceId, parameter, value, reason)
+            }
+            onRemove={(parameter) => onRemoveOverride(instance.instanceId, parameter)}
+          />
+        </CollapseSection>
       ) : (
         <p className="provenance-note">
           Add this part to the aircraft to record experimental overrides. The catalogue record
@@ -421,12 +441,14 @@ function AircraftSummary({
   aircraft,
   performance,
   compatibility,
-  onInspectInstance
+  onInspectInstance,
+  onRemoveInstance
 }: {
   aircraft: AircraftConfiguration;
   performance: CalculationResult;
   compatibility: CompatibilityReport;
   onInspectInstance: (instanceId: string) => void;
+  onRemoveInstance: (instanceId: string) => void;
 }) {
   const totalMass = aircraft.components.reduce((sum, item) => sum + item.mass.value, 0);
   const nameCounts = aircraft.components.reduce((counts, item) => {
@@ -470,10 +492,9 @@ function AircraftSummary({
         </div>
       </div>
 
-      <div className="inspector__section">
-        <h3 className="inspector__section-title">Mass distribution</h3>
+      <CollapseSection title="Installed parts" meta={`${aircraft.components.length} installed`} open>
         {aircraft.components.length > 0 ? (
-          <div className="mass-list">
+          <div className="installed-list">
             {aircraft.components.map((item) => {
               const share = totalMass > 0 ? (item.mass.value / totalMass) * 100 : 0;
               const occurrence = (nameSeen.get(item.name) ?? 0) + 1;
@@ -482,46 +503,51 @@ function AircraftSummary({
                 (nameCounts.get(item.name) ?? 1) > 1 ? `${item.name} · ${occurrence}` : item.name;
 
               return (
-                <button
-                  type="button"
-                  className="mass-row"
-                  key={item.instanceId}
-                  onClick={() => onInspectInstance(item.instanceId)}
-                  aria-label={`Inspect ${label}`}
-                >
-                  <span className="mass-row__name">{label}</span>
-                  <span className="mass-row__value">{share.toFixed(0)}%</span>
-                  <span className="mass-row__bar" aria-hidden="true">
+                <div className="installed-row" key={item.instanceId}>
+                  <button
+                    type="button"
+                    className="installed-row__name"
+                    onClick={() => onInspectInstance(item.instanceId)}
+                    title={`Inspect ${label}`}
+                  >
                     <span
-                      className="mass-row__fill"
-                      style={{ width: `${share}%`, background: categoryColor(item.category) }}
+                      className="installed-row__dot"
+                      style={{ background: categoryColor(item.category) }}
+                      aria-hidden="true"
                     />
-                  </span>
-                </button>
+                    {label}
+                  </button>
+                  <span className="installed-row__share">{share.toFixed(0)}%</span>
+                  <button
+                    type="button"
+                    className="installed-row__remove"
+                    onClick={() => onRemoveInstance(item.instanceId)}
+                    aria-label={`Remove ${label} from the aircraft`}
+                    title="Remove part"
+                  >
+                    <Icon name="trash" size={12} />
+                  </button>
+                </div>
               );
             })}
           </div>
         ) : (
           <p className="provenance">No parts installed. Add a part from the library to begin.</p>
         )}
-      </div>
+      </CollapseSection>
 
-      <div className="inspector__section">
-        <div className="section-head">
-          <h3 className="inspector__section-title">Compatibility</h3>
-          <span className="section-head__meta">
-            {compatibility.errors} errors · {compatibility.warnings} warnings
-          </span>
-        </div>
+      <CollapseSection
+        title="Compatibility"
+        meta={`${compatibility.errors} errors · ${compatibility.warnings} warnings`}
+      >
         <CompatibilityList
           issues={compatibility.issues}
           limit={6}
           onInspect={onInspectInstance}
         />
-      </div>
+      </CollapseSection>
 
-      <div className="inspector__section">
-        <h3 className="inspector__section-title">Configuration</h3>
+      <CollapseSection title="Configuration" meta={`rev ${aircraft.version}`}>
         <div className="kv">
           <span className="kv__key">Revision</span>
           <span className="kv__value">{aircraft.version}</span>
@@ -540,12 +566,14 @@ function AircraftSummary({
             <Badge tone="caution">Simplified</Badge>
           </span>
         </div>
-      </div>
+      </CollapseSection>
 
-      <p className="provenance-note">
-        Engineering values are prototype calculations. Phase 04 replaces hardcoded aerodynamic
-        coefficients with deterministic, unit-checked modules.
-      </p>
+      <CollapseSection title="Model note">
+        <p className="provenance-note">
+          Engineering values are prototype calculations. Phase 04 replaces hardcoded aerodynamic
+          coefficients with deterministic, unit-checked modules.
+        </p>
+      </CollapseSection>
     </>
   );
 }
