@@ -1,11 +1,9 @@
-import Resolver from '@forge/resolver';
+/**
+ * FLL Forge resolver entry point.
+ *
+ * The handler is assembled in ./forge/resolvers.js so that the service layer
+ * can be tested without loading Forge modules. The app ID is defined in
+ * manifest.yml and is not changed by Phase 09.
+ */
 
-const resolver = new Resolver();
-
-resolver.define('getText', (req) => {
-  console.log(req);
-
-  return 'Hello, world!';
-});
-
-export const handler = resolver.getDefinitions();
+export { handler } from './forge/resolvers.js';
