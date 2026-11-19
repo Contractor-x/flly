@@ -20,7 +20,9 @@ export const RESOLVERS = {
   GET_ASSOCIATION: 'fllyJiraGetAssociation',
   CREATE_INVESTIGATION: 'fllyJiraCreateInvestigation',
   LINK_REPORT: 'fllyJiraLinkReport',
-  LIST_LINKS: 'fllyJiraListLinks'
+  LIST_LINKS: 'fllyJiraListLinks',
+  JEV_EXPLAIN: 'fllyJevExplain',
+  JEV_STATUS: 'fllyJevStatus'
 };
 
 export const LIMITS = {

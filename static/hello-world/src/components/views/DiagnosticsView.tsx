@@ -4,6 +4,7 @@ import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 import { DiagnosticList } from '../analysis/DiagnosticList';
 import { AiInterpretationPanel } from '../analysis/AiInterpretationPanel';
+import type { AiTransport } from '../../ai/transport.ts';
 import { EventLog } from '../analysis/EventLog';
 
 interface DiagnosticsViewProps {
@@ -12,6 +13,7 @@ interface DiagnosticsViewProps {
   canRun: boolean;
   onRun: () => void;
   onExportReport: () => void;
+  aiTransport?: AiTransport;
 }
 
 export function DiagnosticsView({
@@ -19,7 +21,8 @@ export function DiagnosticsView({
   report,
   canRun,
   onRun,
-  onExportReport
+  onExportReport,
+  aiTransport
 }: DiagnosticsViewProps) {
   const counts = report.diagnostics.reduce<Record<string, number>>((tally, diagnostic) => {
     tally[diagnostic.severity] = (tally[diagnostic.severity] ?? 0) + 1;
@@ -84,7 +87,7 @@ export function DiagnosticsView({
         />
       </div>
 
-      <AiInterpretationPanel report={report} />
+      <AiInterpretationPanel report={report} transport={aiTransport} />
 
       {report.performance && report.performance.observations.length > 0 ? (
         <div className="sim-section">

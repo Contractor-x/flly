@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARTS_CATALOGUE, createInitialAircraft } from './data/realPartsCatalogue';
 import { buildAircraftPreset } from './data/aircraftPresets.ts';
+import { ForgeBridgeAiTransport } from './ai/transport.ts';
 import type {
   AircraftConfiguration,
   CatalogueRecord,
@@ -12,7 +13,8 @@ import {
 } from './engine/engineeringEngine';
 import {
   runDeterministicSimulation,
-  type SimulationRunResult
+  type SimulationRunResult,
+  type SimulationOptions
 } from './engine/simulationEngine';
 import {
   buildAnalysisReport,
@@ -89,8 +91,10 @@ export default function App() {
   const [selectedComponentId, setSelectedComponentId] = useState<string>();
   const [selectedInstanceId, setSelectedInstanceId] = useState<string>();
   const [simulationResult, setSimulationResult] = useState<SimulationRunResult | null>(null);
+  const [simOptions, setSimOptions] = useState<Partial<SimulationOptions>>({});
   const [connection, setConnection] = useState<ConnectionState>('connecting');
   const [extension, setExtension] = useState<{ type?: string; entryPoint?: string } | null>(null);
+  const forgeAiTransport = useMemo(() => new ForgeBridgeAiTransport(), []);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saved, setSaved] = useState<SavedConfigurationSummary[]>(() =>
     storage ? listSavedConfigurations(storage) : []
@@ -320,13 +324,13 @@ export default function App() {
     setSelectedComponentId(undefined);
   };
 
-  const canRun = aircraft.components.length > 0 && performance.status !== 'invalid';
+  const canRun = aircraft.components.length > 0;
 
   const handleRun = () => {
     if (!canRun) {
       return;
     }
-    setSimulationResult(runDeterministicSimulation(aircraft, PARTS_CATALOGUE));
+    setSimulationResult(runDeterministicSimulation(aircraft, PARTS_CATALOGUE, simOptions));
     setActiveView('flight');
   };
 
@@ -548,6 +552,8 @@ export default function App() {
             simulationResult={simulationResult}
             report={analysisReport}
             partCount={aircraft.components.length}
+            options={simOptions}
+            onOptionsChange={setSimOptions}
             canRun={canRun}
             onRun={handleRun}
             onExportReport={handleExportReport}
@@ -559,6 +565,7 @@ export default function App() {
             canRun={canRun}
             onRun={handleRun}
             onExportReport={handleExportReport}
+            aiTransport={connection === 'connected' ? forgeAiTransport : undefined}
           />
         ) : activeView === 'notes' ? (
           <NotesView />

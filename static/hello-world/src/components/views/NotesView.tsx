@@ -1,4 +1,26 @@
+import { useEffect, useState } from 'react';
+
 export function NotesView() {
+  const [notes, setNotes] = useState('');
+  const [saved, setSaved] = useState(false);
+
+  useEffect(() => {
+    try {
+      setNotes(window.localStorage.getItem('flly-field-notes') ?? '');
+    } catch {
+      // Storage may be unavailable; notes still work for this session.
+    }
+  }, []);
+
+  const save = () => {
+    try {
+      window.localStorage.setItem('flly-field-notes', notes);
+      setSaved(true);
+    } catch {
+      setSaved(false);
+    }
+  };
+
   return (
     <section className="view-sheet" aria-labelledby="notes-view-title">
       <p className="view-sheet__kicker">Field notes</p>
@@ -33,6 +55,26 @@ export function NotesView() {
           </p>
         </article>
 
+
+        <article className="note">
+          <h2>Thrust and drag</h2>
+          <p className="note__formula">T vs D</p>
+          <p>
+            Acceleration comes from thrust above drag. A powerful engine cannot fix a wing
+            that produces too little lift at the available speed, and a clean airframe cannot
+            climb without thrust margin.
+          </p>
+        </article>
+
+        <article className="note">
+          <h2>Stability</h2>
+          <p className="note__formula">x<sub>CG</sub> vs x<sub>neutral</sub></p>
+          <p>
+            The centre of gravity must stay within the permitted range relative to the
+            neutral point. Mixing parts from different aircraft changes both mass and balance.
+          </p>
+        </article>
+
         <article className="note">
           <h2>Centre of gravity</h2>
           <p className="note__formula">
@@ -44,6 +86,26 @@ export function NotesView() {
           </p>
         </article>
       </div>
+
+      <section className="notes-editor">
+        <h2>Your field notes</h2>
+        <p>Record what you learned from this configuration. Notes are saved in this browser.</p>
+        <textarea
+          value={notes}
+          onChange={(event) => {
+            setNotes(event.target.value);
+            setSaved(false);
+          }}
+          rows={8}
+          placeholder="What changed when you swapped the wing? What did the flight test reveal?"
+        />
+        <div className="notes-editor__actions">
+          <button type="button" className="button button--primary" onClick={save}>
+            Save notes
+          </button>
+          {saved ? <span className="ai-panel__note">Saved.</span> : null}
+        </div>
+      </section>
 
       <div className="notes-caveat">
         <h2>What this model does not do</h2>

@@ -226,6 +226,19 @@ The dashboard gadget renders a compact summary (configuration, revision, part
 count, mass, configuration status) and a link to the full workspace. Its edit
 view submits a 15-minute refresh interval. It never renders the 3D viewport.
 
+## AI inside Jira
+
+The AI panel uses `ForgeBridgeAiTransport` in Jira. Two resolvers are defined:
+
+- `fllyJevStatus` — reports whether `JEVSTATION_API_KEY` is configured
+- `fllyJevExplain` — validates evidence, asks JevStation for at most three
+  Choice questions (one credit), drops ungrounded ids, and composes the summary
+  deterministically
+
+The key is stored as a Forge environment variable (`forge variables set`), never
+in the browser bundle. Egress to `https://jevstation.com` is declared in the
+manifest. The local gateway remains available for standalone development.
+
 ## Access URL
 
 Forge global full-page modules use this URL format:

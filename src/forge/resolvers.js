@@ -11,6 +11,7 @@ import { RESOLVERS } from './contracts.js';
 import { createForgeJiraClient } from './jira-client.js';
 import { createKvsStore } from './storage.js';
 import { createJiraService, runResolver } from './service.js';
+import { explain, status } from './jev-service.js';
 
 const resolver = new Resolver();
 const service = createJiraService({
@@ -28,6 +29,11 @@ const BINDINGS = [
   [RESOLVERS.LINK_REPORT, 'linkReport'],
   [RESOLVERS.LIST_LINKS, 'listLinks']
 ];
+
+resolver.define(RESOLVERS.JEV_EXPLAIN, (request) =>
+  runResolver(() => explain(request?.payload ?? {}), request?.payload ?? {}, request)
+);
+resolver.define(RESOLVERS.JEV_STATUS, () => status());
 
 for (const [name, method] of BINDINGS) {
   resolver.define(name, (request) =>

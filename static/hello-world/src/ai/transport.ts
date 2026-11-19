@@ -19,7 +19,7 @@ import {
  */
 
 export interface AiTransport {
-  readonly kind: 'http' | 'offline';
+  readonly kind: 'http' | 'offline' | 'forge';
   /** Shown in the panel. Never claims live output unless it is live. */
   readonly label: string;
   explainDiagnostics(
@@ -185,6 +185,49 @@ function controllerFailure(error: unknown): { ok: false; error: AiErrorBody } {
     'AI_UNAVAILABLE',
     'The AI gateway could not be reached. Engineering results are unaffected.'
   );
+}
+
+/**
+ * Forge resolver transport. Used when FLL runs inside Jira: the API key stays
+ * in a Forge environment variable and the browser only calls a resolver.
+ */
+export class ForgeBridgeAiTransport implements AiTransport {
+  readonly kind = 'forge' as const;
+  readonly label = 'Jev (live via Forge)';
+
+  async #invoke<T>(name: string, payload: Record<string, unknown>): Promise<AiResult<T>> {
+    try {
+      const bridge = await import('@forge/bridge');
+      const raw = await bridge.invoke(name, payload);
+      const wrapper = raw as unknown as { body?: unknown };
+      const envelope = (wrapper && typeof wrapper === 'object' && 'body' in wrapper
+        ? wrapper.body
+        : raw) as { contractVersion?: number; data?: T; error?: { code?: string; message?: string } } | undefined;
+      if (!envelope || typeof envelope !== 'object') {
+        return failure('AI_MALFORMED_OUTPUT', 'The Forge resolver returned an empty response.');
+      }
+      if (envelope.error) {
+        return failure(
+          envelope.error.code ?? 'AI_UNAVAILABLE',
+          envelope.error.message ?? 'The AI resolver rejected the request.'
+        );
+      }
+      if (envelope.data === undefined) {
+        return failure('AI_MALFORMED_OUTPUT', 'The Forge resolver returned no data.');
+      }
+      return { ok: true, value: envelope.data as T };
+    } catch {
+      return failure('AI_UNAVAILABLE', 'The Forge AI resolver could not be reached.');
+    }
+  }
+
+  explainDiagnostics(request: ExplainDiagnosticsRequest): Promise<AiResult<ExplainDiagnosticsResult>> {
+    return this.#invoke<ExplainDiagnosticsResult>('fllyJevExplain', request as unknown as Record<string, unknown>);
+  }
+
+  status(): Promise<AiResult<AiGatewayStatus>> {
+    return this.#invoke<AiGatewayStatus>('fllyJevStatus', {});
+  }
 }
 
 /**
