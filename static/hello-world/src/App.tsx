@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARTS_CATALOGUE, createInitialAircraft } from './data/realPartsCatalogue';
+import { buildAircraftPreset } from './data/aircraftPresets.ts';
 import type {
   AircraftConfiguration,
   CatalogueRecord,
@@ -351,6 +352,21 @@ export default function App() {
     showNotice(`Exported ${fileName}.`);
   };
 
+  const handleLoadPreset = (id: string) => {
+    const preset = buildAircraftPreset(id);
+    if (!preset) {
+      showNotice('That reference aircraft is not available.');
+      return;
+    }
+    setAircraft(preset);
+    setSimulationResult(null);
+    setSelectedComponentId(undefined);
+    setSelectedInstanceId(undefined);
+    setDialogOpen(false);
+    setDraft(false);
+    showNotice(`${preset.name} loaded. Mix any section from the parts library.`);
+  };
+
   const handleReset = () => {
     setAircraft(createInitialAircraft());
     setSelectedComponentId(undefined);
@@ -570,6 +586,7 @@ export default function App() {
         onExport={handleExport}
         onImport={handleImport}
         onReset={handleReset}
+        onLoadPreset={handleLoadPreset}
       />
 
       {notice ? (

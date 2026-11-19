@@ -285,9 +285,9 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
     for (const f of [0.30, 0.58]) {
       const u = 0.34;
       const mount = surf(side, f, u, -1, 0);
-      const height = chord * 0.46;
-      const pylonChord = chord * 0.34;
-      const pylonThick = chord * 0.07;
+      const height = chord * 0.12;
+      const pylonChord = chord * 0.22;
+      const pylonThick = chord * 0.04;
 
       // Streamlined outer fairing (opaque skin in the cutaway view).
       addPart(

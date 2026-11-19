@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AIRCRAFT_PRESETS } from '../../data/aircraftPresets.ts';
 import type { AircraftConfiguration } from '../../types/aerospace';
 import type { SavedConfigurationSummary } from '../../domain/serialization';
 import { Badge } from '../ui/Badge';
@@ -18,6 +19,7 @@ interface ConfigurationDialogProps {
   onExport: () => void;
   onImport: (file: File) => void;
   onReset: () => void;
+  onLoadPreset: (id: string) => void;
 }
 
 function formatSavedAt(value?: string): string {
@@ -42,8 +44,11 @@ export function ConfigurationDialog({
   onDelete,
   onExport,
   onImport,
-  onReset
+  onReset,
+  onLoadPreset
 }: ConfigurationDialogProps) {
+  const [preset, setPreset] = useState<string>(AIRCRAFT_PRESETS[0]?.id ?? 'f16');
+
   useEffect(() => {
     if (!open) {
       return;
@@ -149,6 +154,26 @@ export function ConfigurationDialog({
               <button type="button" className="button button--ghost" onClick={onReset}>
                 <Icon name="reset" size={14} />
                 Reset baseline
+              </button>
+            </div>
+
+            <div className="dialog__preset">
+              <label>
+                <span>Load a complete reference aircraft</span>
+                <select value={preset} onChange={(event) => setPreset(event.target.value)}>
+                  {AIRCRAFT_PRESETS.map((entry) => (
+                    <option key={entry.id} value={entry.id}>
+                      {entry.label} ({entry.role})
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <button
+                type="button"
+                className="button button--quiet"
+                onClick={() => onLoadPreset(preset)}
+              >
+                Load all sections
               </button>
             </div>
 

@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo, useState } from 'react';
 import type { CatalogueRecord, ComponentCategory, VerificationStatus } from '../../types/aerospace';
 import { COMPONENT_CATEGORIES } from '../../types/aerospace';
+import { AIRCRAFT_REGISTRY } from '../../data/aircraftRegistry.ts';
 import { searchCatalogue } from '../../domain/catalogue';
 import { Badge, VerificationBadge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
@@ -38,19 +39,21 @@ export function CataloguePanel({
   const [category, setCategory] = useState<ComponentCategory | 'all'>('all');
   const [verification, setVerification] = useState<VerificationStatus | 'all'>('all');
   const [page, setPage] = useState(1);
+  const [source, setSource] = useState('');
   const deferredQuery = useDeferredValue(query);
 
-  const result = useMemo(
-    () =>
-      searchCatalogue(components, {
-        text: deferredQuery,
-        category,
-        verification,
-        page,
-        pageSize: PAGE_SIZE
-      }),
-    [category, components, deferredQuery, page, verification]
-  );
+  const result = useMemo(() => {
+    const scoped = source
+      ? components.filter((component) => component.id.startsWith(`${source}-`))
+      : components;
+    return searchCatalogue(scoped, {
+      text: deferredQuery,
+      category,
+      verification,
+      page,
+      pageSize: PAGE_SIZE
+    });
+  }, [category, components, deferredQuery, page, source, verification]);
 
   const rangeStart = result.total === 0 ? 0 : (result.page - 1) * result.pageSize + 1;
   const rangeEnd = Math.min(result.page * result.pageSize, result.total);
@@ -113,7 +116,25 @@ export function CataloguePanel({
             ))}
           </div>
 
-          <label className="filter-select">
+          <label className="filter-select" title="Show parts from one real aircraft">
+        <span className="sr-only">Filter parts by source aircraft</span>
+        <select
+          value={source}
+          onChange={(event) => {
+            setSource(event.target.value);
+            resetPage();
+          }}
+        >
+          <option value="">All {AIRCRAFT_REGISTRY.length} aircraft</option>
+          {AIRCRAFT_REGISTRY.map((aircraft) => (
+            <option key={aircraft.id} value={aircraft.id}>
+              {aircraft.short}
+            </option>
+          ))}
+        </select>
+      </label>
+
+      <label className="filter-select">
             <span className="sr-only">Filter parts by provenance</span>
             <select
               value={verification}
