@@ -194,10 +194,17 @@ A global full-page module is opened with this URL format (not the older
 https://<site>.atlassian.net/apps/full-page/<installation-id>/<route-prefix>
 ```
 
-The current demo installation is:
+The current installations are:
 
 ```
+Development:
 https://one-atlas-pupy.atlassian.net/apps/full-page/22355ea1-d26f-46f7-849d-e03b727cb7f9/hello-world
+
+Production:
+https://one-atlas-pupy.atlassian.net/apps/full-page/6f213246-79f1-4867-9381-dd2ac893f199/hello-world
+
+Jira Apps navigation page (production):
+https://one-atlas-pupy.atlassian.net/jira/apps/434645b6-7c26-4dab-bd0a-8218f2d4b4fe/15d400ab-cdec-4827-a1c1-260b16302add
 ```
 
 ## Notes
