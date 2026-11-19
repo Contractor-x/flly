@@ -212,6 +212,20 @@ This was performed during Phase 09 verification:
 The demo site expires 2027-02-15. Install to production only after the
 interactive workflow has been verified on a dedicated test site.
 
+## Jira surfaces
+
+Three modules expose FLLY inside Jira:
+
+| Module | Where it appears |
+|---|---|
+| `global:fullPage` | Direct full-page URL |
+| `jira:globalPage` | **Apps** section of the main Jira navigation, titled FLLY |
+| `jira:dashboardGadget` | **Dashboards → Add gadget → FLLY aircraft summary** |
+
+The dashboard gadget renders a compact summary (configuration, revision, part
+count, mass, configuration status) and a link to the full workspace. Its edit
+view submits a 15-minute refresh interval. It never renders the 3D viewport.
+
 ## Access URL
 
 Forge global full-page modules use this URL format:

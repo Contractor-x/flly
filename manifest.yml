@@ -5,6 +5,23 @@ modules:
       resolver:
         function: resolver
       routePrefix: hello-world
+  jira:globalPage:
+    - key: flly-jira-global-page
+      resource: main
+      resolver:
+        function: resolver
+      title: FLLY
+      layout: blank
+  jira:dashboardGadget:
+    - key: flly-dashboard-gadget
+      title: FLLY aircraft summary
+      description: Compact summary of the current FLLY aircraft build, with a link to the full workspace.
+      thumbnail: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+      resource: main
+      resolver:
+        function: resolver
+      edit:
+        resource: main
   function:
     - key: resolver
       handler: index.handler

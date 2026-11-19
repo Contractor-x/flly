@@ -46,6 +46,7 @@ import { FlightView } from './components/views/FlightView';
 import { DiagnosticsView } from './components/views/DiagnosticsView';
 import { NotesView } from './components/views/NotesView';
 import { JiraView } from './components/views/JiraView';
+import { DashboardGadgetView, GadgetEdit } from './components/workspace/JiraGadget.tsx';
 import type { ConnectionState, WorkspaceView } from './app/workspace';
 
 interface Notice {
@@ -88,6 +89,7 @@ export default function App() {
   const [selectedInstanceId, setSelectedInstanceId] = useState<string>();
   const [simulationResult, setSimulationResult] = useState<SimulationRunResult | null>(null);
   const [connection, setConnection] = useState<ConnectionState>('connecting');
+  const [extension, setExtension] = useState<{ type?: string; entryPoint?: string } | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saved, setSaved] = useState<SavedConfigurationSummary[]>(() =>
     storage ? listSavedConfigurations(storage) : []
@@ -149,7 +151,20 @@ export default function App() {
 
     async function connectToForge() {
       try {
-        const { invoke } = await import('@forge/bridge');
+        const { invoke, view } = await import('@forge/bridge');
+        try {
+          const context = await view.getContext();
+          if (active && context?.extension) {
+            setExtension({
+              type: context.extension.type,
+              ...(context.extension.entryPoint
+                ? { entryPoint: context.extension.entryPoint }
+                : {})
+            });
+          }
+        } catch {
+          // Standalone preview has no Forge host context.
+        }
         const raw = await invoke('fllyJiraGetContext', { limit: 5 });
         // Bridge may wrap the resolver body with rate-limit metadata.
         const wrapper = raw as unknown as {
@@ -440,6 +455,14 @@ export default function App() {
       showNotice('The selected file could not be read.');
     }
   };
+
+  if (extension?.entryPoint === 'edit') {
+    return <GadgetEdit />;
+  }
+
+  if (extension?.type === 'jira:dashboardGadget') {
+    return <DashboardGadgetView aircraft={aircraft} />;
+  }
 
   return (
     <div className="app">
