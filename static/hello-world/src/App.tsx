@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { PARTS_CATALOGUE, createInitialAircraft } from './data/realPartsCatalogue';
 import { buildAircraftPreset } from './data/aircraftPresets.ts';
 import { ForgeBridgeAiTransport } from './ai/transport.ts';
+import { JiraClient, ForgeBridgeTransport } from './jira/index.ts';
 import type {
   AircraftConfiguration,
   CatalogueRecord,
@@ -86,7 +87,11 @@ function browserStorage(): StorageLike | null {
 
 export default function App() {
   const storage = useMemo(browserStorage, []);
-  const [activeView, setActiveView] = useState<WorkspaceView>('assembly');
+  const [activeView, setActiveView] = useState<WorkspaceView>(() => {
+    const hash = typeof window === 'undefined' ? '' : window.location.hash.replace('#', '');
+    const views: WorkspaceView[] = ['assembly', 'flight', 'diagnostics', 'notes', 'jira'];
+    return views.includes(hash as WorkspaceView) ? (hash as WorkspaceView) : 'assembly';
+  });
   const [aircraft, setAircraft] = useState<AircraftConfiguration>(() => createInitialAircraft());
   const [selectedComponentId, setSelectedComponentId] = useState<string>();
   const [selectedInstanceId, setSelectedInstanceId] = useState<string>();
@@ -356,6 +361,37 @@ export default function App() {
     showNotice(`Exported ${fileName}.`);
   };
 
+  const handleCreateIssueFromFlight = async () => {
+    if (connection !== 'connected') {
+      showNotice('Open FLL inside Jira to create an issue from this report.');
+      return;
+    }
+    const client = new JiraClient(new ForgeBridgeTransport());
+    const association = await client.getAssociation(aircraft.id);
+    if (!association.ok || !association.value.association) {
+      showNotice('Associate this configuration with a Jira project in the Jira view first.');
+      return;
+    }
+    const types = await client.listIssueTypes(association.value.association.projectKey);
+    const issueType = types.ok ? types.value.issueTypes[0] : undefined;
+    if (!issueType) {
+      showNotice('No issue type is available in the associated Jira project.');
+      return;
+    }
+    const result = await client.createInvestigation({
+      configurationId: aircraft.id,
+      projectKey: association.value.association.projectKey,
+      issueTypeId: issueType.id,
+      findingCodes: analysisReport.diagnostics.map((item: { code: string }) => item.code),
+      report: analysisReport
+    });
+    if (result.ok) {
+      showNotice(`Created Jira issue ${result.value.issueKey} from this flight test.`);
+    } else {
+      showNotice(`Jira issue could not be created: ${result.error.message}`);
+    }
+  };
+
   const handleLoadPreset = (id: string) => {
     const preset = buildAircraftPreset(id);
     if (!preset) {
@@ -551,12 +587,14 @@ export default function App() {
             performance={performance}
             simulationResult={simulationResult}
             report={analysisReport}
+            aircraft={aircraft}
             partCount={aircraft.components.length}
             options={simOptions}
             onOptionsChange={setSimOptions}
             canRun={canRun}
             onRun={handleRun}
             onExportReport={handleExportReport}
+            onCreateIssue={() => void handleCreateIssueFromFlight()}
           />
         ) : activeView === 'diagnostics' ? (
           <DiagnosticsView

@@ -5,29 +5,36 @@ import { Icon } from '../ui/Icon';
 import { Badge } from '../ui/Badge';
 import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { AnalysisDock } from '../workspace/AnalysisDock';
+import { FlightProfile } from '../analysis/FlightProfile.tsx';
+import { DesignScore } from '../analysis/DesignScore.tsx';
+import type { AircraftConfiguration } from '../../types/aerospace';
 
 interface FlightViewProps {
   performance: CalculationResult;
   simulationResult: SimulationRunResult | null;
   report: AnalysisReport;
+  aircraft: AircraftConfiguration;
   partCount: number;
   options: Partial<SimulationOptions>;
   onOptionsChange: (options: Partial<SimulationOptions>) => void;
   canRun: boolean;
   onRun: () => void;
   onExportReport: () => void;
+  onCreateIssue: () => void;
 }
 
 export function FlightView({
   performance,
   simulationResult,
   report,
+  aircraft,
   partCount,
   options,
   onOptionsChange,
   canRun,
   onRun,
-  onExportReport
+  onExportReport,
+  onCreateIssue
 }: FlightViewProps) {
   const thrustToWeight = performance.forceBalance.thrustToWeight;
   const liftToWeight = performance.forceBalance.liftToWeight;
@@ -121,7 +128,23 @@ export function FlightView({
           <Icon name="play" size={14} />
           {simulationResult ? 'Run again' : 'Run flight test'}
         </button>
+        <button
+          type="button"
+          className="button button--quiet"
+          onClick={onCreateIssue}
+          disabled={!simulationResult || report.diagnostics.length === 0}
+          title="Create a Jira investigation issue from this report"
+        >
+          <Icon name="link" size={14} />
+          Send findings to Jira
+        </button>
       </div>
+
+      <DesignScore aircraft={aircraft} performance={performance} report={report} />
+
+      {simulationResult && simulationResult.telemetry.length > 0 ? (
+        <FlightProfile telemetry={simulationResult.telemetry} events={simulationResult.events} />
+      ) : null}
 
       {simulationResult ? (
         <div className="flight-results">

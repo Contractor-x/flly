@@ -6,6 +6,26 @@ import { createDefaultTransport, type AiTransport } from '../../ai/transport';
 import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 
+
+/** Deterministic action mapped from the concept Jev selected. */
+const SUGGESTED_ACTIONS: Record<string, string> = {
+  'wing-loading': 'Try a wing with a larger reference area or a lighter airframe section.',
+  'thrust-margin': 'Try an engine with more thrust or reduce mass to improve thrust-to-weight.',
+  'lift-margin': 'Try a wing with a higher maximum lift coefficient or a larger area.',
+  'drag-build-up': 'Try a cleaner wing or a different tail section to reduce drag.',
+  'cg-envelope': 'Move mass forward or aft to bring the centre of gravity inside the permitted range.',
+  'mass-budget': 'Replace a heavy section with a lighter one from another aircraft.',
+  'stability-margin': 'Try a larger tail or move the centre of gravity to restore stability.',
+  'control-authority': 'Try a larger tail or a different control surface section.',
+  'configuration-completeness': 'Attach the missing part or replace the incompatible section.',
+  'simulation-condition': 'Rerun the flight test with a different runway or cruise setting.'
+};
+
+function suggestedAction(driver: string | null): string | null {
+  if (!driver) return null;
+  return SUGGESTED_ACTIONS[driver] ?? 'Review this finding against the supplied evidence.';
+}
+
 interface AiInterpretationPanelProps {
   report: AnalysisReport;
   /** Injectable for tests and standalone preview. Defaults to build-time config. */
@@ -135,6 +155,11 @@ export function AiInterpretationPanel({ report, transport }: AiInterpretationPan
                       ? ''
                       : ` · evidence consistency ${Math.round(explanation.consistency * 100)}%`}
                   </p>
+                  {suggestedAction(explanation.likelyDriver) ? (
+                    <p className="ai-panel__action">
+                      <strong>Suggested action:</strong> {suggestedAction(explanation.likelyDriver)}
+                    </p>
+                  ) : null}
                   <ul className="ai-panel__uncertainty">
                     {explanation.uncertainty.map((line) => (
                       <li key={line}>{line}</li>

@@ -239,6 +239,17 @@ The key is stored as a Forge environment variable (`forge variables set`), never
 in the browser bundle. Egress to `https://jevstation.com` is declared in the
 manifest. The local gateway remains available for standalone development.
 
+## Demo features
+
+- Flight test: runnable for any built aircraft, with runway, cruise altitude
+  and cruise duration controls; animated flight profile from recorded telemetry;
+  key event log and telemetry table.
+- Flight test → Jira: "Send findings to Jira" creates an investigation issue
+  from the current report using the configuration's project association.
+- Diagnostics: Jev-selected drivers produce deterministic suggested actions.
+- Build score: a clearly-labelled demo metric rewarding mixed-source builds,
+  thrust-to-weight and few findings. It is not an engineering certification.
+
 ## Access URL
 
 Forge global full-page modules use this URL format:
