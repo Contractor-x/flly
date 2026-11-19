@@ -212,6 +212,23 @@ This was performed during Phase 09 verification:
 The demo site expires 2027-02-15. Install to production only after the
 interactive workflow has been verified on a dedicated test site.
 
+## Access URL
+
+Forge global full-page modules use this URL format:
+
+```
+https://<site-hostname>/apps/full-page/<installation-id>/<route-prefix>
+```
+
+For the demo Jira site and current installation:
+
+```
+https://one-atlas-pupy.atlassian.net/apps/full-page/22355ea1-d26f-46f7-849d-e03b727cb7f9/hello-world
+```
+
+The older `plugins/servlet/ac/...` URL does not open this module and appears
+blank.
+
 ## Limitations
 
 - The app is installed on a live demo Jira site, but no interactive issue

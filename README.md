@@ -187,6 +187,19 @@ install command above with your site URL.
 The Forge app ID is preserved:
 `ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`.
 
+A global full-page module is opened with this URL format (not the older
+`plugins/servlet/ac` format):
+
+```
+https://<site>.atlassian.net/apps/full-page/<installation-id>/<route-prefix>
+```
+
+The current demo installation is:
+
+```
+https://one-atlas-pupy.atlassian.net/apps/full-page/22355ea1-d26f-46f7-849d-e03b727cb7f9/hello-world
+```
+
 ## Notes
 
 - Do not commit secrets. Forge-managed values belong in `forge variables`; only public
