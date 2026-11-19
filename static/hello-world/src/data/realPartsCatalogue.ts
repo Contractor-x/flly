@@ -205,7 +205,7 @@ interface PartSpec {
   category: ComponentCategory;
   label: string;
   massKg: number;
-  properties: Record<string, number | string | boolean>;
+  properties: Record<string, number | string | boolean | Quantity>;
   description: string;
 }
 
@@ -235,6 +235,11 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
         dihedralDeg: spec.role === 'airliner' ? 6 : spec.role === 'bomber' ? 3 : 4,
         thicknessRatio: spec.role === 'fighter' ? 0.1 : 0.14,
         sourceWingAreaM2: spec.wingArea,
+        surfaceArea: { value: spec.wingArea, unit: 'm²' },
+        maxLiftCoefficient: spec.role === 'fighter' ? 1.8 : spec.role === 'ga' ? 1.6 : 1.5,
+        zeroLiftDragCoefficient:
+          spec.role === 'fighter' ? 0.024 : spec.role === 'airliner' ? 0.028 : 0.035,
+        aspectRatio: round((spec.span * spec.span) / Math.max(spec.wingArea, 1), 2),
         winglets: spec.role === 'airliner' && spec.year >= 1995
       },
       description: `${spec.short} wing: ${spec.span} m span, ${spec.wingArea} m² area, ${spec.sweep || 0}° sweep (approx).`
@@ -261,7 +266,18 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
         lengthM: round(2 + spec.thrustKN * 0.018),
         radiusM: round(0.35 + Math.sqrt(Math.max(spec.thrustKN, 20)) * 0.045),
         count: spec.engines,
-        thrustKNPerEngine: spec.thrustKN
+        thrustKNPerEngine: spec.thrustKN,
+        maxThrust: {
+          value:
+            spec.thrustKN > 0
+              ? spec.thrustKN * 1000
+              : Math.round(spec.mtow * 4),
+          unit: 'N'
+        },
+        specificFuelConsumption: {
+          value: spec.thrustKN > 0 ? 0.07 : 0.09,
+          unit: 'kg/(kN·s)'
+        }
       },
       description: `${spec.engines} × ${spec.engine}, about ${spec.thrustKN || 'n/a'} kN each (approx).`
     },

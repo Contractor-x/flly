@@ -112,3 +112,30 @@ test('the baseline aircraft is assembled from real parts with valid attachments'
   const attached = configuration.components.filter((component) => component.attachment);
   assert.ok(attached.length >= 6);
 });
+
+import { buildAircraftModel } from '../src/engine/engineering/aircraftModel.ts';
+import { buildAircraftPreset, PRESET_IDS } from '../src/data/aircraftPresets.ts';
+
+test('every reference aircraft can be analysed and flown without engineering errors', () => {
+  for (const id of PRESET_IDS) {
+    const configuration = buildAircraftPreset(id, '2026-01-01T00:00:00.000Z');
+    assert.ok(configuration, `missing preset ${id}`);
+    const model = buildAircraftModel(configuration, PARTS_CATALOGUE);
+    const errors = model.issues.filter((issue) => issue.severity === 'error');
+    assert.deepEqual(
+      errors.map((issue) => issue.message),
+      [],
+      `${id} has engineering errors`
+    );
+  }
+});
+
+import { runDeterministicSimulation } from '../src/engine/simulationEngine.ts';
+
+test('every reference aircraft simulation starts (no aborted input failures)', () => {
+  for (const id of PRESET_IDS) {
+    const configuration = buildAircraftPreset(id, '2026-01-01T00:00:00.000Z')!;
+    const result = runDeterministicSimulation(configuration, PARTS_CATALOGUE);
+    assert.notEqual(result.status, 'aborted', `${id} simulation was aborted`);
+  }
+});
