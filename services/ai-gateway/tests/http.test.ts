@@ -251,7 +251,10 @@ test('composeGateway never prints or returns the vendor key', () => {
     live: {
       apiKey: 'sk-live-super-secret',
       baseURL: undefined,
-      model: undefined
+      model: undefined,
+      stationKey: undefined,
+      stationURL: undefined,
+      stationModel: undefined
     }
   };
 

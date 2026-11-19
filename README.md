@@ -21,7 +21,7 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 05 — Flight simulation | Implemented; Forge network validation pending |
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
 | 07 — Aerospace MCP service | Implemented; service tests and stdio/HTTP integration passing |
-| 08 — AI and JEV | Restored; gateway and diagnostics panel available, live calls require a valid TYPESAFE_API_KEY |
+| 08 — AI and JEV | Restored; live Jev via JevStation, with labelled mock fallback |
 | 09 — Atlassian integration | Implemented; deployed to development and installed on a demo Jira site |
 | 10 | Not started |
 

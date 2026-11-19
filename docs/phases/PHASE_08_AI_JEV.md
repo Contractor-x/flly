@@ -226,6 +226,19 @@ corepack pnpm@10.18.0 demo
 | Core workflow survives AI failure | Offline transport, error state, manual call, UI never gates engineering views |
 | Badges and status visible | `meta.mode` drives live/mock badge; health reports readiness |
 
+## JevStation adapter
+
+JevStation is an independent workspace that meters Jev and compatible decision
+models at `POST https://jevstation.com/api/v1/systemone`. Its keys are not valid
+on TypeSafe's own `api.typesafe.ai` endpoint. A dedicated adapter
+(`src/adapters/jevstation.adapter.ts`) calls JevStation directly with a typed
+fetch, unwraps `{ code, message, data }`, and maps `choice`, `score` and `noul`
+answers onto the same vendor-neutral `DecisionModel` contract. Configure with
+`JEVSTATION_API_KEY`, `JEVSTATION_BASE_URL` and `JEVSTATION_MODEL`.
+
+Verified live: `provider: typesafe-jev`, `mode: live`, `model: jev-1.14.0`,
+grounded driver selection and confidence routing on a supplied diagnostic.
+
 ## Limitations
 
 - No live provider call: no credential is committed. The live adapter is typed

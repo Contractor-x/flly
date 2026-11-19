@@ -20,6 +20,9 @@ export interface GatewayConfig {
     apiKey: string | undefined;
     baseURL: string | undefined;
     model: string | undefined;
+    stationKey: string | undefined;
+    stationURL: string | undefined;
+    stationModel: string | undefined;
   };
 }
 
@@ -97,7 +100,10 @@ export function loadConfig(env: NodeJS.ProcessEnv = process.env): GatewayConfig 
     live: {
       apiKey: env.TYPESAFE_API_KEY?.trim() || undefined,
       baseURL: env.TYPESAFE_BASE_URL?.trim() || undefined,
-      model: env.TYPESAFE_MODEL?.trim() || undefined
+      model: env.TYPESAFE_MODEL?.trim() || undefined,
+      stationKey: env.JEVSTATION_API_KEY?.trim() || undefined,
+      stationURL: env.JEVSTATION_BASE_URL?.trim() || undefined,
+      stationModel: env.JEVSTATION_MODEL?.trim() || undefined
     }
   };
 }

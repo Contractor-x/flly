@@ -1,5 +1,6 @@
 import { ConfigError, isLoopbackHost, loadConfig, type GatewayConfig } from './config.js';
 import { JevDecisionModel } from './adapters/jev.adapter.js';
+import { JevStationDecisionModel } from './adapters/jevstation.adapter.js';
 import { MockDecisionModel } from './adapters/mock.adapter.js';
 import { AI_CONTRACT_VERSION, AI_GATEWAY_NAME, AI_GATEWAY_VERSION } from './domain/contracts.js';
 import { InterpretationService } from './services/interpretation.service.js';
@@ -35,12 +36,19 @@ export function composeGateway(config: GatewayConfig): ComposedGateway {
   const live =
     config.mode === 'mock'
       ? undefined
-      : new JevDecisionModel({
-          apiKey: config.live.apiKey,
-          baseURL: config.live.baseURL,
-          model: config.live.model,
-          timeoutMs: config.timeoutMs
-        });
+      : config.live.stationKey
+        ? new JevStationDecisionModel({
+            apiKey: config.live.stationKey,
+            baseURL: config.live.stationURL,
+            model: config.live.stationModel,
+            timeoutMs: config.timeoutMs
+          })
+        : new JevDecisionModel({
+            apiKey: config.live.apiKey,
+            baseURL: config.live.baseURL,
+            model: config.live.model,
+            timeoutMs: config.timeoutMs
+          });
 
   const service = new InterpretationService({
     mode: config.mode,
