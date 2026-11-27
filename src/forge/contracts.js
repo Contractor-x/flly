@@ -22,7 +22,10 @@ export const RESOLVERS = {
   LINK_REPORT: 'fllyJiraLinkReport',
   LIST_LINKS: 'fllyJiraListLinks',
   JEV_EXPLAIN: 'fllyJevExplain',
-  JEV_STATUS: 'fllyJevStatus'
+  JEV_STATUS: 'fllyJevStatus',
+  ISSUE_DOSSIER: 'fllyIssueDossier',
+  ISSUE_STATUS: 'fllyIssueStatus',
+  LINK_ISSUE: 'fllyLinkIssue'
 };
 
 export const LIMITS = {

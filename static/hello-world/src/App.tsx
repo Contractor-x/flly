@@ -51,6 +51,7 @@ import { DiagnosticsView } from './components/views/DiagnosticsView';
 import { NotesView } from './components/views/NotesView';
 import { JiraView } from './components/views/JiraView';
 import { DashboardGadgetView, GadgetEdit } from './components/workspace/JiraGadget.tsx';
+import { AtlassianModuleRouter } from './components/atlassian/modules.tsx';
 import type { ConnectionState, WorkspaceView } from './app/workspace';
 
 interface Notice {
@@ -511,6 +512,13 @@ export default function App() {
       showNotice('The selected file could not be read.');
     }
   };
+
+  // Atlassian modules (issue panel, issue context, project page) render inside
+  // the same Custom UI bundle. Detect them by the module key from Forge.
+  const moduleSurface = typeof window === 'undefined' ? false : window.location.search.includes('module=') || window.location.hash.includes('module=');
+  if (moduleSurface) {
+    return <AtlassianModuleRouter />;
+  }
 
   if (extension?.entryPoint === 'edit') {
     return <GadgetEdit />;

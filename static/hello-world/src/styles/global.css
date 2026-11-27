@@ -3624,3 +3624,39 @@ input:focus-visible,
 .design-score__bars b { display: block; height: 100%; background: var(--blue); }
 .design-score__bars strong { color: var(--ink-2); text-align: right; }
 .design-score__sources { margin: 10px 0 0; font-size: 10.5px; color: var(--ink-2); }
+
+.module-shell { max-width: 720px; margin: 0 auto; padding: 16px; font-family: var(--font-ui); }
+.module-shell__head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.module-shell__mark { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; border-radius: 10px; background: var(--ink); color: var(--white); font-family: var(--font-display); font-size: 14px; }
+.module-shell__head h2 { margin: 0; font-family: var(--font-display); font-size: 18px; font-weight: 500; }
+.module-dossier { border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+.module-dossier__row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--line); font-size: 11px; }
+.module-dossier__row span { color: var(--muted); }
+.module-dossier__row code { font-size: 10px; color: var(--ink-2); }
+.module-dossier__codes { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 12px 0; padding: 0; list-style: none; }
+.module-dossier .jira-note { padding: 0 12px 10px; }
+.module-context { display: flex; align-items: center; gap: 8px; padding: 6px 10px; font-size: 11px; }
+.module-context__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--blue); }
+.module-context div { display: flex; flex-direction: column; }
+.module-context span { font-size: 9px; color: var(--muted); }
+.module-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); }
+.module-tabs button { padding: 8px 14px; border: 0; border-bottom: 2px solid transparent; background: transparent; font-size: 11px; color: var(--muted); cursor: pointer; }
+.module-tabs button[aria-selected='true'] { border-bottom-color: var(--blue); color: var(--ink); font-weight: 600; }
+.module-body { padding: 12px 0; }
+.module-body .button { display: inline-flex; align-items: center; gap: 6px; }
+
+.compare-aircraft { margin: 16px 0; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--paper); }
+.compare-aircraft__head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.compare-aircraft__head h2 { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 500; }
+.compare-aircraft__pickers { display: flex; flex-wrap: wrap; gap: 12px; margin: 10px 0; }
+.compare-aircraft__pickers label { display: flex; flex-direction: column; gap: 3px; font-size: 10px; color: var(--muted); }
+.compare-aircraft__pickers select { min-width: 120px; padding: 6px 8px; border: 1px solid var(--line-strong); border-radius: var(--radius-xs); font-size: 11px; }
+.compare-aircraft__table { width: 100%; border-collapse: collapse; font-size: 10.5px; font-variant-numeric: tabular-nums; }
+.compare-aircraft__table th, .compare-aircraft__table td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+.compare-aircraft__table th:first-child, .compare-aircraft__table td:first-child { text-align: left; }
+.compare-aircraft__table thead th { color: var(--muted); font-weight: 600; }
+.compare-aircraft__table .positive { color: var(--blue-deep); }
+.compare-aircraft__table .negative { color: var(--coral); }
+
+.release-checklist { margin: 8px 0 0; padding-left: 18px; font-size: 10.5px; line-height: 1.6; color: var(--ink-2); }
+.release-checklist li::marker { color: var(--blue); }

@@ -250,6 +250,33 @@ manifest. The local gateway remains available for standalone development.
 - Build score: a clearly-labelled demo metric rewarding mixed-source builds,
   thrust-to-weight and few findings. It is not an engineering certification.
 
+## Extended Atlassian surfaces
+
+Four new Forge modules make FLLY native to Jira rather than a separate page:
+
+- `jira:issuePanel` — FLLY build dossier for the current issue (configuration,
+  checksum, finding codes, provenance note)
+- `jira:issueContext` — compact lozenge showing build status in the sidebar
+- `jira:command` — `FLLY: Open aircraft workspace` in the command palette
+- `jira:projectPage` — per-aircraft programme page with Build and Parts subpages
+
+Each module reuses the single Custom UI bundle, discriminating on
+`view.getContext().moduleKey`.
+
+## Research-driven features
+
+Findings from Arrowair, AeroCommons and Nurbly were adapted where Atlassian
+allows:
+
+- **Arrowair**: first-flight gate discipline (release readiness checklist),
+  flight-log analysis with multi-channel replay, modular configurator and
+  generation comparison (A/B aircraft table).
+- **AeroCommons**: provenance/licensing posture and the "merged is not shipped"
+  release guard, now surfaced in the Jira release-readiness card.
+- **Nurbly**: CAD-style analysis overlays (clip planes, wireframe), face-level
+  review inspiration applied as "put this research into the Jira issue you
+  already work in", and A/B geometry-style numeric deltas.
+
 ## Access URL
 
 Forge global full-page modules use this URL format:

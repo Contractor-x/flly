@@ -12,8 +12,10 @@ import { createForgeJiraClient } from './jira-client.js';
 import { createKvsStore } from './storage.js';
 import { createJiraService, runResolver } from './service.js';
 import { explain, status } from './jev-service.js';
+import { issueDossier, issueStatus, linkIssue } from './issue-surfaces.js';
 
 const resolver = new Resolver();
+const surfaceStore = createKvsStore();
 const service = createJiraService({
   jira: createForgeJiraClient(),
   store: createKvsStore()
@@ -34,6 +36,15 @@ resolver.define(RESOLVERS.JEV_EXPLAIN, (request) =>
   runResolver(() => explain(request?.payload ?? {}), request?.payload ?? {}, request)
 );
 resolver.define(RESOLVERS.JEV_STATUS, () => status());
+resolver.define(RESOLVERS.ISSUE_DOSSIER, (request) =>
+  runResolver(() => issueDossier(request?.payload ?? {}, surfaceStore), request?.payload ?? {}, request)
+);
+resolver.define(RESOLVERS.ISSUE_STATUS, (request) =>
+  runResolver(() => issueStatus(request?.payload ?? {}, surfaceStore), request?.payload ?? {}, request)
+);
+resolver.define(RESOLVERS.LINK_ISSUE, (request) =>
+  runResolver(() => linkIssue(request, surfaceStore), request?.payload ?? {}, request)
+);
 
 for (const [name, method] of BINDINGS) {
   resolver.define(name, (request) =>

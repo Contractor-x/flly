@@ -7,6 +7,7 @@ import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { AnalysisDock } from '../workspace/AnalysisDock';
 import { FlightProfile } from '../analysis/FlightProfile.tsx';
 import { DesignScore } from '../analysis/DesignScore.tsx';
+import { CompareAircraft } from '../analysis/CompareAircraft.tsx';
 import type { AircraftConfiguration } from '../../types/aerospace';
 
 interface FlightViewProps {
@@ -140,6 +141,7 @@ export function FlightView({
         </button>
       </div>
 
+      <CompareAircraft />
       <DesignScore aircraft={aircraft} performance={performance} report={report} />
 
       {simulationResult && simulationResult.telemetry.length > 0 ? (

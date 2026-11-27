@@ -4,6 +4,7 @@ import type { AircraftConfiguration } from '../../types/aerospace';
 import { formatScalar, scalarTitle, scalarUnit } from '../ui/display.ts';
 import { Viewport3D } from '../../engine/scene/Viewport3D';
 import { toViewportComponents } from '../../engine/scene/aircraftToViewport';
+import { DEFAULT_VIEW_CONTROLS, type ClipAxis, type ViewControls } from '../../engine/scene/analysisOverlays.ts';
 import type { SceneStatus } from '../../engine/scene/viewportContract';
 import { Icon } from '../ui/Icon';
 
@@ -44,6 +45,7 @@ export function ViewportStage({
   const [showAxes, setShowAxes] = useState(true);
   const [resetViewToken, setResetViewToken] = useState(0);
   const [cutaway, setCutaway] = useState(false);
+  const [viewControls, setViewControls] = useState<ViewControls>(DEFAULT_VIEW_CONTROLS);
   const [sceneError, setSceneError] = useState<string | null>(null);
   const [sceneStatus, setSceneStatus] = useState<SceneStatus | null>(null);
   const isEmpty = aircraft.components.length === 0;
@@ -66,6 +68,7 @@ export function ViewportStage({
           showAxes={showAxes}
           resetViewToken={resetViewToken}
           cutaway={cutaway}
+          viewControls={viewControls}
           onSelectInstance={onSelectInstance}
           onSceneError={setSceneError}
           onSceneStatus={setSceneStatus}
@@ -79,7 +82,7 @@ export function ViewportStage({
       <div className="stage__chrome stage__top">
         <div>
           <p className="stage__eyebrow">
-            Live assembly{cutaway ? ' · cutaway: outer skin transparent' : ''}
+            Live assembly{cutaway ? ' · cutaway' : ''}{viewControls.clipAxis !== 'off' ? ` · section ${viewControls.clipAxis.toUpperCase()}` : ''}{viewControls.wireframe ? ' · wireframe' : ''}
           </p>
           <h2 className="stage__title">Airframe view</h2>
         </div>
@@ -114,6 +117,32 @@ export function ViewportStage({
             onClick={() => setCutaway((current) => !current)}
           >
             <Icon name="info" size={15} />
+          </button>
+          <button
+            type="button"
+            className="stage__tool"
+            aria-pressed={viewControls.clipAxis !== 'off'}
+            aria-label="Cycle section clip plane"
+            title="Section view: clip X / Y / Z / off"
+            onClick={() => {
+              const order: ClipAxis[] = ['off', 'x', 'y', 'z'];
+              const next = order[(order.indexOf(viewControls.clipAxis) + 1) % order.length]!;
+              setViewControls((current) => ({ ...current, clipAxis: next }));
+            }}
+          >
+            <Icon name="grid" size={15} />
+          </button>
+          <button
+            type="button"
+            className="stage__tool"
+            aria-pressed={viewControls.wireframe}
+            aria-label="Toggle wireframe"
+            title="Wireframe"
+            onClick={() =>
+              setViewControls((current) => ({ ...current, wireframe: !current.wireframe }))
+            }
+          >
+            <Icon name="axes" size={15} />
           </button>
           <button
             type="button"

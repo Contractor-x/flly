@@ -115,7 +115,7 @@ function service(overrides = {}) {
 const request = (accountId = 'account-1') => ({ context: { accountId } });
 
 test('resolver names are stable and versioned', () => {
-  assert.equal(Object.keys(RESOLVERS).length, 10);
+  assert.equal(Object.keys(RESOLVERS).length, 13);
   assert.equal(RESOLVERS.CREATE_INVESTIGATION, 'fllyJiraCreateInvestigation');
 });
 

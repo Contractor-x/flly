@@ -4,6 +4,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { buildParametricPart } from './parametricGeometry.ts';
 import { buildIntegratedAirframe } from './integratedAircraft.ts';
+import { applyViewControls, DEFAULT_VIEW_CONTROLS, type ViewControls } from './analysisOverlays.ts';
 import {
   createSceneStatus,
   resolveGeometrySource,
@@ -19,6 +20,7 @@ interface Viewport3DProps {
   resetViewToken?: number;
   /** Hide the outer skin so fuel, avionics and propulsion are visible. */
   cutaway?: boolean;
+  viewControls?: ViewControls;
   onSelectInstance?: (instanceId: string) => void;
   onSceneError?: (message: string | null) => void;
   onSceneStatus?: (status: SceneStatus) => void;
@@ -242,6 +244,7 @@ export function Viewport3D({
   showAxes = true,
   resetViewToken = 0,
   cutaway = false,
+  viewControls = DEFAULT_VIEW_CONTROLS,
   onSelectInstance,
   onSceneError,
   onSceneStatus
@@ -605,6 +608,12 @@ export function Viewport3D({
       }
     });
   }, [cutaway, components]);
+
+  useEffect(() => {
+    const bundle = bundleRef.current;
+    if (!bundle) return;
+    applyViewControls(bundle.aircraftGroup, viewControls);
+  }, [viewControls, components]);
 
   useEffect(() => {
     const bundle = bundleRef.current;

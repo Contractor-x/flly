@@ -23,6 +23,48 @@ modules:
         function: resolver
       edit:
         resource: main
+  jira:issuePanel:
+    - key: flly-issue-panel
+      resource: main
+      resolver:
+        function: resolver
+      title: FLLY build dossier
+      icon: https://developer.atlassian.com/platform/forge/images/icons/issue-panel-icon.svg
+  jira:issueContext:
+    - key: flly-issue-context
+      resource: main
+      resolver:
+        function: resolver
+      title: FLLY status
+      label: FLLY
+      description: Aircraft build and airworthiness status
+      dynamicProperties:
+        function: resolver
+  jira:command:
+    - key: flly-command-open
+      title: 'FLLY: Open aircraft workspace'
+      shortcut: g f
+      keywords:
+        - flly
+        - aircraft
+        - aerospace
+      icon: arrow-right
+      target:
+        page: flly-jira-global-page
+  jira:projectPage:
+    - key: flly-project-page
+      resource: main
+      resolver:
+        function: resolver
+      title: FLLY aircraft programme
+      layout: blank
+      sections:
+        - header: Aircraft
+          pages:
+            - title: Build
+              route: build
+            - title: Parts
+              route: parts
   function:
     - key: resolver
       handler: index.handler

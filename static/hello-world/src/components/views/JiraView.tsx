@@ -421,6 +421,20 @@ export function JiraView({ report, configuration, forgeConnected, hasSimulation 
           </div>
 
           <div className="jira-card">
+            <h2>Release readiness</h2>
+            <p>
+              A finding is only closed when the evidence is shipped, not just merged. Check each
+              gate before marking an investigation complete.
+            </p>
+            <ul className="release-checklist">
+              <li><strong>Report checksum</strong> recorded on the issue</li>
+              <li><strong>Flight test</strong> completed with telemetry</li>
+              <li><strong>Suggested action</strong> applied or explicitly declined</li>
+              <li><strong>Jev output</strong> labelled live or mock, never presented as engineering fact</li>
+            </ul>
+          </div>
+
+          <div className="jira-card">
             <h2>Link a saved report</h2>
             <p>
               Add a labelled comment and a traceable checksum to an existing issue. FLL checks
