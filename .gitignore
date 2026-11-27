@@ -24,6 +24,4 @@ Thumbs.db
 /.forge/
 
 # Local secrets and env overrides
-.env
-.env.local
 .env.*.local

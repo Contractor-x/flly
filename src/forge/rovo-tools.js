@@ -356,6 +356,65 @@ async function createInvestigation(payload) {
   };
 }
 
+function searchParts(query, category) {
+  const needle = cleanId(query);
+  const section = cleanId(category);
+  if (!needle) {
+    return { found: false, message: 'A search query is required.' };
+  }
+  const suffixes = {
+    wing: ['wing'], wings: ['wing'], fuselage: ['fuselage'], body: ['fuselage'],
+    engine: ['engine'], engines: ['engine'], gear: ['gear'], 'landing-gear': ['gear'],
+    tail: ['tail'], cockpit: ['cockpit'], canopy: ['cockpit'],
+    fuel: ['fuel'], avionics: ['avionics'], prop: ['prop'], propeller: ['prop']
+  };
+  const wanted = section && suffixes[section] ? suffixes[section] : null;
+  const parts = [];
+  for (const row of AIRCRAFT) {
+    const matches = row[0].includes(needle) || row[1].toLowerCase().includes(needle);
+    if (!matches) continue;
+    for (const suffix of ['wing', 'fuselage', 'engine', 'gear', 'tail', 'cockpit', 'fuel', 'avionics']) {
+      if (wanted && !wanted.includes(suffix)) continue;
+      parts.push({
+        id: `${row[0]}-${suffix}`,
+        category: suffix,
+        aircraft: row[1],
+        source: row[0]
+      });
+    }
+  }
+  return {
+    found: parts.length > 0,
+    count: parts.length,
+    parts: parts.slice(0, 25),
+    notice: 'Part ids are generated from public reference aircraft. Derived masses are labelled estimates.'
+  };
+}
+
+async function jiraSearch(jql) {
+  const text = typeof jql === 'string' ? jql.trim().slice(0, 500) : '';
+  if (!text) {
+    return { found: false, message: 'A JQL query is required.' };
+  }
+  const params = new URLSearchParams({ jql: text, maxResults: '20', fields: 'summary,status' });
+  const response = await api.asUser().requestJira(route`/rest/api/3/search?jql=${params.get('jql')}&maxResults=${params.get('maxResults')}&fields=${params.get('fields')}`);
+  if (!response.ok) {
+    return { found: false, message: `Jira returned HTTP ${response.status}.` };
+  }
+  const body = await response.json();
+  const issues = (Array.isArray(body.issues) ? body.issues : []).map((issue) => ({
+    key: issue.key,
+    summary: issue.fields?.summary ?? '',
+    status: issue.fields?.status?.name ?? ''
+  }));
+  return {
+    found: issues.length > 0,
+    count: issues.length,
+    issues,
+    notice: `Searched Jira with the calling user's permissions. Results limited to ${issues.length}.`
+  };
+}
+
 async function routeAction(payload, context) {
   const moduleKey =
     payload?.context?.moduleKey ?? context?.moduleKey ?? payload?.moduleKey ?? '';
@@ -369,6 +428,8 @@ async function routeAction(payload, context) {
     case 'flly-build-trace': return await buildTrace(payload?.issueKey);
     case 'flly-jev-explain': return await jevExplain(payload?.findingCode);
     case 'flly-create-investigation': return await createInvestigation(payload);
+    case 'flly-search-parts': return searchParts(payload?.query, payload?.category);
+    case 'flly-jira-search': return await jiraSearch(payload?.jql);
     default: throw new Error(`Unsupported Rovo action: ${moduleKey}`);
   }
 }

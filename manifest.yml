@@ -191,6 +191,41 @@ modules:
           required: true
           description: A FLLY diagnostic code present in the report, such as DIAG-LIFT-01.
 
+    - key: flly-search-parts
+      name: Search aircraft parts
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Find mixable FLLY parts by aircraft name, id or structural section.
+        Returns part ids, category and source aircraft. Use before assembling or
+        swapping a section in a build.
+      inputs:
+        query:
+          title: Search query
+          type: string
+          required: true
+          description: Aircraft name or id, for example f22, boeing or kfir.
+        category:
+          title: Category filter
+          type: string
+          required: false
+          description: Optional section such as wing, fuselage, engine, gear or tail.
+
+    - key: flly-jira-search
+      name: Search Jira work items
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Search Jira issues with a bounded JQL query and return keys, summaries
+        and statuses using the calling user's permissions. Use to find related
+        investigations before reading one.
+      inputs:
+        jql:
+          title: JQL query
+          type: string
+          required: true
+          description: A Jira Query Language filter, for example project = ENG AND labels = flly.
+
     - key: flly-create-investigation
       name: Create investigation issue
       function: rovoAction
@@ -227,6 +262,7 @@ modules:
           - flly-explain-finding
           - flly-compare-aircraft
           - flly-flight-test-checklist
+          - flly-search-parts
 
     - key: flly-jira-investigation
       source:
@@ -237,6 +273,7 @@ modules:
           - flly-build-trace
           - flly-jev-explain
           - flly-create-investigation
+          - flly-jira-search
 
   rovo:mcp:
     - key: flly-mcp
@@ -251,6 +288,8 @@ modules:
         - flly-build-trace
         - flly-jev-explain
         - flly-create-investigation
+        - flly-search-parts
+        - flly-jira-search
 
   rovo:agent:
     - key: flly-aircraft-advisor
@@ -279,6 +318,8 @@ modules:
         - flly-build-trace
         - flly-jev-explain
         - flly-create-investigation
+        - flly-search-parts
+        - flly-jira-search
       skills:
         - flly-aircraft-briefing
         - flly-jira-investigation

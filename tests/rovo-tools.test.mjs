@@ -64,3 +64,14 @@ test('MCP checklist tool exposes gated phases and abort criteria', async () => {
 test('MCP tool router rejects unknown actions', async () => {
   await assert.rejects(() => call('flly-unknown-tool'), /Unsupported Rovo action/);
 });
+
+test('MCP parts search returns generated part ids for an aircraft and section', async () => {
+  const result = await call('flly-search-parts', { query: 'f22', category: 'wing' });
+  assert.equal(result.found, true);
+  assert.equal(result.parts.length, 1);
+  assert.equal(result.parts[0].id, 'f22-wing');
+  assert.equal(result.parts[0].category, 'wing');
+
+  const none = await call('flly-search-parts', { query: 'not-a-real-aircraft' });
+  assert.equal(none.found, false);
+});

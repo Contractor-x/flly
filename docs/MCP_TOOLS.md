@@ -1,6 +1,6 @@
 # FLLY Atlassian MCP server
 
-FLLY exposes nine tools through Atlassian MCP. They are declared as Forge
+FLLY exposes eleven tools through Atlassian MCP. They are declared as Forge
 `action` modules and published by the single `rovo:mcp` module in `manifest.yml`.
 
 Endpoint:
@@ -26,6 +26,8 @@ user's Jira permissions apply.
 | `flly-jira-issue-context` | GET | Jira issue plus Teamwork Graph Who / Decided / Next | `issueKey` |
 | `flly-build-trace` | GET | Trace an issue to a FLLY report, builds and goals | `issueKey` |
 | `flly-jev-explain` | GET | Grounded Jev judgment on one finding (1 credit) | `findingCode` |
+| `flly-search-parts` | GET | Find mixable parts by aircraft or section | `query`, `category` (optional) |
+| `flly-jira-search` | GET | Bounded JQL search of Jira work items | `jql` |
 | `flly-create-investigation` | CREATE | Raise a Jira investigation issue with evidence | `projectKey`, `summary`, `findingCode` |
 
 All results are JSON with an explicit `notice` describing provenance and limits.
@@ -73,7 +75,7 @@ Example prompts:
 
 ## Limits observed
 
-- One `rovo:mcp` module per app; nine tools used of fifty allowed.
+- One `rovo:mcp` module per app; eleven tools used of fifty allowed.
 - Action descriptions limited to 255 characters.
 - Skill names limited to 55 characters and must match their directory name.
 - Manifest limit 200 KB.
