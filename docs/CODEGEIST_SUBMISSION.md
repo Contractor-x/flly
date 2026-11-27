@@ -1,0 +1,89 @@
+# Codegeist 2026 submission package
+
+## Category
+
+**Apps for Specialized Industries** — FLLY gives aerospace teams and educators
+an evidence-backed aircraft configuration workspace inside Jira. It turns
+aircraft parts, deterministic engineering, flight-test telemetry and Jev
+decisions into work items, traceability and context that teams already use.
+
+## Bonus prizes claimed
+
+| Bonus | Qualifying implementation |
+|---|---|
+| **Best Agents — Rovo/Assignable** | `rovo:agent` (FLLY Aircraft Advisor), `rovo:skill` (`flly-aircraft-briefing`), and three reusable `action` modules (`flly-list-aircraft`, `flly-aircraft-brief`, `flly-explain-finding`) in `manifest.yml` and `skills/flly-aircraft-briefing/SKILL.md` |
+| **Best app with Atlassian MCP** | `rovo:mcp` (`flly-mcp`) exposing the three actions as MCP tools at `https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe` |
+| **Best Teamwork Graph integration** | `fllyTeamworkContext` resolver consumes Teamwork Graph via `api.asUser().requestTeamworkGraph()` with curated queries `jiraWorkItem`, `jiraWorkItemComments`, `jiraWorkItemLinkedExternalBuilds` and `jiraWorkItemGoals`, surfaced as **Who · Decided · Next** in the Jira issue panel |
+| Marketplace | Not claimed — submission link via Forge sharing, which Codegeist Resources state is sufficient |
+
+## Main technology requirement
+
+FLLY is built entirely on **Atlassian Forge**. The `manifest.yml` declares a
+Custom UI `global:fullPage`, `jira:globalPage`, `jira:dashboardGadget`,
+`jira:issuePanel`, `jira:issueContext`, `jira:command`, `jira:projectPage`, the
+Rovo modules listed above, and a resolver `function`. It integrates with **Jira**
+(issue creation, issue surfaces, project navigation, dashboard), **Teamwork
+Graph** (curated GraphQL context) and **Rovo** (agent, skill, actions and MCP
+tools). The app is installable through a Forge sharing link and runs on Forge's
+serverless runtime with the original app ID preserved.
+
+## Installation link
+
+1. Deploy production: `forge deploy -e production --approve MAJOR_VERSION_RULE`
+2. Open <https://developer.console.myapps> → FLLY → **Distribution → Edit**
+3. Set **Sharing** to "anyone with the link" (judges are outside the org)
+4. Select **Jira** as the product
+5. Copy the generated installation link and paste it into the Devpost form
+
+The demo site already has both environments installed:
+
+- Production full page:
+  `https://one-atlas-pupy.atlassian.net/apps/full-page/6f213246-79f1-4867-9381-dd2ac893f199/hello-world`
+- Production Jira Apps page:
+  `https://one-atlas-pupy.atlassian.net/jira/apps/434645b6-7c26-4dab-bd0a-8218f2d4b4fe/15d400ab-cdec-4827-a1c1-260b16302add`
+
+## Demo video script (under 5 minutes)
+
+| Time | Scene | Narration |
+|---|---|---|
+| 0:00–0:25 | Jira issue with the FLLY panel open | "Aircraft decisions get lost between spreadsheets, chat and issue trackers. FLLY brings the build, the test and the decision into Jira." |
+| 0:25–0:55 | Apps → FLLY → Configurations → load F-22 preset | "We start from 334 real reference aircraft and 2,828 mixable parts. One click loads a complete airframe." |
+| 0:55–1:25 | Assembly: swap wing to F-35, engine to Kfir; cutaway toggle | "Every section can be replaced. The 3D view fuses the parts into a plane, and cutaway reveals the internals." |
+| 1:25–2:00 | Flight test: set runway, run, play animated profile | "Any build can be flown. The run records telemetry, events and findings — then replays them." |
+| 2:00–2:35 | Diagnostics → Explain findings (live Jev) | "Jev selects a grounded driver from supplied concepts; FLLY writes the explanation. Suggested actions are deterministic." |
+| 2:35–3:05 | Flight view → Send findings to Jira | "One click creates an investigation issue with the report checksum and findings." |
+| 3:05–3:40 | Jira issue panel: Who · Decided · Next from Teamwork Graph | "Teamwork Graph tells us who is doing what, what was decided, and what needs next — with the viewer's Jira permissions." |
+| 3:40–4:15 | Rovo agent prompt + MCP tool call | "The FLLY Aircraft Advisor and MCP tools let any Rovo agent query reference aircraft and diagnostic meanings." |
+| 4:15–4:45 | Dashboard gadget + command palette `g f` | "A dashboard gadget and command palette entry keep the build one keystroke away." |
+| 4:45–5:00 | Recap | "FLLY: aerospace context, in the flow of work." |
+
+Upload publicly to YouTube and paste the URL in Devpost.
+
+## Explanation for judges
+
+FLLY solves a specialized-industry problem: aircraft configuration decisions are
+normally made in disconnected tools, so engineering teams lose the link between
+a part change, a flight-test result and the Jira issue that tracks the work.
+FLLY connects those steps inside Atlassian:
+
+- Forge Custom UI gives an interactive 3D workspace that runs on Forge, not a
+  separate website.
+- Jira modules place that workspace in the Apps navigation, dashboards, issue
+  panels, issue context, project pages and the command palette.
+- Jira resolvers perform all Jira and Jev calls server-side; permissions are
+  enforced with `api.asUser()`, and the JevStation key is a Forge environment
+  variable, never frontend code.
+- Teamwork Graph curated queries answer the challenge's core question — who,
+  decided, next — directly in the Jira issue.
+- Rovo actions, a skill, an agent and an MCP server make the same knowledge
+  reusable by other agents.
+- The engineering model stays deterministic and authoritative; AI only selects
+  among supplied concepts and never changes a computed value.
+
+## Known limitations for judges
+
+- The 3D models are parametric educational geometry from public reference
+  dimensions, not CAD or type-certificated designs.
+- JevStation credits are limited; live AI calls consume one credit each.
+- Third-party reference sites (Arrowair, AeroCommons, Nurbly) were studied for
+  interaction patterns only; no copyrighted content is redistributed.

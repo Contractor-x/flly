@@ -7,3 +7,4 @@
  */
 
 export { handler } from './forge/resolvers.js';
+export { runRovoAction } from './forge/rovo-tools.js';

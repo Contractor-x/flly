@@ -65,7 +65,95 @@ modules:
               route: build
             - title: Parts
               route: parts
+  action:
+    - key: flly-list-aircraft
+      name: List reference aircraft
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        List the real reference aircraft available in FLLY, with id, name, role,
+        wingspan and engine. Use when a user asks what aircraft or parts are
+        available, or before building an aircraft briefing.
+      inputs:
+        role:
+          title: Role filter
+          type: string
+          required: false
+          description: Optional role such as fighter, airliner, trainer or ga.
+
+    - key: flly-aircraft-brief
+      name: Get aircraft build brief
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Summarise a reference aircraft from public dimensions: mass, wing area,
+        span, engines and thrust. Use when a user asks about a specific aircraft
+        or wants context before changing a build.
+      inputs:
+        aircraftId:
+          title: Aircraft id
+          type: string
+          required: true
+          description: Stable FLLY id such as f22, f16, b737 or c172.
+
+    - key: flly-explain-finding
+      name: Explain a diagnostic finding
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Explain what a FLLY diagnostic code means using the deterministic
+        registry, including its evidence and suggested investigation. Use when
+        a user asks why a finding fired or what to check next.
+      inputs:
+        code:
+          title: Diagnostic code
+          type: string
+          required: true
+          description: A FLLY diagnostic code such as DIAG-LIFT-01.
+
+  rovo:skill:
+    - key: flly-aircraft-briefing
+      source:
+        dir: skills/flly-aircraft-briefing
+      dependencies:
+        tools:
+          - flly-list-aircraft
+          - flly-aircraft-brief
+          - flly-explain-finding
+
+  rovo:mcp:
+    - key: flly-mcp
+      name: FLLY Aircraft MCP
+      tools:
+        - flly-list-aircraft
+        - flly-aircraft-brief
+        - flly-explain-finding
+
+  rovo:agent:
+    - key: flly-aircraft-advisor
+      name: FLLY Aircraft Advisor
+      description: Aerospace build and diagnostic assistant for engineering teams.
+      prompt: |
+        You are an aerospace engineering assistant for FLLY. Use the
+        flly-aircraft-briefing skill for aircraft and diagnostic questions.
+        Resolve aircraft ids with flly-list-aircraft before calling
+        flly-aircraft-brief. All figures are approximate public reference
+        values, never manufacturer data. Never present an educational model as
+        an airworthiness determination. If a tool returns no data, say so.
+      conversationStarters:
+        - "What reference aircraft can I build?"
+        - "Give me a brief on the F-22"
+        - "What does DIAG-LIFT-01 mean?"
+      actions:
+        - flly-list-aircraft
+        - flly-aircraft-brief
+        - flly-explain-finding
+      skills:
+        - flly-aircraft-briefing
+
   function:
+    - key: rovoAction
+      handler: index.runRovoAction
     - key: resolver
       handler: index.handler
 permissions:
@@ -77,6 +165,13 @@ permissions:
     - read:jira-work
     - write:jira-work
     - storage:app
+    - read:chat:rovo
+    - read:graph:issue:jira
+    - read:graph:issue-comment:jira
+    - read:graph:build:external
+    - read:graph:pull-request:external
+    - read:graph:goal:atlassian
+    - read:graph:user:atlassian
 resources:
   - key: main
     path: static/hello-world/build

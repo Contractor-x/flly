@@ -13,6 +13,8 @@ import { createKvsStore } from './storage.js';
 import { createJiraService, runResolver } from './service.js';
 import { explain, status } from './jev-service.js';
 import { issueDossier, issueStatus, linkIssue } from './issue-surfaces.js';
+import api from '@forge/api';
+import { issueContext } from './teamwork-context.js';
 
 const resolver = new Resolver();
 const surfaceStore = createKvsStore();
@@ -44,6 +46,9 @@ resolver.define(RESOLVERS.ISSUE_STATUS, (request) =>
 );
 resolver.define(RESOLVERS.LINK_ISSUE, (request) =>
   runResolver(() => linkIssue(request, surfaceStore), request?.payload ?? {}, request)
+);
+resolver.define(RESOLVERS.TEAMWORK_CONTEXT, (request) =>
+  runResolver(() => issueContext(request?.payload ?? {}, api), request?.payload ?? {}, request)
 );
 
 for (const [name, method] of BINDINGS) {

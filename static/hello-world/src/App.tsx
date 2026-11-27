@@ -99,7 +99,7 @@ export default function App() {
   const [simulationResult, setSimulationResult] = useState<SimulationRunResult | null>(null);
   const [simOptions, setSimOptions] = useState<Partial<SimulationOptions>>({});
   const [connection, setConnection] = useState<ConnectionState>('connecting');
-  const [extension, setExtension] = useState<{ type?: string; entryPoint?: string } | null>(null);
+  const [extension, setExtension] = useState<{ type?: string; entryPoint?: string; moduleKey?: string } | null>(null);
   const forgeAiTransport = useMemo(() => new ForgeBridgeAiTransport(), []);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saved, setSaved] = useState<SavedConfigurationSummary[]>(() =>
@@ -165,12 +165,11 @@ export default function App() {
         const { invoke, view } = await import('@forge/bridge');
         try {
           const context = await view.getContext();
-          if (active && context?.extension) {
+          if (active && (context?.extension || context?.moduleKey)) {
             setExtension({
-              type: context.extension.type,
-              ...(context.extension.entryPoint
-                ? { entryPoint: context.extension.entryPoint }
-                : {})
+              ...(context.extension?.type ? { type: context.extension.type } : {}),
+              ...(context.extension?.entryPoint ? { entryPoint: context.extension.entryPoint } : {}),
+              ...(context.moduleKey ? { moduleKey: context.moduleKey } : {})
             });
           }
         } catch {
@@ -513,19 +512,18 @@ export default function App() {
     }
   };
 
-  // Atlassian modules (issue panel, issue context, project page) render inside
-  // the same Custom UI bundle. Detect them by the module key from Forge.
-  const moduleSurface = typeof window === 'undefined' ? false : window.location.search.includes('module=') || window.location.hash.includes('module=');
-  if (moduleSurface) {
-    return <AtlassianModuleRouter />;
-  }
-
   if (extension?.entryPoint === 'edit') {
     return <GadgetEdit />;
   }
 
   if (extension?.type === 'jira:dashboardGadget') {
     return <DashboardGadgetView aircraft={aircraft} />;
+  }
+
+  // Issue panel / context / project page render inside the same Custom UI
+  // bundle. Forge tells us which module is active via context.moduleKey.
+  if (extension?.moduleKey) {
+    return <AtlassianModuleRouter />;
   }
 
   return (

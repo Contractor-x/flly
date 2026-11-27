@@ -50,6 +50,16 @@ interface Dossier {
   createdAt?: string;
 }
 
+interface TeamworkContext {
+  available: boolean;
+  reason?: string;
+  issue?: { key?: string; summary?: string; status?: string; dueAt?: string; webUrl?: string };
+  who?: { assignee?: string | null; buildAuthors?: string[] };
+  decided?: { comments?: Array<{ id: string; author: string; at: string; text: string }>; goals?: Array<{ name?: string; key?: string; url?: string }> };
+  next?: string[];
+  builds?: Array<{ name?: string; state?: string; url?: string }>;
+}
+
 function ModuleShell({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <div className="module-shell">
@@ -129,7 +139,75 @@ export function IssuePanelModule() {
           investigation from the FLLY workspace to link one.
         </p>
       )}
+      <TeamworkSection issueKey={context.extension?.issue?.key} />
     </ModuleShell>
+  );
+}
+
+/** Teamwork Graph context: who, decided, next. */
+function TeamworkSection({ issueKey }: { issueKey?: string }) {
+  const [graph, setGraph] = useState<TeamworkContext | null>(null);
+
+  useEffect(() => {
+    if (!issueKey) return;
+    let active = true;
+    const transport = new ForgeBridgeTransport();
+    void transport.invoke<TeamworkContext>('fllyTeamworkContext', { issueKey }).then((result) => {
+      if (active && result.ok) setGraph(result.value);
+      else if (active) setGraph({ available: false, reason: result.ok ? undefined : result.error.message });
+    });
+    return () => {
+      active = false;
+    };
+  }, [issueKey]);
+
+  return (
+    <section className="teamwork-section">
+      <div className="teamwork-section__head">
+        <div>
+          <p className="view-sheet__kicker">Teamwork Graph</p>
+          <h3>Who · Decided · Next</h3>
+        </div>
+        <Badge tone={graph?.available ? 'good' : 'quiet'}>
+          {graph?.available ? 'Connected' : 'Unavailable'}
+        </Badge>
+      </div>
+      {!graph?.available ? (
+        <p className="jira-note">{graph?.reason ?? 'Teamwork Graph context is not available for this issue.'}</p>
+      ) : (
+        <div className="teamwork-section__grid">
+          <div>
+            <h4>Who</h4>
+            <p>{graph.who?.assignee ? `Assignee: ${graph.who.assignee}` : 'No assignee in the graph.'}</p>
+            {(graph.who?.buildAuthors ?? []).length > 0 ? (
+              <p>Build authors: {graph.who?.buildAuthors?.join(', ')}</p>
+            ) : null}
+          </div>
+          <div>
+            <h4>Decided</h4>
+            {(graph.decided?.comments ?? []).length > 0 ? (
+              <ul className="report__list">
+                {graph.decided?.comments?.slice(0, 3).map((item) => (
+                  <li key={item.id}><strong>{item.author}</strong>: {item.text}</li>
+                ))}
+              </ul>
+            ) : (
+              <p className="jira-note">No decision comments found in the last 30 days.</p>
+            )}
+          </div>
+          <div>
+            <h4>Next</h4>
+            {(graph.next ?? []).length > 0 ? (
+              <ul className="report__list">
+                {graph.next?.slice(0, 4).map((item, index) => <li key={index}>{item}</li>)}
+              </ul>
+            ) : (
+              <p className="jira-note">No follow-up items detected.</p>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
   );
 }
 

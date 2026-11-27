@@ -25,7 +25,8 @@ export const RESOLVERS = {
   JEV_STATUS: 'fllyJevStatus',
   ISSUE_DOSSIER: 'fllyIssueDossier',
   ISSUE_STATUS: 'fllyIssueStatus',
-  LINK_ISSUE: 'fllyLinkIssue'
+  LINK_ISSUE: 'fllyLinkIssue',
+  TEAMWORK_CONTEXT: 'fllyTeamworkContext'
 };
 
 export const LIMITS = {
