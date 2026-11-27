@@ -11,8 +11,8 @@ decisions into work items, traceability and context that teams already use.
 
 | Bonus | Qualifying implementation |
 |---|---|
-| **Best Agents — Rovo/Assignable** | `rovo:agent` (FLLY Aircraft Advisor), `rovo:skill` (`flly-aircraft-briefing`), and three reusable `action` modules (`flly-list-aircraft`, `flly-aircraft-brief`, `flly-explain-finding`) in `manifest.yml` and `skills/flly-aircraft-briefing/SKILL.md` |
-| **Best app with Atlassian MCP** | `rovo:mcp` (`flly-mcp`) exposing the three actions as MCP tools at `https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe` |
+| **Best Agents — Rovo/Assignable** | `rovo:agent` (FLLY Aircraft Advisor with two skills), `rovo:skill` (`flly-aircraft-briefing`), and nine reusable `action` modules in `manifest.yml`, with two open-source Agent Skills under `skills/` |
+| **Best app with Atlassian MCP** | `rovo:mcp` (`flly-mcp`) exposing nine tools at `https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe` |
 | **Best Teamwork Graph integration** | `fllyTeamworkContext` resolver consumes Teamwork Graph via `api.asUser().requestTeamworkGraph()` with curated queries `jiraWorkItem`, `jiraWorkItemComments`, `jiraWorkItemLinkedExternalBuilds` and `jiraWorkItemGoals`, surfaced as **Who · Decided · Next** in the Jira issue panel |
 | Marketplace | Not claimed — submission link via Forge sharing, which Codegeist Resources state is sufficient |
 

@@ -221,3 +221,5 @@ https://one-atlas-pupy.atlassian.net/jira/apps/434645b6-7c26-4dab-bd0a-8218f2d4b
   evidence contract, transports, and acceptance evidence.
 - `/docs/phases/PHASE_09_ATLASSIAN_INTEGRATION.md` records the verified Forge
   APIs, least-privilege scopes, resolver contract, and deployment steps.
+
+See [`docs/MCP_TOOLS.md`](docs/MCP_TOOLS.md) for the nine-tool MCP catalog and external client setup.

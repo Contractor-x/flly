@@ -111,6 +111,111 @@ modules:
           required: true
           description: A FLLY diagnostic code such as DIAG-LIFT-01.
 
+    - key: flly-compare-aircraft
+      name: Compare two aircraft
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Compare two reference aircraft numerically: wingspan, length, wing area,
+        empty mass and MTOW, with deltas. Use when a user asks which aircraft is
+        bigger, heavier or has more wing area.
+      inputs:
+        aircraftA:
+          title: First aircraft id
+          type: string
+          required: true
+          description: Stable FLLY id, for example f22 or b737.
+        aircraftB:
+          title: Second aircraft id
+          type: string
+          required: true
+          description: Stable FLLY id, for example f16 or a320.
+
+    - key: flly-flight-test-checklist
+      name: Get flight test checklist
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Return the gated pre-flight and first-flight checklist FLLY uses for a
+        build, including abort criteria and the health baselines to expect. Use
+        before a user runs a test or asks what to verify.
+      inputs:
+        phase:
+          title: Phase
+          type: string
+          required: false
+          description: 'Optional phase: preflight, first-flight or abort. Defaults to all.'
+
+    - key: flly-jira-issue-context
+      name: Get Jira issue context
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Read a Jira issue and its Teamwork Graph context: assignee, decisions,
+        linked builds, goals and next actions. Respects the user's permissions.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: A Jira issue key such as ENG-42.
+
+    - key: flly-build-trace
+      name: Trace a build from an issue
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Trace a FLLY aircraft build from a Jira issue: linked configuration,
+        report checksum, finding codes, and Teamwork Graph build and goal links.
+        Use for traceability, audit or 'where did this come from' questions.
+      inputs:
+        issueKey:
+          title: Issue key
+          type: string
+          required: true
+          description: A Jira issue key such as ENG-42.
+
+    - key: flly-jev-explain
+      name: Explain findings with Jev
+      function: rovoAction
+      actionVerb: GET
+      description: >
+        Ask Jev which supplied concept most plausibly drives a diagnostic finding
+        in a report. Returns a grounded driver, confidence and a deterministic
+        summary. Consumes one JevStation credit. Use when a user wants an AI
+        judgment about evidence already in FLLY.
+      inputs:
+        findingCode:
+          title: Finding code
+          type: string
+          required: true
+          description: A FLLY diagnostic code present in the report, such as DIAG-LIFT-01.
+
+    - key: flly-create-investigation
+      name: Create investigation issue
+      function: rovoAction
+      actionVerb: CREATE
+      description: >
+        Create a Jira investigation issue for a FLLY finding with the report
+        checksum and evidence in the description. Use only when the user
+        explicitly asks to raise or log an investigation.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: Jira project key such as ENG.
+        summary:
+          title: Summary
+          type: string
+          required: true
+          description: Short issue summary.
+        findingCode:
+          title: Finding code
+          type: string
+          required: true
+          description: FLLY diagnostic code to record.
+
   rovo:skill:
     - key: flly-aircraft-briefing
       source:
@@ -120,6 +225,18 @@ modules:
           - flly-list-aircraft
           - flly-aircraft-brief
           - flly-explain-finding
+          - flly-compare-aircraft
+          - flly-flight-test-checklist
+
+    - key: flly-jira-investigation
+      source:
+        dir: skills/flly-jira-investigation
+      dependencies:
+        tools:
+          - flly-jira-issue-context
+          - flly-build-trace
+          - flly-jev-explain
+          - flly-create-investigation
 
   rovo:mcp:
     - key: flly-mcp
@@ -128,6 +245,12 @@ modules:
         - flly-list-aircraft
         - flly-aircraft-brief
         - flly-explain-finding
+        - flly-compare-aircraft
+        - flly-flight-test-checklist
+        - flly-jira-issue-context
+        - flly-build-trace
+        - flly-jev-explain
+        - flly-create-investigation
 
   rovo:agent:
     - key: flly-aircraft-advisor
@@ -142,14 +265,23 @@ modules:
         an airworthiness determination. If a tool returns no data, say so.
       conversationStarters:
         - "What reference aircraft can I build?"
-        - "Give me a brief on the F-22"
+        - "Compare the F-22 and the 737"
         - "What does DIAG-LIFT-01 mean?"
+        - "What was decided on ENG-42 and what is next?"
+        - "Trace the build behind ENG-42"
       actions:
         - flly-list-aircraft
         - flly-aircraft-brief
         - flly-explain-finding
+        - flly-compare-aircraft
+        - flly-flight-test-checklist
+        - flly-jira-issue-context
+        - flly-build-trace
+        - flly-jev-explain
+        - flly-create-investigation
       skills:
         - flly-aircraft-briefing
+        - flly-jira-investigation
 
   function:
     - key: rovoAction
