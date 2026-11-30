@@ -71,7 +71,17 @@ Marketplace listing is not required for the hackathon, but if you want the
 Marketplace bonus, submit at <https://marketplace.atlassian.com/manage/apps/create>
 and paste the review-ticket URL in Devpost.
 
-Current status: `app.rovo` metadata has been added to `manifest.yml` by the
-first script run. Production v3.2.0 is deployed from the previous valid
-manifest; after you authenticate, rerun the script to deploy the final manifest
-with `app.rovo`. All code and docs are committed.
+## Completed state
+
+Authentication succeeded and the final manifest was deployed:
+
+- Production **v3.3.0** deployed; installation up to date
+- Development **v4.0.0** deployed; installation up to date
+- `app.rovo` metadata present in `manifest.yml`
+- `forge lint` reports **No issues found**
+- 24 Forge tests + 209 frontend tests pass
+- JevStation key confirmed present in the production environment
+
+Note: the shell in this environment defaults to Node 22 for `pnpm test`; run
+tests with `PATH=/home/contractor/.nvm/versions/node/v24.22.3/bin:$PATH` or use
+the script's Node prefix.
