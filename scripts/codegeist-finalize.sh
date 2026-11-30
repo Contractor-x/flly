@@ -1,21 +1,29 @@
 #!/usr/bin/env bash
-# Finalize Codegeist submission from a machine where you can sign in to Atlassian.
+# Finalize the Codegeist submission from a machine where you can sign in.
 # Run from the repository root: bash scripts/codegeist-finalize.sh
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+# Current Forge CLI requires Node >=24.22.1.
 NODE_BIN="/home/contractor/.nvm/versions/node/v24.22.3/bin"
 if [ -d "$NODE_BIN" ]; then
   export PATH="$NODE_BIN:$PATH"
 fi
-
 echo "Node: $(node --version)"
+
+# Install the current CLI into this Node prefix so `forge` is on PATH.
+if ! command -v forge >/dev/null 2>&1 || ! forge --version >/dev/null 2>&1; then
+  echo "Installing current Forge CLI..."
+  npm install -g @forge/cli@latest
+  hash -r
+fi
 echo "Forge CLI: $(forge --version)"
 
-# Current CLI (16.x) requires app.rovo for rovo:skill / rovo:mcp during judging.
-if ! grep -q '^  rovo:' manifest.yml; then
+# app.rovo is mandatory for rovo:skill / rovo:mcp from 5 Jan 2027.
+# Match the exact key so rovo:skill / rovo:mcp do not trigger a false positive.
+if ! grep -q '^  rovo:$' manifest.yml; then
   python3 - <<'PY'
 p = 'manifest.yml'
 s = open(p).read()
@@ -29,13 +37,16 @@ else
   echo "app.rovo already present"
 fi
 
-# Authenticate (browser/API-token flow). This step needs you.
 if ! forge whoami >/dev/null 2>&1; then
-  echo "Sign in when prompted:"
-  forge login
+  if [ -n "${FORGE_EMAIL:-}" ] && [ -n "${FORGE_API_TOKEN:-}" ]; then
+    echo "Signing in non-interactively with FORGE_EMAIL / FORGE_API_TOKEN..."
+    printf '%s' "$FORGE_API_TOKEN" | forge login --email "$FORGE_EMAIL" --read-token --non-interactive
+  else
+    echo "Sign in when prompted:"
+    forge login
+  fi
 fi
-
-echo "Authenticated as: $(forge whoami)"
+echo "Authenticated as: $(forge whoami | tail -2 | head -1)"
 
 forge lint
 forge deploy --environment production --non-interactive --approve MAJOR_VERSION_RULE
@@ -44,10 +55,9 @@ forge install --upgrade --environment production --site one-atlas-pupy.atlassian
 forge install --upgrade --environment development --site one-atlas-pupy.atlassian.net --product Jira --non-interactive --confirm-scopes
 
 echo
-echo "Done. Next, create the judge installation link:"
-echo "  1. Open https://developer.atlassian.com/console/myapps/"
-echo "  2. Select FLLY -> Distribution -> Edit"
-echo "  3. Set Sharing to 'anyone with the link' and select Jira"
-echo "  4. Copy the generated installation link into the Devpost form"
+echo "Done. Create the judge installation link:"
+echo "  1. https://developer.atlassian.com/console/myapps/ -> FLLY"
+echo "  2. Distribution -> Edit -> Sharing: anyone with the link"
+echo "  3. Select Jira, copy the generated link into the Devpost form"
 echo
 echo "MCP endpoint: https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe"

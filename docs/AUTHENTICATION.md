@@ -21,6 +21,16 @@ The script:
 If `forge login` opens a browser or asks for an API token, complete that flow.
 I cannot do it for you because it needs your Atlassian credentials.
 
+For a non-interactive shell you can provide credentials as environment variables:
+
+```bash
+FORGE_EMAIL=you@example.com FORGE_API_TOKEN=<atlassian-api-token> \
+  bash scripts/codegeist-finalize.sh
+```
+
+The script detects both variables and uses `forge login --email ... --read-token
+--non-interactive` automatically.
+
 ## Alternative: authenticate on your own machine
 
 ```bash
@@ -61,5 +71,7 @@ Marketplace listing is not required for the hackathon, but if you want the
 Marketplace bonus, submit at <https://marketplace.atlassian.com/manage/apps/create>
 and paste the review-ticket URL in Devpost.
 
-Current status: production v3.1.0 deployed and installed; all code and docs
-committed; working tree clean.
+Current status: `app.rovo` metadata has been added to `manifest.yml` by the
+first script run. Production v3.2.0 is deployed from the previous valid
+manifest; after you authenticate, rerun the script to deploy the final manifest
+with `app.rovo`. All code and docs are committed.
