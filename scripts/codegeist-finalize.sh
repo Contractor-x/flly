@@ -48,7 +48,15 @@ if ! forge whoami >/dev/null 2>&1; then
 fi
 echo "Authenticated as: $(forge whoami | tail -2 | head -1)"
 
-forge lint
+# `forge lint` exits non-zero when only an approval/warning is reported.
+# Capture the output, fail on real errors, continue otherwise.
+LINT_OUTPUT="$(forge lint 2>&1)" || true
+printf '%s\n' "$LINT_OUTPUT"
+if printf '%s\n' "$LINT_OUTPUT" | grep -Eq '[0-9]+ error'; then
+  echo "Lint reported errors. Fix them before deploying." >&2
+  exit 1
+fi
+
 forge deploy --environment production --non-interactive --approve MAJOR_VERSION_RULE
 forge deploy --environment development --non-interactive --approve MAJOR_VERSION_RULE
 forge install --upgrade --environment production --site one-atlas-pupy.atlassian.net --product Jira --non-interactive --confirm-scopes
