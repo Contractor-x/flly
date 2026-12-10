@@ -295,7 +295,8 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
     }
 
     // ---- Two underwing pylon / hardpoint stubs with visible attach seams.
-    for (const f of [0.30, 0.58]) {
+    // Military fit only; airliners and light aircraft carry none.
+    for (const f of hasHardpoints ? [0.30, 0.58] : []) {
       const u = 0.34;
       const mount = surf(side, f, u, -1, 0);
       const height = chord * 0.12;
