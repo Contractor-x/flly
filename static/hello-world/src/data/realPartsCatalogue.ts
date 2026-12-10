@@ -811,14 +811,14 @@ export function createInitialAircraft(
   };
 
   const plan: Array<[string, string]> = [
-    ['real-fuse', 'f16-fuselage'],
-    ['real-wing', 'f16-wing'],
+    ['real-fuse', 'c172-fuselage'],
+    ['real-wing', 'spitfire-wing'],
     ['real-engine', 'f16-engine'],
-    ['real-gear', 'f16-gear'],
-    ['real-tail', 'f16-tail'],
-    ['real-cockpit', 'f16-cockpit'],
-    ['real-fuel', 'f16-fuel'],
-    ['real-avionics', 'f16-avionics']
+    ['real-gear', 'c172-gear'],
+    ['real-tail', 'c172-tail'],
+    ['real-cockpit', 'spitfire-cockpit'],
+    ['real-fuel', 'a320-fuel'],
+    ['real-avionics', 'f35-avionics']
   ];
 
   for (const [instanceId, partId] of plan) {
