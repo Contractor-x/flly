@@ -260,7 +260,8 @@ export function buildTailSurfaces(shape: PartShape, ctx: PartBuildContext): THRE
   // Swept, low-taper tails with a large span read as high-performance fighters
   // (F-15 / F-18 / F-22): give them twin canted fins and all-moving stabilators.
   const twinTail =
-    layout !== 'v-tail' && sweepDeg >= 30 && (taper <= 0.45 || (shape.span ?? 0) * scale >= 5.2);
+    layout === 'twin-fin' ||
+    (layout !== 'v-tail' && sweepDeg >= 30 && (taper <= 0.45 || (shape.span ?? 0) * scale >= 5.2));
   const controlFraction = twinTail || sweepDeg >= 35 ? STABILATOR_FRACTION : CONTROL_FRACTION;
 
   let stabY: number;
