@@ -511,6 +511,16 @@ export function buildParametricPart(
         const mesh = add(group, blade, inner, undefined, { x: angle, z: 0.22 });
         mesh.rotation.x = angle;
       }
+      if (shape.contraRotating) {
+        // Second blade set on its own shaft, offset half a pitch (Tu-95).
+        for (let i = 0; i < blades; i += 1) {
+          const angle = ((i + 0.5) / blades) * Math.PI * 2;
+          const blade = new THREE.BoxGeometry(radius * 1.55, radius * 0.06, radius * 0.2);
+          blade.translate(radius * 0.45, 0, 0);
+          const mesh = add(group, blade, inner, { x: -radius * 0.45 }, { x: angle, z: 0.22 });
+          mesh.rotation.x = angle;
+        }
+      }
       add(group, new THREE.SphereGeometry(radius * 0.18, 12, 8), trim);
       add(group, body(radius * 0.32, radius * 0.6, 8, 12), shell, { x: -radius * 0.25 });
       break;
