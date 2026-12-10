@@ -243,14 +243,17 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
       );
       chordLine(side, f0, 0.01, slatEnd + 0.01, lw, ctx.inner, `Slat break ${tag}`);
     }
-    spanLine(side, slatEnd, 0.50, 0.99, lw * 0.9, ctx.inner, `Slat line ${tag}`);
-    chordLine(side, slatSpans[slatSpans.length - 1]![1], 0.01, slatEnd + 0.01, lw, ctx.inner, `Slat break ${tag}`);
+    if (hasSlats) {
+      spanLine(side, slatEnd, 0.50, 0.99, lw * 0.9, ctx.inner, `Slat line ${tag}`);
+      chordLine(side, slatSpans[slatSpans.length - 1]![1], 0.01, slatEnd + 0.01, lw, ctx.inner, `Slat break ${tag}`);
+    }
 
     // ---- Upper-surface spoilers: 3 raised panels, each with a seam outline.
+    // Airliner/transport fit only — fighters and light aircraft have none.
     const spU0 = 0.42;
     const spU1 = 0.58;
     const spLift = panelLift * 1.3 + lw;
-    for (let i = 0; i < spoilerSpans.length; i += 1) {
+    for (let i = 0; hasSpoilers && i < spoilerSpans.length; i += 1) {
       const [f0, f1] = spoilerSpans[i]!;
       addPart(
         group,
