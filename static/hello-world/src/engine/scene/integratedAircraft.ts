@@ -80,8 +80,44 @@ export function buildIntegratedAirframe(
   attach(fuselage, 0, 0);
 
   // Wings are built with their roots at z=0, so they emerge from the body.
+  // Height follows the source type: Cessna-style high wing sits on the
+  // cabin roof, airliners/fighter low wings hang below the centreline.
   const wingX = L * 0.04;
-  attach(wing, wingX, -R * 0.12);
+  const wingY =
+    wing?.shape.wingPosition === 'high'
+      ? R * 0.62
+      : wing?.shape.wingPosition === 'mid'
+        ? R * 0.1
+        : -R * 0.12;
+  attach(wing, wingX, wingY);
+
+  // Close-coupled foreplanes ahead of the wing (Rafale, Typhoon, J-10…):
+  // a scaled, more-swept copy of the wing planform at the nose sides.
+  if (wing?.shape.canards) {
+    const canardShape: PartShape = {
+      kind: 'wing',
+      span: (wing.shape.span ?? 10) * 0.34,
+      chord: (wing.shape.chord ?? 2) * 0.5,
+      taper: 0.55,
+      sweepDeg: (wing.shape.sweepDeg ?? 0) + 12,
+      dihedralDeg: -4,
+      thickness: wing.shape.thickness ?? 0.09
+    };
+    const canardGroup = buildDetailedPart({
+      instanceId: wing.instanceId,
+      displayName: 'Canard foreplanes',
+      transform: {
+        position: { x: 0, y: 0, z: 0 },
+        rotation: { x: 0, y: 0, z: 0 },
+        scale: { x: 1, y: 1, z: 1 }
+      },
+      shape: canardShape
+    });
+    if (canardGroup) {
+      group.add(position(canardGroup, L * 0.36, R * 0.12));
+      if (!instanceIds.includes(wing.instanceId)) instanceIds.push(wing.instanceId);
+    }
+  }
 
   // Tail emerges from the tail cone.
   attach(tail, -L * 0.4, R * 0.18);
