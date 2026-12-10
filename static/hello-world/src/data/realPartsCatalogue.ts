@@ -8,7 +8,16 @@ import type {
 import { AIRCRAFT_REGISTRY, type AircraftSpec, findAircraft } from './aircraftRegistry.ts';
 import { CONFIG_SCHEMA_VERSION, addComponent } from '../domain/configuration.ts';
 import type { AircraftConfiguration } from '../types/aerospace.ts';
-import type { CockpitEra, CockpitStyle } from '../engine/scene/parametricGeometry.ts';
+import type {
+  CockpitEra,
+  CockpitStyle,
+  EngineMount,
+  GearLayout,
+  IntakeStyle,
+  TailLayout,
+  WingPlanform,
+  WingPosition
+} from '../engine/scene/parametricGeometry.ts';
 
 /**
  * Real-aircraft parts catalogue.
@@ -66,10 +75,39 @@ function round(value: number, places = 2): number {
 const meanChord = (spec: AircraftSpec): number =>
   spec.span > 0 && spec.wingArea > 0 ? spec.wingArea / spec.span : 1.8;
 
-const isPropeller = (spec: AircraftSpec): boolean =>
-  /R-[\d]|PT6|Dart|Allison|AE 2100|TPE|Gemini|Tyne|J18|T56|R-3350|R-1820|V-12|Merlin|AE 3007/i.test(
-    spec.engine
-  ) || spec.thrustKN === 0;
+/**
+ * Piston/turboprop detection from the engine name. The naive version of this
+ * regex misread Soviet jet engines (Tumansky R-11/R-195, Khatchaturov R-35)
+ * and Allison *jets* (J33/J35/J71) as piston radials, giving 13 jets
+ * propellers — radial designations are R-<3–4 digits> and are never preceded
+ * by those makers' names; Allison piston/turboprop engines are V-1710/T56.
+ * Flat piston engines carry O-/IO-<digits> designations.
+ */
+const JET_THRUST_UNSTATED = new Set(['tu104', 't37', 'l29', 'mb326', 'jetprovost', 'd21']);
+
+const isPropeller = (spec: AircraftSpec): boolean => {
+  const engine = spec.engine;
+  if (
+    /PT6|TPE|AE 2100|TP400|NK-12|Dart|Tyne|Gemini|Allison T56|Merlin|Griffon|Packard V-1650|Allison V-1710/i.test(
+      engine
+    )
+  ) {
+    return true;
+  }
+  if (/(?<!Tumansky )(?<!Khatchaturov )(?<!Soyuz )\bR-\d{3,4}\b/.test(engine)) {
+    return true;
+  }
+  if (/\b(?:TO|IO|O)-\d{3}\b|Rotax|Jabiru|Franklin|Jacobs|Warner|V-12\b/i.test(engine)) {
+    return true;
+  }
+  if (spec.role === 'vtol') {
+    return spec.id === 'v22'; // tilt-rotor turboprop; the rest are jets
+  }
+  if (JET_THRUST_UNSTATED.has(spec.id)) {
+    return false;
+  }
+  return spec.thrustKN === 0;
+};
 
 /* ---------------------------------------------------------------------- */
 /* Cockpit variant derivation                                              */
