@@ -396,6 +396,11 @@ export function buildParametricPart(
       };
       const finHeight = span * 0.62;
 
+      if (layout === 'none') {
+        // Tailless types (B-2 flying wing, Concorde, Vulcan): no tail surfaces.
+        break;
+      }
+
       if (layout === 'v-tail') {
         for (const side of [1, -1] as const) {
           const v = wingHalf({ ...opts, span: span * 0.9, side });
