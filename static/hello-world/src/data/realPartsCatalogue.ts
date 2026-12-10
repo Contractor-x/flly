@@ -416,41 +416,156 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
   const cockpitTint = cockpitTintFor(spec, cockpitStyle, cockpitEra);
   const cockpitHud = cockpitHudFor(spec, cockpitEra);
 
+  const planform = wingPlanformFor(spec);
+  const sweepDeg = renderSweepFor(spec);
+  const variableSweep = VARIABLE_SWEEP_TYPES.has(spec.id);
+  const flyingWing = FLYING_WING_TYPES.has(spec.id);
+  const wingPosition = wingPositionFor(spec);
+  const intake = intakeFor(spec, prop);
+  const engineMount = engineMountFor(spec, prop);
+  const gearLayout = gearLayoutFor(spec, prop);
+  const tailLayout = tailLayoutFor(spec);
+  const tankLayout = tankLayoutFor(spec);
+  const avionicsSuite = avionicsSuiteFor(spec);
+  const taperRatio =
+    planform === 'ogee'
+      ? 0.32
+      : planform === 'delta'
+        ? flyingWing
+          ? 0.22
+          : 0.3
+        : planform === 'elliptical'
+          ? 0.38
+          : variableSweep
+            ? 0.32
+            : spec.sweep >= 25
+              ? 0.4
+              : spec.sweep > 0
+                ? 0.52
+                : 0.66;
+  const wingLabel = flyingWing
+    ? 'flying wing'
+    : planform === 'ogee'
+      ? 'ogée delta wing'
+      : planform === 'delta'
+        ? 'delta wing'
+        : planform === 'elliptical'
+          ? 'elliptical wing'
+          : variableSweep
+            ? 'variable-sweep wing'
+            : spec.sweep >= 25
+              ? 'swept wing'
+              : 'straight wing';
+  const wingTrait = flyingWing
+    ? 'Tailless flying-wing planform: lift, pitch and roll all come from this one surface.'
+    : planform === 'ogee'
+      ? 'Ogée (drooped-snoot) delta planform, shaped to delay drag rise at supersonic speed.'
+      : planform === 'elliptical'
+        ? 'Elliptical planform: chord follows an ellipse so lift is near-optimally distributed along the span.'
+        : planform === 'delta'
+          ? 'Delta planform: a triangular wing with high sweep, built for supersonic dash.'
+          : variableSweep
+            ? 'Variable-geometry wing, shown at a mid-sweep setting; the real mechanism sweeps it for speed and spreads it for landing.'
+            : spec.sweep === 0 && !prop
+              ? 'Planform inferred from role and era (registry sweep is unstated).'
+              : 'Planform inferred from role and era.';
+
   const parts: PartSpec[] = [
     {
       suffix: 'wing',
       category: 'wings',
-      label: 'wing',
+      label: wingLabel,
       massKg: empty * 0.12,
       properties: {
         geometryKind: 'wing',
         spanM: spec.span,
         rootChordM: round(chord * 1.25),
-        taperRatio: spec.sweep > 25 ? 0.38 : 0.62,
-        sweepDeg: spec.sweep,
-        dihedralDeg: spec.role === 'airliner' ? 6 : spec.role === 'bomber' ? 3 : 4,
-        thicknessRatio: spec.role === 'fighter' ? 0.1 : 0.14,
+        taperRatio,
+        sweepDeg,
+        dihedralDeg:
+          planform === 'delta' || planform === 'ogee' || flyingWing
+            ? 2
+            : wingPosition === 'high'
+              ? 2
+              : spec.role === 'airliner'
+                ? 6
+                : spec.role === 'bomber'
+                  ? 3
+                  : 4,
+        thicknessRatio:
+          planform === 'delta' || planform === 'ogee'
+            ? 0.09
+            : spec.role === 'fighter' && sweepDeg >= 40
+              ? 0.085
+              : spec.role === 'fighter'
+                ? 0.1
+                : prop && spec.year < 1946
+                  ? 0.13
+                  : 0.12,
         sourceWingAreaM2: spec.wingArea,
         surfaceArea: { value: spec.wingArea, unit: 'm²' },
         maxLiftCoefficient: spec.role === 'fighter' ? 1.8 : spec.role === 'ga' ? 1.6 : 1.5,
         zeroLiftDragCoefficient:
           spec.role === 'fighter' ? 0.024 : spec.role === 'airliner' ? 0.028 : 0.035,
         aspectRatio: round((spec.span * spec.span) / Math.max(spec.wingArea, 1), 2),
-        winglets: spec.role === 'airliner' && spec.year >= 1995
+        winglets: spec.role === 'airliner' && spec.year >= 1995,
+        planform,
+        variableSweep,
+        wingPosition,
+        canards: CANARD_TYPES.has(spec.id),
+        slats:
+          spec.role === 'airliner' ||
+          spec.role === 'transport' ||
+          ((spec.role === 'fighter' || spec.role === 'attack') && !prop) ||
+          SLATTED_WW2_TYPES.has(spec.id),
+        spoilers: spec.role === 'airliner' || spec.role === 'transport',
+        hardpoints: spec.role === 'fighter' || spec.role === 'attack' || spec.role === 'recon'
       },
-      description: `${spec.short} wing: ${spec.span} m span, ${spec.wingArea} m² area, ${spec.sweep || 0}° sweep (approx).`
+      description: `${spec.short} ${wingLabel}: ${spec.span} m span, ${spec.wingArea} m² area, ${sweepDeg}° sweep (approx). ${wingTrait}`
     },
     {
       suffix: 'fuselage',
       category: 'fuselage',
-      label: 'fuselage',
+      label:
+        intake === 'nose'
+          ? 'nose-intake fuselage'
+          : intake === 'chin'
+            ? 'chin-intake fuselage'
+            : intake === 'side'
+              ? 'side-intake fuselage'
+              : flyingWing
+                ? 'blended flying-wing body'
+                : spec.role === 'ga'
+                  ? 'cabin fuselage'
+                  : 'fuselage',
       massKg: empty * 0.3,
       properties: {
         geometryKind: 'fuselage',
         lengthM: spec.length,
-        radiusM: bodyRadius
+        radiusM: bodyRadius,
+        intake,
+        bodyStyle: flyingWing
+          ? 'blended'
+          : spec.role === 'fighter' || spec.role === 'attack'
+            ? 'slender'
+            : spec.role === 'ga'
+              ? 'cabin'
+              : prop && spec.year < 1946
+                ? 'legacy'
+                : 'tube',
+        ventralFins: spec.role === 'fighter' && spec.year >= 1974
       },
-      description: `${spec.short} fuselage: ${spec.length} m length. Provides all attachment interfaces.`
+      description: `${spec.short} fuselage: ${spec.length} m length. ${
+        intake === 'nose'
+          ? 'Air enters through the nose intake ahead of the compressor.'
+          : intake === 'chin'
+            ? 'Air enters through the ventral chin intake below the nose.'
+            : intake === 'side'
+              ? 'Air enters through paired intakes on the fuselage sides.'
+            : flyingWing
+              ? 'A blended lifting body — there is no separate fuselage tube.'
+              : 'Engines are podded or buried elsewhere; the fuselage carries no intake.'
+      } Provides all attachment interfaces. Intake arrangement inferred from type and era.`
     },
     {
       suffix: 'engine',
