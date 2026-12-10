@@ -443,6 +443,47 @@ export function buildLandingGear(shape: PartShape, ctx: PartBuildContext): THREE
   const mainX = (heavy ? -0.9 : -0.6) * s;
   const spacing = (heavy ? 2.9 : 2.4) * s;
 
+  if (shape.gearLayout === 'taildragger') {
+    // Classic layout: mains ahead of the centre of gravity (they take the
+    // landing load and pitch the aircraft nose-up) plus a small tailwheel.
+    // Legs mirror buildWheels() exactly: mains use the standard L/axleY,
+    // the tail leg uses a shorter strut (L*0.55) and a smaller wheel.
+    for (const side of [1, -1] as const) {
+      buildLeg(
+        group,
+        ctx,
+        {
+          x: 1.3 * s,
+          z: side * spacing * 0.52,
+          isNose: false,
+          bogie: false,
+          s,
+          L,
+          wheelRadius,
+          wheelWidth
+        },
+        m
+      );
+    }
+    buildLeg(
+      group,
+      ctx,
+      {
+        x: -3.3 * s,
+        z: 0,
+        isNose: false,
+        isTail: true,
+        bogie: false,
+        s,
+        L: L * 0.55,
+        wheelRadius: wheelRadius * 0.55,
+        wheelWidth: wheelWidth * 0.7
+      },
+      m
+    );
+    return group;
+  }
+
   const mains = count - 1;
   for (let i = 0; i < count; i += 1) {
     // With 2+ legs the first is the steerable nose gear; the rest are mains.
