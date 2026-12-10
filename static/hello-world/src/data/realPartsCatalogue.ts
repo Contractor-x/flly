@@ -781,8 +781,13 @@ export const CATALOGUE_AIRCRAFT_COUNT = AIRCRAFT_REGISTRY.length;
 export { findAircraft };
 
 /**
- * Baseline airframe: an F-16 assembled from its own real reference parts.
- * Built through the same placement code the UI uses, so attachments are valid.
+ * Baseline airframe: a mixed-section demonstrator. No single aircraft owns
+ * this build — each section comes from a type whose part is distinctive
+ * (Spitfire elliptical wing and framed cockpit, Cessna cabin and tricycle
+ * gear, 737 tail, F-16 engine, A320 fuel system, F-35 avionics), so the
+ * first thing a user sees is that every component has its own source.
+ * Coherent single-type builds are available as presets. Built through the
+ * same placement code the UI uses, so attachments are valid.
  */
 export function createInitialAircraft(
   now: string = new Date().toISOString()
@@ -790,9 +795,9 @@ export function createInitialAircraft(
   let configuration: AircraftConfiguration = {
     schemaVersion: CONFIG_SCHEMA_VERSION,
     id: 'flly-real-1',
-    name: 'F-16 Fighting Falcon — reference build',
+    name: 'Mixed-section demonstrator',
     description:
-      'Baseline assembled from public reference dimensions for the F-16. Swap any section with another aircraft’s part.',
+      'Each section comes from a different real aircraft — Spitfire wing and cockpit, Cessna fuselage, tail and gear, F-16 engine. Swap any section, or load a coherent preset aircraft.',
     components: [],
     totalMass: { value: 0, unit: 'kg' },
     centreOfGravity: {
