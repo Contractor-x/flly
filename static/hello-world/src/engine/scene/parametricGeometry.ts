@@ -229,13 +229,13 @@ export function wingHalf(options: WingOptions): THREE.BufferGeometry {
 
 /** Trailing-edge flap/aileron panels for a wing half. */
 function controlSurfaces(options: WingOptions): THREE.BufferGeometry {
-  const { span, chord, taper, sweepDeg, dihedralDeg, side } = options;
+  const { span, chord, taper, sweepDeg, dihedralDeg, side, planform } = options;
   const halfSpan = Math.max(0.4, span) / 2;
   const rings: Point[][] = [];
   for (let s = 0; s <= 6; s += 1) {
     const f = 0.32 + (s / 6) * 0.66;
     const z = side * f * halfSpan;
-    const local = chord * (1 - (1 - taper) * f);
+    const local = chordAtFraction(f, chord, taper, planform);
     const sweep = Math.tan(sweepDeg * DEG) * f * halfSpan;
     const dihedral = Math.tan(dihedralDeg * DEG) * f * halfSpan;
     const ring: Point[] = [
