@@ -316,7 +316,8 @@ export function buildParametricPart(
         taper: shape.taper ?? 0.45,
         sweepDeg: shape.sweepDeg ?? 0,
         dihedralDeg: shape.dihedralDeg ?? 3,
-        thickness: shape.thickness ?? 0.12
+        thickness: shape.thickness ?? 0.12,
+        planform: shape.planform
       };
       for (const side of [1, -1] as const) {
         add(group, wingHalf({ ...opts, side }), shell);
