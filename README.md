@@ -16,7 +16,7 @@ Phase reports live in [`docs/phases`](docs/phases).
 | 00 — Repository foundation | Implemented; Forge network validation pending |
 | 01 — Application UI | Implemented |
 | 02 — 3D environment | Implemented; Forge network validation pending |
-| 03 — Component catalogue and assembly | Rebuilt around 334 real aircraft and 2,828 mixable parts |
+| 03 — Component catalogue and assembly | Rebuilt around 334 real aircraft and 2,804 mixable parts |
 | 04 — Engineering engine | Implemented; Forge network validation pending |
 | 05 — Flight simulation | Implemented; Forge network validation pending |
 | 06 — Diagnostics and analysis | Implemented; Forge network validation pending |
