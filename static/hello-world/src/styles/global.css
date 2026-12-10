@@ -1799,7 +1799,21 @@ input:focus-visible,
 
 /* Responsive */
 
-@media (max-width: 1280px) {
+/* Inside Jira the iframe is narrower than a standalone laptop window (host
+   navigation around it), so keep the three-column workspace down to 1080px
+   with slimmer side panels instead of collapsing at 1280px as before. */
+@media (max-width: 1400px) and (min-width: 1081px) {
+  .workspace {
+    grid-template-columns: 240px minmax(0, 1fr) 288px;
+    padding: 12px 14px 14px;
+  }
+
+  .command-bar {
+    padding-inline: 20px;
+  }
+}
+
+@media (max-width: 1080px) {
   /* Below three-column width the page scrolls again: the stage is sticky,
      the catalogue keeps its own capped scroll area, and analysis stays a strip. */
   .shell--workspace {
@@ -1849,7 +1863,7 @@ input:focus-visible,
 
 /* Very short laptop windows: let the document scroll instead of squeezing
    the 3D viewport below a usable size. */
-@media (max-height: 760px) and (min-width: 1281px) {
+@media (max-height: 760px) and (min-width: 1081px) {
   .shell--workspace {
     height: auto;
     overflow: visible;
