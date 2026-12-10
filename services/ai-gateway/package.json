@@ -8,9 +8,9 @@
     "node": ">=22"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node init && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/src/index.js",
+    "start": "node init && node dist/src/index.js",
     "test": "node --test --import tsx tests/*.test.ts",
     "test:built": "node --test dist/tests/**/*.test.js",
     "demo": "node --import tsx scripts/demo.ts"
