@@ -58,6 +58,7 @@ input:focus-visible,
   display: grid;
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
   min-height: 100vh;
+  min-height: 100dvh;
   background:
     radial-gradient(1100px 560px at 78% -12%, #fff 0%, transparent 62%),
     var(--paper);
