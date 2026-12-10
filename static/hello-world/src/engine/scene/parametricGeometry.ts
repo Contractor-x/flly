@@ -76,7 +76,27 @@ export interface PartShape {
   blades?: number;
   layout?: TailLayout;
   bogie?: boolean;
+  /** Axles per bogie truck (2 = four-wheel bogie, 3 = six-wheel, e.g. 777). */
+  bogieAxles?: number;
   winglets?: boolean;
+  /** Per-aircraft specialisation, derived in the catalogue from the source type. */
+  planform?: WingPlanform;
+  intake?: IntakeStyle;
+  gearLayout?: GearLayout;
+  wingPosition?: WingPosition;
+  engineMount?: EngineMount;
+  /** Leading-edge slats fitted (modern jets/airliners; absent on many early types). */
+  slats?: boolean;
+  /** Upper-surface spoilers fitted (mainly airliners/transports). */
+  spoilers?: boolean;
+  /** Underwing hardpoint pylons drawn (military types). */
+  hardpoints?: boolean;
+  /** Close-coupled foreplanes ahead of the wing (Rafale, Typhoon, J-10…). */
+  canards?: boolean;
+  /** Contra-rotating propeller (Tu-95): a second, offset blade set. */
+  contraRotating?: boolean;
+  /** Canted ventral fins under the tail (modern fighters, F-16 style). */
+  ventralFins?: boolean;
   /** Cockpit-only styling: canopy shape, seat count, instruments and glazing. */
   canopyStyle?: CockpitStyle;
   seatCount?: number;
