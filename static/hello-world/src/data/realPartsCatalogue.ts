@@ -588,44 +588,75 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
         specificFuelConsumption: {
           value: spec.thrustKN > 0 ? 0.07 : 0.09,
           unit: 'kg/(kN·s)'
-        }
+        },
+        engineMount,
+        nozzleKind:
+          spec.role === 'vtol'
+            ? 'vectored-thrust'
+            : prop
+              ? 'piston/turboprop shaft'
+              : spec.role === 'fighter' && spec.year >= 1955
+                ? 'afterburning turbojet/fan'
+                : 'turbofan'
       },
-      description: `${spec.engines} × ${spec.engine}, about ${spec.thrustKN || 'n/a'} kN each (approx).`
+      description: `${spec.engines} × ${spec.engine}, about ${spec.thrustKN || 'n/a'} kN each (approx). Mounted ${engineMount.replace('-', ' ')} on the airframe.`
     },
     {
       suffix: 'gear',
       category: 'landing-gear',
-      label: 'landing gear',
+      label:
+        gearLayout === 'taildragger'
+          ? 'taildragger landing gear'
+          : spec.mtow > 90000
+            ? 'bogie landing gear'
+            : 'tricycle landing gear',
       massKg: empty * 0.06,
       properties: {
         geometryKind: 'landing-gear',
         count: 3,
-        bogie: spec.mtow > 90000
+        bogie: spec.mtow > 90000,
+        bogieAxles: SIX_WHEEL_BOGIE_TYPES.has(spec.id) ? 3 : 2,
+        gearLayout
       },
-      description: `${spec.short} tricycle landing gear (layout inferred from role).`
+      description:
+        gearLayout === 'taildragger'
+          ? `${spec.short} taildragger gear: two main wheels ahead of the centre of gravity and a small tailwheel aft — it sits nose-up on the ground.`
+          : spec.mtow > 90000
+            ? `${spec.short} heavy tricycle gear with ${SIX_WHEEL_BOGIE_TYPES.has(spec.id) ? 'six-wheel' : 'four-wheel'} bogie trucks on the mains.`
+            : `${spec.short} tricycle landing gear: steerable nose wheel plus two mains. Layout inferred from role and era.`
     },
     {
       suffix: 'tail',
       category: 'control-surfaces',
-      label: 'tailplane and fin',
+      label:
+        tailLayout === 'none'
+          ? 'tailless airframe (no tail)'
+          : tailLayout === 'twin-fin'
+            ? 'twin-fin tailplane and fins'
+            : tailLayout === 't-tail'
+              ? 'T-tail empennage'
+              : tailLayout === 'v-tail'
+                ? 'V-tail empennage'
+                : tailLayout === 'cruciform'
+                  ? 'cruciform tail'
+                  : 'tailplane and fin',
       massKg: empty * 0.05,
       properties: {
         geometryKind: 'tail',
         spanM: round(spec.span * 0.34),
         rootChordM: round(chord * 0.85),
-        taperRatio: 0.5,
+        taperRatio: tailLayout === 'twin-fin' ? 0.45 : 0.5,
         sweepDeg: spec.sweep ? Math.min(55, spec.sweep + 12) : 18,
         dihedralDeg: 6,
         thicknessRatio: 0.1,
-        tailLayout: /727|Trident|VC-?10|Il-62|Tu-134|Tu-154|DC-9|Boeing 717|Vanguard|One-Eleven/i.test(spec.short)
-          ? 't-tail'
-          : /Bonanza|F-117|V-tail|Viking/i.test(spec.short)
-            ? 'v-tail'
-            : /Tornado|Jaguar|Alpha Jet/i.test(spec.short)
-              ? 'cruciform'
-              : 'conventional'
+        tailLayout
       },
-      description: `${spec.short} tail surfaces, scaled from the reference wing.`
+      description:
+        tailLayout === 'none'
+          ? `${spec.short} is tailless: pitch control comes from elevons on the wing itself, so there are no separate tail surfaces to fit.`
+          : tailLayout === 'twin-fin'
+            ? `${spec.short} twin-fin tail: two canted fins keep the rudders in clean airflow at high angle of attack.`
+            : `${spec.short} ${tailLayout} tail surfaces, scaled from the reference wing.`
     },
     {
       suffix: 'cockpit',
