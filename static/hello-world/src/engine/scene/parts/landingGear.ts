@@ -1,5 +1,12 @@
 import * as THREE from 'three';
-import { addPart, seam, tint, type PartBuildContext, type PartShape } from './shared.ts';
+import {
+  addPart,
+  bogieAxleOffsets,
+  seam,
+  tint,
+  type PartBuildContext,
+  type PartShape
+} from './shared.ts';
 
 /**
  * Landing gear subsystem — a complete, retractable tricycle undercarriage.
@@ -42,7 +49,10 @@ interface Leg {
   x: number;
   z: number;
   isNose: boolean;
+  /** Taildragger layout: small aft tailwheel leg instead of a nose leg. */
+  isTail?: boolean;
   bogie: boolean;
+  bogieAxles?: number;
   s: number;
   /** Overall strut length (already scaled). */
   L: number;
