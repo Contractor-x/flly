@@ -231,9 +231,10 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
 
     // ---- Leading-edge slats over the outer span: separate segments with a
     // slat line on the upper skin and chordwise breaks between segments.
+    // Only fitted types get them (most WWII and light types have none).
     const slatStart = 0.02;
     const slatEnd = 0.14;
-    for (let i = 0; i < slatSpans.length; i += 1) {
+    for (let i = 0; hasSlats && i < slatSpans.length; i += 1) {
       const [f0, f1] = slatSpans[i]!;
       addPart(
         group,
