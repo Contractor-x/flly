@@ -307,10 +307,13 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
   // --- Axle(s) and wheels --------------------------------------------------
   const track = leg.wheelRadius * 1.05; // half track for twin wheels
   if (leg.bogie && !isNose) {
-    // Heavy main gear: 4-wheel bogie truck (2 axles x 2 tyres) on a rocking beam.
+    // Heavy main gear: bogie truck (2 axles = 4 tyres, 3 = 6 tyres on the
+    // 777 class) on a rocking beam. Offsets come from bogieAxleOffsets(),
+    // shared with wheels.ts so tyres sit on these axles.
     const pivotY = axleY + 0.18 * s;
-    const frontX = x + 0.46 * s;
-    const rearX = x - 0.46 * s;
+    const axleOffsets = bogieAxleOffsets(leg.bogieAxles, s);
+    const frontX = x + axleOffsets[0]!;
+    const rearX = x + axleOffsets[axleOffsets.length - 1]!;
     const truckY = axleY + 0.04 * s;
 
     collar(group, ctx, x, pivotY, z, 0.1 * s, 0.18 * s, m.darkSteel, 'Bogie pivot housing');
@@ -341,14 +344,14 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
         'Bogie side frame'
       );
     }
-    for (const ax of [frontX, rearX]) {
+    for (const offset of axleOffsets) {
       addPart(
         group,
         new THREE.CylinderGeometry(0.05 * s, 0.05 * s, 2 * track + leg.wheelWidth, 10),
         m.darkSteel,
         ctx,
         false,
-        { x: ax, y: truckY, z },
+        { x: x + offset, y: truckY, z },
         { x: Math.PI / 2 },
         'Bogie axle'
       );
@@ -357,9 +360,11 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
     }
   } else {
     // Simple gear: one axle. Nose = single/twin wheels, main = twin wheels.
-    const wheelZs = isNose
-      ? (leg.bogie ? [z - track * 0.62, z + track * 0.62] : [z])
-      : [z - track, z + track];
+    const wheelZs = leg.isTail
+      ? [z]
+      : isNose
+        ? (leg.bogie ? [z - track * 0.62, z + track * 0.62] : [z])
+        : [z - track, z + track];
     const span = (wheelZs[wheelZs.length - 1]! - wheelZs[0]!) + leg.wheelWidth * 1.5;
     addPart(
       group,
