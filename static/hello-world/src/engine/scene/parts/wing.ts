@@ -5,6 +5,7 @@ import {
   tint,
   wingHalf,
   airfoilThickness,
+  chordAtFraction,
   loft,
   type PartBuildContext,
   type PartShape
@@ -71,9 +72,16 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
   const skinLift = lw * 1.3; // seams sitting on the bare skin
   const panelLift = lw * 2.4; // control-surface slabs sit slightly proud
 
+  // Per-type fit: catalogue traits gate the generic airliner arrangement so
+  // a Spitfire wing does not grow spoilers and an F-16 wing does not grow
+  // airliner slats. Undefined traits (seed/legacy shapes) keep old behaviour.
+  const hasSlats = shape.slats ?? true;
+  const hasSpoilers = shape.spoilers ?? true;
+  const hasHardpoints = shape.hardpoints ?? true;
+
   /** Point on (or just off) the wing surface: u = chord fraction, f = span fraction. */
   const surf = (side: number, f: number, u: number, face: 1 | -1 | 0, lift = 0): THREE.Vector3 => {
-    const local = chord * (1 - (1 - dims.taper) * f);
+    const local = chordAtFraction(f, chord, dims.taper, shape.planform);
     const sweep = Math.tan(dims.sweepDeg * DEG) * f * dims.halfSpan;
     const dihedral = Math.tan(dims.dihedralDeg * DEG) * f * dims.halfSpan;
     const x = -sweep + (u - 0.25) * local;
@@ -184,7 +192,8 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
       group,
       wingHalf({
         span, chord, taper: dims.taper, sweepDeg: dims.sweepDeg,
-        dihedralDeg: dims.dihedralDeg, thickness: dims.thickness, side
+        dihedralDeg: dims.dihedralDeg, thickness: dims.thickness, side,
+        planform: shape.planform
       }),
       ctx.outer, ctx, true, undefined, undefined, `Wing skin ${tag}`
     );
