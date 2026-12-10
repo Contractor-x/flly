@@ -374,7 +374,7 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
       false,
       { x, y: axleY, z },
       { x: Math.PI / 2 },
-      isNose ? 'Nose axle' : 'Main axle'
+      leg.isTail ? 'Tailwheel axle' : isNose ? 'Nose axle' : 'Main axle'
     );
     // Wheels are built by buildWheels() at these same axle centres; keeping
     // the axle here ensures the strut and the tyres line up as one assembly.
