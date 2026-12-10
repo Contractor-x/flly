@@ -241,6 +241,12 @@ export function buildTailSurfaces(shape: PartShape, ctx: PartBuildContext): THRE
   const thickness = shape.thickness ?? 0.1;
   const layout = shape.layout ?? 'conventional';
 
+  if (layout === 'none') {
+    // Tailless types (B-2, Concorde, Vulcan): pitch/roll control lives on
+    // the wing elevons, so this part deliberately renders no surfaces.
+    return group;
+  }
+
   const finHeight = span * 0.62;
   const finChord = chord * 1.15;
   const finTaper = 0.55;
