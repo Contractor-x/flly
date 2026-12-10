@@ -745,7 +745,18 @@ function buildRecord(spec: AircraftSpec, part: PartSpec): CatalogueRecord {
     verificationStatus: 'secondary-source',
     recordVersion: REVISION,
     licensing: LICENSE,
-    tags: [spec.role, spec.country, String(spec.year), spec.short, spec.id]
+    tags: [
+      spec.role,
+      spec.country,
+      String(spec.year),
+      spec.short,
+      spec.id,
+      part.suffix,
+      ...Object.values(part.properties).filter(
+        (value): value is string =>
+          typeof value === 'string' && value !== spec.engine && value !== spec.short
+      )
+    ]
   };
 }
 
