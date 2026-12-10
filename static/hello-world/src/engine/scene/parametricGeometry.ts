@@ -28,7 +28,33 @@ export type PartGeometryKind =
   | 'fuel'
   | 'avionics';
 
-export type TailLayout = 'conventional' | 't-tail' | 'v-tail' | 'cruciform';
+export type TailLayout =
+  | 'conventional'
+  | 't-tail'
+  | 'v-tail'
+  | 'cruciform'
+  | 'twin-fin'
+  | 'none';
+
+/**
+ * Wing planform family. `linear` is the classic straight-taper planform;
+ * `elliptical` (Spitfire) keeps chord outboard then rounds the tip off;
+ * `delta` runs the chord almost to a tip point; `ogee` (Concorde) drops
+ * chord slowly inboard and fast near the tip.
+ */
+export type WingPlanform = 'linear' | 'elliptical' | 'delta' | 'ogee';
+
+/** Fuselage intake arrangement: chin scoop, nose intake, paired side intakes, or none. */
+export type IntakeStyle = 'chin' | 'nose' | 'side' | 'none';
+
+/** Landing-gear layout: nose-wheel tricycle or classic taildragger. */
+export type GearLayout = 'tricycle' | 'taildragger';
+
+/** Where the wing sits on the fuselage. */
+export type WingPosition = 'low' | 'mid' | 'high';
+
+/** How engines are mounted on the assembled airframe. */
+export type EngineMount = 'buried' | 'wing-pylon' | 'tail-mounted' | 'fuselage-side' | 'nose';
 
 /** Canopy / cockpit enclosure style, derived from an aircraft's era and role. */
 export type CockpitStyle = 'bubble' | 'framed' | 'side-by-side' | 'tandem' | 'flat-windscreen';
