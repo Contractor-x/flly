@@ -73,6 +73,7 @@ input:focus-visible,
   align-items: center;
   gap: 24px;
   height: 100vh;
+  height: 100dvh;
   padding: 20px 10px 16px;
   overflow: hidden;
   color: #fff;
