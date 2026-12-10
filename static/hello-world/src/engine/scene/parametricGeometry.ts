@@ -207,7 +207,7 @@ export function wingHalf(options: WingOptions): THREE.BufferGeometry {
   for (let s = 0; s <= stations; s += 1) {
     const f = s / stations;
     const z = side * f * halfSpan;
-    const local = chord * (1 - (1 - taper) * f);
+    const local = chordAtFraction(f, chord, taper, planform);
     const sweep = Math.tan(sweepDeg * DEG) * f * halfSpan;
     const dihedral = Math.tan(dihedralDeg * DEG) * f * halfSpan;
     const centreX = -sweep;
