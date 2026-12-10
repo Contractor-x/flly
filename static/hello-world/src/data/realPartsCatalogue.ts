@@ -158,6 +158,164 @@ function cockpitHudFor(spec: AircraftSpec, era: CockpitEra): boolean {
   return spec.role !== 'ga' && spec.role !== 'trainer';
 }
 
+/* ---------------------------------------------------------------------- */
+/* Per-type part specialisation                                            */
+/* ---------------------------------------------------------------------- */
+
+/**
+ * What makes each source type's parts *its* parts, instead of one generic
+ * template scaled by span/length. Two tiers, both honest about provenance:
+ *
+ * - Curated sets below name features that define specific well-known types
+ *   (Spitfire elliptical wing, Concorde ogée delta, F-14 variable sweep,
+ *   Tu-95 contra-rotating propellers…). These are established public facts
+ *   about those aircraft.
+ * - Everything else is derived from the registry's role/era/dimensions
+ *   (e.g. a post-war jet fighter gets side intakes and twin fins), and the
+ *   part descriptions say "inferred from role and era" for those traits.
+ */
+
+const ELLIPTICAL_WING_TYPES = new Set(['spitfire', 'hurricane']);
+const OGEE_DELTA_TYPES = new Set(['concorde']);
+const DELTA_TAILLESS_TYPES = new Set(['b2', 'vulcan']);
+const VARIABLE_SWEEP_TYPES = new Set([
+  'f14', 'f111', 'tornado', 'mig23', 'mig27', 'su17', 'su24', 'tu160', 'tu22m', 'b1'
+]);
+const FLYING_WING_TYPES = new Set(['b2']);
+const NOSE_INTAKE_TYPES = new Set([
+  'mig15', 'mig17', 'mig21', 'f86', 'f104', 'f80', 'f84', 'hunter', 'gnat', 'vampire', 'lightning', 'su7', 'su9'
+]);
+const CHIN_INTAKE_TYPES = new Set(['f16', 'f35', 'f35b', 'p51', 'f8']);
+const CANARD_TYPES = new Set([
+  'rafale', 'typhoon', 'gripen', 'tejas', 'j10', 'kf21', 'viggen', 'lavi', 'su33'
+]);
+const TWIN_FIN_TYPES = new Set([
+  'f14', 'f15', 'f15e', 'f22', 'f35', 'f35b', 'fa18', 'fa18ef', 'mig29', 'mig29k',
+  'mig31', 'mig35', 'mig25', 'su27', 'su30', 'su33', 'su34', 'su35', 'su57',
+  'a10', 'f117', 'b1', 'kf21', 'j20'
+]);
+const TAIL_T_TYPES = new Set([
+  'f104', 'b727', 'dc9', 'trident', 'oneeleven', 'vc10', 'il62', 'tu134', 'tu154',
+  'caravelle', 'crj200', 'crj900', 'e170', 'e175', 'e190', 'e195', 'f50', 'atr42', 'atr72'
+]);
+const TAILDRAGGER_TYPES = new Set([
+  'spitfire', 'hurricane', 'p51', 'p47', 'p40', 'bf109', 'fw190', 'yak9', 'la5',
+  'la7', 'a6m', 'ki84', 'ki61', 'mosquito', 'tempest', 'b17', 'b24', 'b25', 'b26',
+  'lancaster', 'halifax', 'stirling', 'he111', 'ju88', 'ju87', 'g4m', 'ki48',
+  'c47', 'dc3', 'an2', 'j3', 'pa18', 't6', 't28', 'yak52', 'a1', 'swordfish'
+]);
+const TAIL_MOUNTED_TYPES = new Set([
+  'b727', 'dc9', 'trident', 'oneeleven', 'caravelle', 'il62', 'tu134', 'tu154'
+]);
+const HIGH_WING_TYPES = new Set([
+  'c172', 'c182', 'c206', 'c208', 'c150', 'c152', 'c207', 'an2', 'pc6', 'twinotter',
+  'c295', 'c212', 'an26', 'an32', 'atr42', 'atr72', 'q100', 'q400', 'dash8'
+]);
+const LOW_WING_TYPES = new Set([
+  'pa28', 'pa31', 'pa32', 'pa44', 'sr20', 'sr22', 'da20', 'da40', 'da42', 'bonanza', 'mooney', 'aa5', 'rv8'
+]);
+const SIX_WHEEL_BOGIE_TYPES = new Set(['b777', 'b777300']);
+const STEALTH_AVIONICS_TYPES = new Set(['f22', 'f35', 'f35b', 'b2', 'su57', 'f117', 'j20']);
+const SLATTED_WW2_TYPES = new Set(['spitfire', 'fw190', 'hurricane']);
+
+function wingPlanformFor(spec: AircraftSpec): WingPlanform {
+  if (OGEE_DELTA_TYPES.has(spec.id)) return 'ogee';
+  if (ELLIPTICAL_WING_TYPES.has(spec.id)) return 'elliptical';
+  if (FLYING_WING_TYPES.has(spec.id) || DELTA_TAILLESS_TYPES.has(spec.id)) return 'delta';
+  if (spec.sweep >= 55) return 'delta';
+  return 'linear';
+}
+
+/** Sweep to render when the registry's 0 means "variable geometry" or is unknown. */
+function renderSweepFor(spec: AircraftSpec): number {
+  if (spec.sweep > 0) return spec.sweep;
+  if (FLYING_WING_TYPES.has(spec.id)) return 33; // B-2 leading edge, approx.
+  if (VARIABLE_SWEEP_TYPES.has(spec.id)) return 40; // mid-sweep setting
+  if (wingPlanformFor(spec) === 'delta') return 55;
+  return 0;
+}
+
+function wingPositionFor(spec: AircraftSpec): WingPosition {
+  if (HIGH_WING_TYPES.has(spec.id)) return 'high';
+  if (LOW_WING_TYPES.has(spec.id)) return 'low';
+  if (spec.role === 'transport') return 'high';
+  if (spec.role === 'ga' && !spec.thrustKN) return 'high';
+  if (spec.role === 'fighter' || spec.role === 'attack') return 'low';
+  if (spec.role === 'airliner' || spec.role === 'bomber') return 'low';
+  return 'mid';
+}
+
+function intakeFor(spec: AircraftSpec, prop: boolean): IntakeStyle {
+  if (prop || FLYING_WING_TYPES.has(spec.id)) return 'none';
+  if (spec.role === 'vtol') return 'side';
+  if (NOSE_INTAKE_TYPES.has(spec.id)) return 'nose';
+  if (CHIN_INTAKE_TYPES.has(spec.id)) return 'chin';
+  if (spec.role === 'fighter' || spec.role === 'attack') {
+    return spec.engines >= 2 ? 'side' : 'chin';
+  }
+  return 'none';
+}
+
+function engineMountFor(spec: AircraftSpec, prop: boolean): EngineMount {
+  if (TAIL_MOUNTED_TYPES.has(spec.id)) return 'tail-mounted';
+  if (spec.role === 'vtol' || spec.id === 'a10') return 'fuselage-side';
+  if (prop) {
+    return spec.engines >= 2 && spec.role !== 'ga' && spec.role !== 'trainer'
+      ? 'wing-pylon'
+      : 'nose';
+  }
+  if (spec.role === 'fighter' || spec.role === 'attack' || spec.role === 'recon') {
+    return spec.engines >= 2 ? 'fuselage-side' : 'buried';
+  }
+  if (spec.role === 'ga') return 'tail-mounted';
+  return 'wing-pylon';
+}
+
+function gearLayoutFor(spec: AircraftSpec, prop: boolean): GearLayout {
+  if (TAILDRAGGER_TYPES.has(spec.id)) return 'taildragger';
+  if (prop && spec.year < 1946 && spec.role !== 'ga') return 'taildragger';
+  return 'tricycle';
+}
+
+function tailLayoutFor(spec: AircraftSpec): TailLayout {
+  if (DELTA_TAILLESS_TYPES.has(spec.id) || OGEE_DELTA_TYPES.has(spec.id)) return 'none';
+  if (TWIN_FIN_TYPES.has(spec.id)) return 'twin-fin';
+  if (TAIL_T_TYPES.has(spec.id)) return 't-tail';
+  if (/727|Trident|VC-?10|Il-62|Tu-134|Tu-154|DC-9|Boeing 717|Vanguard|One-Eleven/i.test(spec.short)) {
+    return 't-tail';
+  }
+  if (/Bonanza|V-tail|Viking/i.test(spec.short)) return 'v-tail';
+  if (/Tornado|Jaguar|Alpha Jet/i.test(spec.short)) return 'cruciform';
+  if (spec.role === 'ga' && spec.thrustKN > 0) return 't-tail'; // business jets
+  return 'conventional';
+}
+
+function tankLayoutFor(spec: AircraftSpec): string {
+  if (spec.role === 'airliner' || spec.role === 'bomber') return 'centreline + wing tanks';
+  if (spec.role === 'ga') return 'wing tanks';
+  return 'fuselage tanks';
+}
+
+function avionicsSuiteFor(spec: AircraftSpec): string {
+  if (STEALTH_AVIONICS_TYPES.has(spec.id)) return 'integrated low-observable';
+  if (spec.role === 'recon') return 'reconnaissance';
+  if (spec.year < 1946) return 'basic analog';
+  if (spec.year < 1970) return 'analog';
+  if (spec.year < 1995) return 'digital';
+  return 'glass-cockpit';
+}
+
+function propellerBladesFor(spec: AircraftSpec): { blades: number; contraRotating: boolean } {
+  if (spec.id === 'tu95') return { blades: 8, contraRotating: true };
+  if (spec.id === 'a400m') return { blades: 8, contraRotating: false };
+  if (spec.role === 'ga') return { blades: spec.mtow > 4000 ? 3 : 2, contraRotating: false };
+  if (spec.role === 'fighter' || spec.role === 'attack') {
+    return { blades: spec.year >= 1943 ? 4 : 3, contraRotating: false };
+  }
+  if (spec.mtow > 60000) return { blades: 4, contraRotating: false };
+  return { blades: spec.engines >= 2 && spec.mtow < 45000 ? 3 : 4, contraRotating: false };
+}
+
 function fuselageAttachments(spec: AircraftSpec): AttachmentInterface[] {
   const engineX =
     spec.role === 'airliner' || spec.role === 'transport'
