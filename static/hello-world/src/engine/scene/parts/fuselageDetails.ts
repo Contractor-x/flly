@@ -553,7 +553,7 @@ export function buildFuselageDetails(shape: PartShape, ctx: PartBuildContext): T
   // ---------------------------------------------------------------------
   // 8. Fighter-only ventral fins (F-16 style, canted outward under the tail)
   // ---------------------------------------------------------------------
-  if (fighter) {
+  if (shape.ventralFins ?? fighter) {
     for (const side of [1, -1] as const) {
       const fin = wingHalf({
         span: R * 1.9,
