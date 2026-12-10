@@ -126,17 +126,39 @@ export function buildIntegratedAirframe(
   // and HUD, which stay solid in cutaway.
   attach(canopy, L * 0.26, R * 0.62);
 
-  // Propulsion: a single buried engine, or pylon-mounted nacelles for multiples.
+  // Propulsion, placed the way the source type mounts its engines:
+  // buried single, close-coupled fuselage pair, underwing pylons,
+  // tail-mounted cluster, or a nose tractor for propellers.
+  const propeller = select(components, 'propeller');
   if (engine) {
     const count = engine.shape.count ?? 1;
-    if (count <= 1) {
+    const mount = engine.shape.engineMount;
+    const engineLen = (engine.shape.length ?? 3) * scale;
+    if (mount === 'nose' || (propeller && count <= 1 && !mount)) {
+      attach(engine, L * 0.34, 0);
+      if (propeller) attach(propeller, L * 0.5 + engineLen * 0.3, 0);
+    } else if (mount === 'tail-mounted') {
+      const spread = R * 1.5;
+      for (let i = 0; i < count; i += 1) {
+        attach(engine, -L * 0.38, R * 0.22, (i - (count - 1) / 2) * spread);
+      }
+    } else if (mount === 'fuselage-side') {
+      for (let i = 0; i < count; i += 1) {
+        attach(engine, -L * 0.08, -R * 0.25, (i - (count - 1) / 2) * R * 2.1);
+      }
+    } else if (count <= 1) {
       attach(engine, -L * 0.18, -R * 0.4);
     } else {
       const spread = wing ? (wing.shape.span ?? 10) * scale * 0.22 : R * 4;
       for (let i = 0; i < count; i += 1) {
-        attach(engine, L * 0.02, -R * 0.78, (i - (count - 1) / 2) * spread);
+        const z = (i - (count - 1) / 2) * spread;
+        attach(engine, L * 0.02, -R * 0.78, z);
+        // Wing-mounted tractor propellers sit ahead of their nacelles.
+        if (propeller) attach(propeller, L * 0.02 + engineLen * 0.62, -R * 0.78, z);
       }
     }
+  } else if (propeller) {
+    attach(propeller, L * 0.52, 0);
   }
 
   // Landing gear, fuel plumbing, avionics and the compressor are separate
