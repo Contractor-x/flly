@@ -170,11 +170,36 @@ export interface WingOptions {
   dihedralDeg: number;
   thickness: number;
   side: 1 | -1;
+  planform?: WingPlanform;
+}
+
+/**
+ * Local chord at span fraction `f`, following the planform family. All
+ * renderers (skin, seams, control surfaces) must use this one function so
+ * panels stay glued to the skin for every planform.
+ */
+export function chordAtFraction(
+  f: number,
+  chord: number,
+  taper: number,
+  planform: WingPlanform = 'linear'
+): number {
+  const t = Math.min(1, Math.max(0.02, taper));
+  switch (planform) {
+    case 'elliptical':
+      return chord * Math.sqrt(Math.max(0.001, 1 - (1 - t * t) * f * f));
+    case 'ogee':
+      return chord * (1 - (1 - t) * f ** 1.5);
+    case 'delta':
+      return chord * (1 - (1 - t) * f);
+    default:
+      return chord * (1 - (1 - t) * f);
+  }
 }
 
 /** A tapered, swept, dihedral airfoil wing half with separate trailing surfaces. */
 export function wingHalf(options: WingOptions): THREE.BufferGeometry {
-  const { span, chord, taper, sweepDeg, dihedralDeg, thickness, side } = options;
+  const { span, chord, taper, sweepDeg, dihedralDeg, thickness, side, planform } = options;
   const halfSpan = Math.max(0.4, span) / 2;
   const stations = 16;
   const steps = 12;
