@@ -218,6 +218,7 @@ input:focus-visible,
    while the 3D stage stays put. Other views keep normal document scrolling. */
 .shell--workspace {
   height: 100vh;
+  height: 100dvh;
   overflow: hidden;
 }
 
