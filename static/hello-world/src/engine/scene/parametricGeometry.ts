@@ -424,7 +424,15 @@ export function buildParametricPart(
         });
         fin.rotateX(Math.PI / 2);
         const yOffset = layout === 't-tail' ? span * 0.42 : layout === 'cruciform' ? span * 0.2 : chord * 0.5;
-        add(group, fin, shell, { x: -chord * 0.35, y: yOffset });
+        if (layout === 'twin-fin') {
+          for (const side of [1, -1] as const) {
+            const twin = fin.clone();
+            twin.rotateX(side * 0.28);
+            add(group, twin, shell, { x: -chord * 0.35, y: yOffset * 0.55, z: side * span * 0.33 });
+          }
+        } else {
+          add(group, fin, shell, { x: -chord * 0.35, y: yOffset });
+        }
         if (layout === 't-tail') {
           add(group, wingHalf({ ...opts, span: span * 0.7, side: 1 }), shell, { y: span * 0.8 });
           add(group, wingHalf({ ...opts, span: span * 0.7, side: -1 }), shell, { y: span * 0.8 });
