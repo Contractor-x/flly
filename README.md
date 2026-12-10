@@ -29,7 +29,7 @@ The parts library is generated from a curated registry of **334 real aircraft**
 (fighters, bombers, airliners, transports, trainers, general aviation, attack and
 reconnaissance types). Each aircraft contributes nine structural parts — wings,
 fuselage, engines, landing gear, tail, cockpit, propeller where applicable, fuel
-system and avionics — for **2,828 mix-and-match parts**. F-22 wings can be fitted
+system and avionics — for **2,804 mix-and-match parts**. F-22 wings can be fitted
 to a Kfir fuselage with an F119 engine and Boeing 737 landing gear.
 
 Dimensions are approximate public reference figures cited to Wikipedia; derived
