@@ -683,35 +683,45 @@ function partsFor(spec: AircraftSpec): PartSpec[] {
       properties: {
         geometryKind: 'fuel',
         lengthM: round(spec.length * 0.16),
-        radiusM: round(bodyRadius * 0.55)
+        radiusM: round(bodyRadius * 0.55),
+        tankLayout
       },
-      description: `${spec.short} internal fuel capacity, represented as a bounded tank volume.`
+      description: `${spec.short} fuel system (${tankLayout}): ${tankLayout === 'wing tanks' ? 'fuel is carried mainly in the wings, close to the centre of gravity.' : tankLayout === 'centreline + wing tanks' ? 'fuel is shared between the centre section and the wings.' : 'fuel is carried in fuselage tanks around the centre of gravity.'} Represented as a bounded tank volume.`
     },
     {
       suffix: 'avionics',
       category: 'avionics',
-      label: 'avionics bay',
+      label: `${avionicsSuite} avionics bay`,
       massKg: empty * 0.025,
       properties: {
         geometryKind: 'avionics',
-        lengthM: round(Math.min(1.2, spec.length * 0.07))
+        lengthM: round(Math.min(1.2, spec.length * 0.07)),
+        suite: avionicsSuite,
+        bayCount:
+          spec.role === 'recon' || spec.role === 'bomber' ? 3 : spec.role === 'ga' ? 1 : 2
       },
-      description: `${spec.short} avionics bay (generic, not a representation of a specific system).`
+      description: `${spec.short} avionics bay (${avionicsSuite} suite, inferred from era and role; not a representation of a specific system).`
     }
   ];
 
   if (prop) {
+    const { blades, contraRotating } = propellerBladesFor(spec);
     parts.push({
       suffix: 'prop',
       category: 'propellers',
-      label: `propeller (${spec.engine})`,
+      label: contraRotating
+        ? `contra-rotating propellers (${spec.engine})`
+        : `propeller (${spec.engine})`,
       massKg: empty * 0.025,
       properties: {
         geometryKind: 'propeller',
-        blades: spec.role === 'ga' ? 2 : 4,
+        blades,
+        contraRotating,
         radiusM: round(Math.min(2.6, spec.span * 0.18))
       },
-      description: `Propeller matched to ${spec.engine}; blade count inferred from class.`
+      description: contraRotating
+        ? `Twin contra-rotating ${blades}-blade propellers matched to the ${spec.engine} — two shafts turning opposite ways on one nacelle.`
+        : `Propeller matched to ${spec.engine}; ${blades}-blade count inferred from class.`
     });
   }
 
