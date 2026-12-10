@@ -498,7 +498,12 @@ export function buildLandingGear(shape: PartShape, ctx: PartBuildContext): THREE
       const mainIndex = i - 1;
       z = (mainIndex - (mains - 1) / 2) * spacing;
     }
-    buildLeg(group, ctx, { x, z, isNose, bogie, s, L, wheelRadius, wheelWidth }, m);
+    buildLeg(
+      group,
+      ctx,
+      { x, z, isNose, bogie, bogieAxles: shape.bogieAxles, s, L, wheelRadius, wheelWidth },
+      m
+    );
   }
 
   return group;
