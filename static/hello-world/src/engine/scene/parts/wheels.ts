@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { addPart, tint, type PartBuildContext, type PartShape } from './shared.ts';
+import {
+  addPart,
+  bogieAxleOffsets,
+  tint,
+  type PartBuildContext,
+  type PartShape
+} from './shared.ts';
 
 /**
  * Realistic aircraft wheel assemblies.
@@ -289,9 +295,9 @@ export function buildWheels(shape: PartShape, ctx: PartBuildContext): THREE.Grou
 
     if (bogie) {
       const truckY = axleY + 0.04 * s;
-      for (const ax of [mainX + 0.46 * s, mainX - 0.46 * s]) {
+      for (const offset of bogieAxleOffsets(shape.bogieAxles, s)) {
         for (const side of [-1, 1] as const) {
-          addWheel(group, ctx, mats, { x: ax, y: truckY, z: z + side * track }, radius, false, side);
+          addWheel(group, ctx, mats, { x: mainX + offset, y: truckY, z: z + side * track }, radius, false, side);
         }
       }
     } else {
