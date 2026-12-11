@@ -1,5 +1,12 @@
 import * as THREE from 'three';
-import { addPart, seam, tint, type PartBuildContext, type PartShape } from './shared.ts';
+import {
+  addPart,
+  bogieAxleOffsets,
+  seam,
+  tint,
+  type PartBuildContext,
+  type PartShape
+} from './shared.ts';
 
 /**
  * Landing gear subsystem — a complete, retractable tricycle undercarriage.
@@ -42,7 +49,10 @@ interface Leg {
   x: number;
   z: number;
   isNose: boolean;
+  /** Taildragger layout: small aft tailwheel leg instead of a nose leg. */
+  isTail?: boolean;
   bogie: boolean;
+  bogieAxles?: number;
   s: number;
   /** Overall strut length (already scaled). */
   L: number;
@@ -297,10 +307,13 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
   // --- Axle(s) and wheels --------------------------------------------------
   const track = leg.wheelRadius * 1.05; // half track for twin wheels
   if (leg.bogie && !isNose) {
-    // Heavy main gear: 4-wheel bogie truck (2 axles x 2 tyres) on a rocking beam.
+    // Heavy main gear: bogie truck (2 axles = 4 tyres, 3 = 6 tyres on the
+    // 777 class) on a rocking beam. Offsets come from bogieAxleOffsets(),
+    // shared with wheels.ts so tyres sit on these axles.
     const pivotY = axleY + 0.18 * s;
-    const frontX = x + 0.46 * s;
-    const rearX = x - 0.46 * s;
+    const axleOffsets = bogieAxleOffsets(leg.bogieAxles, s);
+    const frontX = x + axleOffsets[0]!;
+    const rearX = x + axleOffsets[axleOffsets.length - 1]!;
     const truckY = axleY + 0.04 * s;
 
     collar(group, ctx, x, pivotY, z, 0.1 * s, 0.18 * s, m.darkSteel, 'Bogie pivot housing');
@@ -331,14 +344,14 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
         'Bogie side frame'
       );
     }
-    for (const ax of [frontX, rearX]) {
+    for (const offset of axleOffsets) {
       addPart(
         group,
         new THREE.CylinderGeometry(0.05 * s, 0.05 * s, 2 * track + leg.wheelWidth, 10),
         m.darkSteel,
         ctx,
         false,
-        { x: ax, y: truckY, z },
+        { x: x + offset, y: truckY, z },
         { x: Math.PI / 2 },
         'Bogie axle'
       );
@@ -347,9 +360,11 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
     }
   } else {
     // Simple gear: one axle. Nose = single/twin wheels, main = twin wheels.
-    const wheelZs = isNose
-      ? (leg.bogie ? [z - track * 0.62, z + track * 0.62] : [z])
-      : [z - track, z + track];
+    const wheelZs = leg.isTail
+      ? [z]
+      : isNose
+        ? (leg.bogie ? [z - track * 0.62, z + track * 0.62] : [z])
+        : [z - track, z + track];
     const span = (wheelZs[wheelZs.length - 1]! - wheelZs[0]!) + leg.wheelWidth * 1.5;
     addPart(
       group,
@@ -359,7 +374,7 @@ function buildLeg(group: THREE.Group, ctx: PartBuildContext, leg: Leg, m: GearMa
       false,
       { x, y: axleY, z },
       { x: Math.PI / 2 },
-      isNose ? 'Nose axle' : 'Main axle'
+      leg.isTail ? 'Tailwheel axle' : isNose ? 'Nose axle' : 'Main axle'
     );
     // Wheels are built by buildWheels() at these same axle centres; keeping
     // the axle here ensures the strut and the tyres line up as one assembly.
@@ -428,6 +443,47 @@ export function buildLandingGear(shape: PartShape, ctx: PartBuildContext): THREE
   const mainX = (heavy ? -0.9 : -0.6) * s;
   const spacing = (heavy ? 2.9 : 2.4) * s;
 
+  if (shape.gearLayout === 'taildragger') {
+    // Classic layout: mains ahead of the centre of gravity (they take the
+    // landing load and pitch the aircraft nose-up) plus a small tailwheel.
+    // Legs mirror buildWheels() exactly: mains use the standard L/axleY,
+    // the tail leg uses a shorter strut (L*0.55) and a smaller wheel.
+    for (const side of [1, -1] as const) {
+      buildLeg(
+        group,
+        ctx,
+        {
+          x: 1.3 * s,
+          z: side * spacing * 0.52,
+          isNose: false,
+          bogie: false,
+          s,
+          L,
+          wheelRadius,
+          wheelWidth
+        },
+        m
+      );
+    }
+    buildLeg(
+      group,
+      ctx,
+      {
+        x: -3.3 * s,
+        z: 0,
+        isNose: false,
+        isTail: true,
+        bogie: false,
+        s,
+        L: L * 0.55,
+        wheelRadius: wheelRadius * 0.55,
+        wheelWidth: wheelWidth * 0.7
+      },
+      m
+    );
+    return group;
+  }
+
   const mains = count - 1;
   for (let i = 0; i < count; i += 1) {
     // With 2+ legs the first is the steerable nose gear; the rest are mains.
@@ -442,7 +498,12 @@ export function buildLandingGear(shape: PartShape, ctx: PartBuildContext): THREE
       const mainIndex = i - 1;
       z = (mainIndex - (mains - 1) / 2) * spacing;
     }
-    buildLeg(group, ctx, { x, z, isNose, bogie, s, L, wheelRadius, wheelWidth }, m);
+    buildLeg(
+      group,
+      ctx,
+      { x, z, isNose, bogie, bogieAxles: shape.bogieAxles, s, L, wheelRadius, wheelWidth },
+      m
+    );
   }
 
   return group;

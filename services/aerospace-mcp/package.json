@@ -8,10 +8,10 @@
     "node": ">=20"
   },
   "scripts": {
-    "build": "tsc -p tsconfig.json",
+    "build": "node init && tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "start": "node dist/src/index.js",
-    "start:http": "node dist/src/index.js --transport http",
+    "start": "node init && node dist/src/index.js",
+    "start:http": "node init && node dist/src/index.js --transport http",
     "test": "node --test --import tsx tests/*.test.ts",
     "test:built": "node --test dist/tests/**/*.test.js",
     "demo": "node --import tsx scripts/demo-client.ts"

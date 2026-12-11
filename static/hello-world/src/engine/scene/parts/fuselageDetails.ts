@@ -39,6 +39,10 @@ export function buildFuselageDetails(shape: PartShape, ctx: PartBuildContext): T
   const L = Math.max(3, (shape.length ?? 15) * ctx.scale);
   const R = Math.max(0.25, (shape.radius ?? 0.8) * ctx.scale);
   const fighter = (shape.length ?? 15) < 20;
+  // Intake arrangement comes from the source type (catalogue trait). Legacy
+  // shapes without it keep the old heuristic: short airframes get a chin
+  // intake, everything else now gets none instead of a borrowed F-16 scoop.
+  const intake = shape.intake ?? (fighter ? 'chin' : 'none');
 
   /** Reproduce the fuselage shell taper so add-ons sit on the skin. */
   const bodyScale = (x: number): number => {
@@ -63,8 +67,11 @@ export function buildFuselageDetails(shape: PartShape, ctx: PartBuildContext): T
   };
 
   // ---------------------------------------------------------------------
-  // 1. Chin / ventral intake with an inlet cone
+  // 1. Intake, arranged the way the source type arranges it: chin scoop
+  //    (F-16/F-35), nose intake (MiG-15/21, F-86, F-104), paired side
+  //    intakes (F-15/F-22/Su-27), or none (podded engines, propellers).
   // ---------------------------------------------------------------------
+  if (intake === 'chin') {
   const mouthX = L * 0.3;
   const rearX = L * 0.08;
   const mouthY = -R * 0.72;
@@ -151,6 +158,83 @@ export function buildFuselageDetails(shape: PartShape, ctx: PartBuildContext): T
       'Intake splitter ramp'
     )
   );
+  } else if (intake === 'nose') {
+    // Circular intake in the nose itself, with a centre cone/spike feeding
+    // the compressor face behind it (MiG-15/21, F-86 Sabre, F-104).
+    const noseMouthX = L * 0.47;
+    const noseR = R * 0.6;
+    const noseMouth = addPart(
+      group,
+      new THREE.CircleGeometry(noseR, 24),
+      tint(0x171e25, true, 0.2),
+      ctx,
+      true,
+      { x: noseMouthX - R * 0.06, y: 0, z: 0 },
+      { y: Math.PI / 2 },
+      'Nose intake mouth'
+    );
+    noseMouth.scale.set(1, 1, 1);
+    addPart(
+      group,
+      new THREE.TorusGeometry(noseR, R * 0.07, 8, 24),
+      skinMetal,
+      ctx,
+      true,
+      { x: noseMouthX, y: 0, z: 0 },
+      { y: Math.PI / 2 },
+      'Nose intake lip'
+    );
+    addPart(
+      group,
+      new THREE.ConeGeometry(noseR * 0.36, R * 1.1, 12),
+      skinMetal,
+      ctx,
+      true,
+      { x: noseMouthX + R * 0.3, y: 0, z: 0 },
+      { z: -Math.PI / 2 },
+      'Nose intake cone'
+    );
+  } else if (intake === 'side') {
+    // Paired lateral intakes flanking the fuselage (twin-engine fighters,
+    // Harrier): short ducts whose mouths face forward at ±Z.
+    for (const side of [1, -1] as const) {
+      const tag = side > 0 ? 'Starboard' : 'Port';
+      const sideMouthX = L * 0.3;
+      const sideRearX = L * 0.1;
+      const sideY = -R * 0.08;
+      const sideZ = side * R * 0.88;
+      addPart(
+        group,
+        new THREE.CylinderGeometry(R * 0.52, R * 0.44, sideMouthX - sideRearX, 14, 1, true),
+        ctx.outer,
+        ctx,
+        true,
+        { x: (sideMouthX + sideRearX) * 0.5, y: sideY, z: sideZ },
+        { z: Math.PI / 2 },
+        `${tag} side intake cowl`
+      );
+      addPart(
+        group,
+        new THREE.CircleGeometry(R * 0.5, 20),
+        tint(0x171e25, true, 0.2),
+        ctx,
+        true,
+        { x: sideMouthX, y: sideY, z: sideZ },
+        { y: Math.PI / 2 },
+        `${tag} side intake mouth`
+      );
+      addPart(
+        group,
+        new THREE.TorusGeometry(R * 0.52, R * 0.055, 6, 20),
+        skinMetal,
+        ctx,
+        true,
+        { x: sideMouthX, y: sideY, z: sideZ },
+        { y: Math.PI / 2 },
+        `${tag} side intake lip`
+      );
+    }
+  }
 
   // ---------------------------------------------------------------------
   // 2. Pitot probe and pitot-static side probes
@@ -469,7 +553,7 @@ export function buildFuselageDetails(shape: PartShape, ctx: PartBuildContext): T
   // ---------------------------------------------------------------------
   // 8. Fighter-only ventral fins (F-16 style, canted outward under the tail)
   // ---------------------------------------------------------------------
-  if (fighter) {
+  if (shape.ventralFins ?? fighter) {
     for (const side of [1, -1] as const) {
       const fin = wingHalf({
         span: R * 1.9,

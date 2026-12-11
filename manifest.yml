@@ -355,6 +355,13 @@ app:
     name: nodejs24.x
     memoryMB: 256
     architecture: arm64
+  rovo:
+    tag: flly
+    description: Aerospace build traceability and diagnostics tools
+    keywords:
+      - aircraft
+      - flight-test
+      - diagnostics
   id: ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe
   compatibility:
     jira:

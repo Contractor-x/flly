@@ -5,6 +5,7 @@ import {
   tint,
   wingHalf,
   airfoilThickness,
+  chordAtFraction,
   loft,
   type PartBuildContext,
   type PartShape
@@ -71,9 +72,16 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
   const skinLift = lw * 1.3; // seams sitting on the bare skin
   const panelLift = lw * 2.4; // control-surface slabs sit slightly proud
 
+  // Per-type fit: catalogue traits gate the generic airliner arrangement so
+  // a Spitfire wing does not grow spoilers and an F-16 wing does not grow
+  // airliner slats. Undefined traits (seed/legacy shapes) keep old behaviour.
+  const hasSlats = shape.slats ?? true;
+  const hasSpoilers = shape.spoilers ?? true;
+  const hasHardpoints = shape.hardpoints ?? true;
+
   /** Point on (or just off) the wing surface: u = chord fraction, f = span fraction. */
   const surf = (side: number, f: number, u: number, face: 1 | -1 | 0, lift = 0): THREE.Vector3 => {
-    const local = chord * (1 - (1 - dims.taper) * f);
+    const local = chordAtFraction(f, chord, dims.taper, shape.planform);
     const sweep = Math.tan(dims.sweepDeg * DEG) * f * dims.halfSpan;
     const dihedral = Math.tan(dims.dihedralDeg * DEG) * f * dims.halfSpan;
     const x = -sweep + (u - 0.25) * local;
@@ -184,7 +192,8 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
       group,
       wingHalf({
         span, chord, taper: dims.taper, sweepDeg: dims.sweepDeg,
-        dihedralDeg: dims.dihedralDeg, thickness: dims.thickness, side
+        dihedralDeg: dims.dihedralDeg, thickness: dims.thickness, side,
+        planform: shape.planform
       }),
       ctx.outer, ctx, true, undefined, undefined, `Wing skin ${tag}`
     );
@@ -222,9 +231,10 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
 
     // ---- Leading-edge slats over the outer span: separate segments with a
     // slat line on the upper skin and chordwise breaks between segments.
+    // Only fitted types get them (most WWII and light types have none).
     const slatStart = 0.02;
     const slatEnd = 0.14;
-    for (let i = 0; i < slatSpans.length; i += 1) {
+    for (let i = 0; hasSlats && i < slatSpans.length; i += 1) {
       const [f0, f1] = slatSpans[i]!;
       addPart(
         group,
@@ -233,14 +243,17 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
       );
       chordLine(side, f0, 0.01, slatEnd + 0.01, lw, ctx.inner, `Slat break ${tag}`);
     }
-    spanLine(side, slatEnd, 0.50, 0.99, lw * 0.9, ctx.inner, `Slat line ${tag}`);
-    chordLine(side, slatSpans[slatSpans.length - 1]![1], 0.01, slatEnd + 0.01, lw, ctx.inner, `Slat break ${tag}`);
+    if (hasSlats) {
+      spanLine(side, slatEnd, 0.50, 0.99, lw * 0.9, ctx.inner, `Slat line ${tag}`);
+      chordLine(side, slatSpans[slatSpans.length - 1]![1], 0.01, slatEnd + 0.01, lw, ctx.inner, `Slat break ${tag}`);
+    }
 
     // ---- Upper-surface spoilers: 3 raised panels, each with a seam outline.
+    // Airliner/transport fit only — fighters and light aircraft have none.
     const spU0 = 0.42;
     const spU1 = 0.58;
     const spLift = panelLift * 1.3 + lw;
-    for (let i = 0; i < spoilerSpans.length; i += 1) {
+    for (let i = 0; hasSpoilers && i < spoilerSpans.length; i += 1) {
       const [f0, f1] = spoilerSpans[i]!;
       addPart(
         group,
@@ -282,7 +295,8 @@ export function buildWing(shape: PartShape, ctx: PartBuildContext): THREE.Group 
     }
 
     // ---- Two underwing pylon / hardpoint stubs with visible attach seams.
-    for (const f of [0.30, 0.58]) {
+    // Military fit only; airliners and light aircraft carry none.
+    for (const f of hasHardpoints ? [0.30, 0.58] : []) {
       const u = 0.34;
       const mount = surf(side, f, u, -1, 0);
       const height = chord * 0.12;

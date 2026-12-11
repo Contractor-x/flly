@@ -1,5 +1,10 @@
 import * as THREE from 'three';
-import { WORLD_SCALE, body, type PartShape } from '../parametricGeometry.ts';
+import {
+  WORLD_SCALE,
+  body,
+  buildParametricPart,
+  type PartShape
+} from '../parametricGeometry.ts';
 import type { ViewportComponent } from '../viewportContract.ts';
 import { type PartBuildContext } from './shared.ts';
 import { buildNozzle } from './nozzle.ts';
@@ -213,6 +218,20 @@ export function buildDetailedPart(component: ViewportComponent): THREE.Group | u
     case 'fuel':
     case 'avionics':
       return internalOnly(buildInternals(shape, ctx));
+
+    case 'propeller': {
+      // No dedicated detailed module yet: reuse the parametric propeller
+      // (which honours blade count and contra-rotation) instead of dropping
+      // it — fused prop aircraft previously rendered with no propeller.
+      const group = buildParametricPart(shape, ctx.outer, ctx.inner);
+      group.traverse((object) => {
+        if (object instanceof THREE.Mesh) {
+          object.userData.instanceId = ctx.instanceId;
+          if (object.userData.outer === undefined) object.userData.outer = true;
+        }
+      });
+      return group;
+    }
 
     default:
       return undefined;

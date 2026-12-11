@@ -241,6 +241,12 @@ export function buildTailSurfaces(shape: PartShape, ctx: PartBuildContext): THRE
   const thickness = shape.thickness ?? 0.1;
   const layout = shape.layout ?? 'conventional';
 
+  if (layout === 'none') {
+    // Tailless types (B-2, Concorde, Vulcan): pitch/roll control lives on
+    // the wing elevons, so this part deliberately renders no surfaces.
+    return group;
+  }
+
   const finHeight = span * 0.62;
   const finChord = chord * 1.15;
   const finTaper = 0.55;
@@ -254,7 +260,8 @@ export function buildTailSurfaces(shape: PartShape, ctx: PartBuildContext): THRE
   // Swept, low-taper tails with a large span read as high-performance fighters
   // (F-15 / F-18 / F-22): give them twin canted fins and all-moving stabilators.
   const twinTail =
-    layout !== 'v-tail' && sweepDeg >= 30 && (taper <= 0.45 || (shape.span ?? 0) * scale >= 5.2);
+    layout === 'twin-fin' ||
+    (layout !== 'v-tail' && sweepDeg >= 30 && (taper <= 0.45 || (shape.span ?? 0) * scale >= 5.2));
   const controlFraction = twinTail || sweepDeg >= 35 ? STABILATOR_FRACTION : CONTROL_FRACTION;
 
   let stabY: number;

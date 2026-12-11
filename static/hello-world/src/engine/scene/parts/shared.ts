@@ -92,9 +92,21 @@ export {
   WORLD_SCALE,
   airfoilThickness,
   body,
+  chordAtFraction,
   loft,
   wingHalf,
   type PartShape,
   type Point,
   type WingOptions
 } from '../parametricGeometry.ts';
+
+/**
+ * Axle-centre offsets (relative to the bogie truck centre) shared by
+ * landingGear.ts (truck frame) and wheels.ts (tyres), so both always agree:
+ * 2 axles = four-wheel bogie, 3 axles = six-wheel bogie (777 class).
+ */
+export function bogieAxleOffsets(axles: number | undefined, s: number): number[] {
+  const count = Math.min(3, Math.max(2, Math.round(axles ?? 2)));
+  if (count === 3) return [0.62 * s, 0, -0.62 * s];
+  return [0.46 * s, -0.46 * s];
+}
