@@ -1,44 +1,22 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { ForgeBridgeTransport } from '../../jira/index.ts';
+import type { ForgeSurfaceContext } from '../../app/surfaceRouting.ts';
+import { resolveSurface, workspaceUrlForContext } from '../../app/surfaceRouting.ts';
+import { PARTS_CATALOGUE } from '../../data/realPartsCatalogue.ts';
 import { Badge } from '../ui/Badge';
 import { Icon } from '../ui/Icon';
 
 /**
  * Atlassian-native surfaces rendered inside the one Custom UI bundle.
  *
- * `view.getContext()` tells us which module is active. Each module gets a small,
- * focused UI; the full workspace stays untouched.
+ * App resolves `view.getContext()` once and passes it in as a prop. These
+ * components must not fetch it again: re-fetching left the old router blank
+ * (it returned null while its own copy of the context was unresolved, and
+ * forever if that second call failed), and rendered the full workspace
+ * inside small panels before swapping.
  */
 
-interface Context {
-  moduleKey?: string;
-  extension?: {
-    issue?: { key: string; id: string };
-    project?: { key: string; name: string };
-    action?: string;
-  };
-}
-
-function useContext(): Context | null {
-  const [context, setContext] = useState<Context | null>(null);
-  useEffect(() => {
-    let active = true;
-    const load = async () => {
-      try {
-        const bridge = await import('@forge/bridge');
-        const value = await bridge.view.getContext();
-        if (active) setContext(value as Context);
-      } catch {
-        if (active) setContext(null);
-      }
-    };
-    void load();
-    return () => {
-      active = false;
-    };
-  }, []);
-  return context;
-}
+type Context = ForgeSurfaceContext;
 
 interface Dossier {
   issueKey: string;
@@ -60,9 +38,17 @@ interface TeamworkContext {
   builds?: Array<{ name?: string; state?: string; url?: string }>;
 }
 
-function ModuleShell({ title, children }: { title: string; children: React.ReactNode }) {
+function ModuleShell({
+  title,
+  wide = false,
+  children
+}: {
+  title: string;
+  wide?: boolean;
+  children: ReactNode;
+}) {
   return (
-    <div className="module-shell">
+    <div className={wide ? 'module-shell module-shell--wide' : 'module-shell'}>
       <div className="module-shell__head">
         <span className="module-shell__mark">flly</span>
         <div>
@@ -76,8 +62,7 @@ function ModuleShell({ title, children }: { title: string; children: React.React
 }
 
 /** Jira issue panel: aircraft build dossier for the current issue. */
-export function IssuePanelModule() {
-  const context = useContext();
+export function IssuePanelModule({ context }: { context: Context }) {
   const [dossier, setDossier] = useState<Dossier | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -98,14 +83,12 @@ export function IssuePanelModule() {
     };
   }, [context?.extension?.issue?.key]);
 
-  if (!context) {
-    return <ModuleShell title="FLLY build dossier"><p className="jira-note">Loading issue context…</p></ModuleShell>;
-  }
-
   return (
     <ModuleShell title="FLLY build dossier">
       {error ? <div className="jira-error">{error}</div> : null}
-      {dossier?.found ? (
+      {context.extension?.issue?.key && !dossier && !error ? (
+        <p className="jira-note">Loading issue context…</p>
+      ) : dossier?.found ? (
         <div className="module-dossier">
           <div className="module-dossier__row">
             <span>Configuration</span>
@@ -212,8 +195,7 @@ function TeamworkSection({ issueKey }: { issueKey?: string }) {
 }
 
 /** Jira issue context: compact lozenge-style surface. */
-export function IssueContextModule() {
-  const context = useContext();
+export function IssueContextModule({ context }: { context: Context }) {
   const issueKey = context?.extension?.issue?.key;
   const [status, setStatus] = useState<string>('NO BUILD LINK');
 
@@ -243,9 +225,20 @@ export function IssueContextModule() {
 }
 
 /** Jira project page: programme workspace with subpage routing. */
-export function ProjectPageModule() {
-  const context = useContext();
+export function ProjectPageModule({
+  context,
+  workspaceUrl: workspaceUrlProp
+}: {
+  context: Context;
+  workspaceUrl?: string;
+}) {
   const project = context?.extension?.project;
+  const workspaceUrl =
+    workspaceUrlProp ??
+    workspaceUrlForContext(
+      context,
+      typeof window !== 'undefined' ? window.location.origin : undefined
+    );
   const [route, setRoute] = useState('build');
 
   useEffect(() => {
@@ -264,7 +257,7 @@ export function ProjectPageModule() {
   };
 
   return (
-    <ModuleShell title={`${project?.name ?? 'Aircraft'} programme`}>
+    <ModuleShell title={`${project?.name ?? 'Aircraft'} programme`} wide>
       <div className="module-tabs" role="tablist">
         <button type="button" role="tab" aria-selected={route === 'build'} onClick={() => choose('build')}>
           Build
@@ -279,9 +272,13 @@ export function ProjectPageModule() {
             Project <strong>{project?.key ?? '—'}</strong>. Open the FLLY workspace to assemble an
             airframe, run a flight test, and send findings back to Jira.
           </p>
-          <a className="button button--primary" href="/jira/apps/flly" target="_blank" rel="noreferrer">
-            <Icon name="assembly" size={14} /> Open FLLY workspace
-          </a>
+          {workspaceUrl ? (
+            <a className="button button--primary" href={workspaceUrl} target="_blank" rel="noreferrer">
+              <Icon name="assembly" size={14} /> Open FLLY workspace
+            </a>
+          ) : (
+            <p className="jira-note">Open FLLY from the Apps menu to use the full workspace.</p>
+          )}
         </div>
       ) : (
         <div className="module-body">
@@ -289,21 +286,37 @@ export function ProjectPageModule() {
             Parts in this programme are tracked as Jira issues. Use the FLLY parts library to
             choose real-aircraft sections, then link them here.
           </p>
-          <a className="button button--quiet" href="/jira/apps/flly#assembly" target="_blank" rel="noreferrer">
-            <Icon name="search" size={14} /> Browse 2,828 parts
-          </a>
+          {workspaceUrl ? (
+            <a className="button button--quiet" href={`${workspaceUrl}#assembly`} target="_blank" rel="noreferrer">
+              <Icon name="search" size={14} /> Browse {PARTS_CATALOGUE.length.toLocaleString()} parts
+            </a>
+          ) : (
+            <p className="jira-note">Open FLLY from the Apps menu to browse the parts library.</p>
+          )}
         </div>
       )}
     </ModuleShell>
   );
 }
 
-/** Route a rendered Custom UI instance to the right module surface. */
-export function AtlassianModuleRouter() {
-  const context = useContext();
-  const key = context?.moduleKey ?? '';
-  if (key.includes('issue-panel')) return <IssuePanelModule />;
-  if (key.includes('issue-context')) return <IssueContextModule />;
-  if (key.includes('project-page')) return <ProjectPageModule />;
-  return null;
+/**
+ * Route a rendered Custom UI instance to the right module surface.
+ * Kept for callers that already hold the Forge context; anything that is
+ * not a small surface renders `fallback` (the workspace) instead of null.
+ */
+export function AtlassianModuleRouter({
+  context,
+  fallback = null,
+  workspaceUrl
+}: {
+  context: Context;
+  fallback?: ReactNode;
+  workspaceUrl?: string;
+}) {
+  const surface = resolveSurface(context);
+  if (surface === 'issue-panel') return <IssuePanelModule context={context} />;
+  if (surface === 'issue-context') return <IssueContextModule context={context} />;
+  if (surface === 'project-page')
+    return <ProjectPageModule context={context} workspaceUrl={workspaceUrl} />;
+  return <>{fallback}</>;
 }

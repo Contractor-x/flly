@@ -1,5 +1,9 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import type { AircraftConfiguration } from '../../types/aerospace.ts';
+import {
+  workspaceUrlForContext,
+  type ForgeSurfaceContext
+} from '../../app/surfaceRouting.ts';
 import { calculateAircraftPerformance } from '../../engine/engineeringEngine.ts';
 import { SEED_CATALOGUE } from '../../data/seedCatalogue.ts';
 import { Badge } from '../ui/Badge';
@@ -25,7 +29,7 @@ export function GadgetEdit() {
   };
 
   return (
-    <div className="jira-card" style={{ margin: 12 }}>
+    <div className="jira-card gadget-card">
       <h2>FLLY gadget settings</h2>
       <p>{message}</p>
       <button type="button" className="button button--primary" onClick={() => void submit()}>
@@ -37,33 +41,19 @@ export function GadgetEdit() {
 
 interface DashboardGadgetViewProps {
   aircraft: AircraftConfiguration;
+  context?: ForgeSurfaceContext;
 }
 
-export function DashboardGadgetView({ aircraft }: DashboardGadgetViewProps) {
-  const [installUrl, setInstallUrl] = useState<string>('');
-
-  useEffect(() => {
-    const load = async () => {
-      try {
-        const { view } = await import('@forge/bridge');
-        const context = await view.getContext();
-        const installationId = (context as unknown as { installationId?: string }).installationId;
-        if (installationId) {
-          setInstallUrl(
-            `https://${window.location.hostname}/apps/full-page/${installationId}/hello-world`
-          );
-        }
-      } catch {
-        // Standalone preview has no installation id; the summary still renders.
-      }
-    };
-    void load();
-  }, []);
+export function DashboardGadgetView({ aircraft, context }: DashboardGadgetViewProps) {
+  const installUrl = workspaceUrlForContext(
+    context,
+    typeof window !== 'undefined' ? window.location.origin : undefined
+  );
 
   const performance = calculateAircraftPerformance(aircraft, SEED_CATALOGUE);
 
   return (
-    <div className="jira-card" style={{ margin: 12 }}>
+    <div className="jira-card gadget-card">
       <span className="jira-status">
         <span className="jira-status__dot" aria-hidden="true" />
         aircraft build

@@ -311,6 +311,11 @@ export function buildTailDetails(shape: PartShape, ctx: PartBuildContext): THREE
   const thickness = shape.thickness ?? 0.1;
   const layout = shape.layout ?? 'conventional';
 
+  if (layout === 'none') {
+    // Tailless types have no empennage for detail to sit on.
+    return group;
+  }
+
   const sweep = Math.tan(sweepDeg * DEG);
   const dihedral = Math.tan(dihedralDeg * DEG);
   const finHeight = span * 0.62;

@@ -1,5 +1,11 @@
 import * as THREE from 'three';
-import { addPart, tint, type PartBuildContext, type PartShape } from './shared.ts';
+import {
+  addPart,
+  bogieAxleOffsets,
+  tint,
+  type PartBuildContext,
+  type PartShape
+} from './shared.ts';
 
 /**
  * Realistic aircraft wheel assemblies.
@@ -250,6 +256,28 @@ export function buildWheels(shape: PartShape, ctx: PartBuildContext): THREE.Grou
   const mainX = (heavy ? -0.9 : -0.6) * s;
   const spacing = (heavy ? 2.9 : 2.4) * s;
 
+  if (shape.gearLayout === 'taildragger') {
+    // Mirror of buildLandingGear()'s taildragger branch: twin wheels on
+    // each forward main (standard L/axleY) and one small tailwheel on the
+    // short aft leg (L*0.55, radius*0.55) — same axle centres, no extras.
+    for (const side of [1, -1] as const) {
+      const z = side * spacing * 0.52;
+      for (const wz of [z - track, z + track]) {
+        addWheel(group, ctx, mats, { x: 1.3 * s, y: axleY, z: wz }, radius, false, side);
+      }
+    }
+    addWheel(
+      group,
+      ctx,
+      mats,
+      { x: -3.3 * s, y: -1.05 * L * 0.55, z: 0 },
+      radius * 0.55,
+      false,
+      1
+    );
+    return group;
+  }
+
   const noseLegs = count >= 2 ? 1 : 0;
   const mainLegs = count - noseLegs;
 
@@ -267,9 +295,9 @@ export function buildWheels(shape: PartShape, ctx: PartBuildContext): THREE.Grou
 
     if (bogie) {
       const truckY = axleY + 0.04 * s;
-      for (const ax of [mainX + 0.46 * s, mainX - 0.46 * s]) {
+      for (const offset of bogieAxleOffsets(shape.bogieAxles, s)) {
         for (const side of [-1, 1] as const) {
-          addWheel(group, ctx, mats, { x: ax, y: truckY, z: z + side * track }, radius, false, side);
+          addWheel(group, ctx, mats, { x: mainX + offset, y: truckY, z: z + side * track }, radius, false, side);
         }
       }
     } else {

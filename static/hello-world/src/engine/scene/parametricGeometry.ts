@@ -28,7 +28,33 @@ export type PartGeometryKind =
   | 'fuel'
   | 'avionics';
 
-export type TailLayout = 'conventional' | 't-tail' | 'v-tail' | 'cruciform';
+export type TailLayout =
+  | 'conventional'
+  | 't-tail'
+  | 'v-tail'
+  | 'cruciform'
+  | 'twin-fin'
+  | 'none';
+
+/**
+ * Wing planform family. `linear` is the classic straight-taper planform;
+ * `elliptical` (Spitfire) keeps chord outboard then rounds the tip off;
+ * `delta` runs the chord almost to a tip point; `ogee` (Concorde) drops
+ * chord slowly inboard and fast near the tip.
+ */
+export type WingPlanform = 'linear' | 'elliptical' | 'delta' | 'ogee';
+
+/** Fuselage intake arrangement: chin scoop, nose intake, paired side intakes, or none. */
+export type IntakeStyle = 'chin' | 'nose' | 'side' | 'none';
+
+/** Landing-gear layout: nose-wheel tricycle or classic taildragger. */
+export type GearLayout = 'tricycle' | 'taildragger';
+
+/** Where the wing sits on the fuselage. */
+export type WingPosition = 'low' | 'mid' | 'high';
+
+/** How engines are mounted on the assembled airframe. */
+export type EngineMount = 'buried' | 'wing-pylon' | 'tail-mounted' | 'fuselage-side' | 'nose';
 
 /** Canopy / cockpit enclosure style, derived from an aircraft's era and role. */
 export type CockpitStyle = 'bubble' | 'framed' | 'side-by-side' | 'tandem' | 'flat-windscreen';
@@ -50,7 +76,27 @@ export interface PartShape {
   blades?: number;
   layout?: TailLayout;
   bogie?: boolean;
+  /** Axles per bogie truck (2 = four-wheel bogie, 3 = six-wheel, e.g. 777). */
+  bogieAxles?: number;
   winglets?: boolean;
+  /** Per-aircraft specialisation, derived in the catalogue from the source type. */
+  planform?: WingPlanform;
+  intake?: IntakeStyle;
+  gearLayout?: GearLayout;
+  wingPosition?: WingPosition;
+  engineMount?: EngineMount;
+  /** Leading-edge slats fitted (modern jets/airliners; absent on many early types). */
+  slats?: boolean;
+  /** Upper-surface spoilers fitted (mainly airliners/transports). */
+  spoilers?: boolean;
+  /** Underwing hardpoint pylons drawn (military types). */
+  hardpoints?: boolean;
+  /** Close-coupled foreplanes ahead of the wing (Rafale, Typhoon, J-10…). */
+  canards?: boolean;
+  /** Contra-rotating propeller (Tu-95): a second, offset blade set. */
+  contraRotating?: boolean;
+  /** Canted ventral fins under the tail (modern fighters, F-16 style). */
+  ventralFins?: boolean;
   /** Cockpit-only styling: canopy shape, seat count, instruments and glazing. */
   canopyStyle?: CockpitStyle;
   seatCount?: number;
@@ -124,11 +170,36 @@ export interface WingOptions {
   dihedralDeg: number;
   thickness: number;
   side: 1 | -1;
+  planform?: WingPlanform;
+}
+
+/**
+ * Local chord at span fraction `f`, following the planform family. All
+ * renderers (skin, seams, control surfaces) must use this one function so
+ * panels stay glued to the skin for every planform.
+ */
+export function chordAtFraction(
+  f: number,
+  chord: number,
+  taper: number,
+  planform: WingPlanform = 'linear'
+): number {
+  const t = Math.min(1, Math.max(0.02, taper));
+  switch (planform) {
+    case 'elliptical':
+      return chord * Math.sqrt(Math.max(0.001, 1 - (1 - t * t) * f * f));
+    case 'ogee':
+      return chord * (1 - (1 - t) * f ** 1.5);
+    case 'delta':
+      return chord * (1 - (1 - t) * f);
+    default:
+      return chord * (1 - (1 - t) * f);
+  }
 }
 
 /** A tapered, swept, dihedral airfoil wing half with separate trailing surfaces. */
 export function wingHalf(options: WingOptions): THREE.BufferGeometry {
-  const { span, chord, taper, sweepDeg, dihedralDeg, thickness, side } = options;
+  const { span, chord, taper, sweepDeg, dihedralDeg, thickness, side, planform } = options;
   const halfSpan = Math.max(0.4, span) / 2;
   const stations = 16;
   const steps = 12;
@@ -136,7 +207,7 @@ export function wingHalf(options: WingOptions): THREE.BufferGeometry {
   for (let s = 0; s <= stations; s += 1) {
     const f = s / stations;
     const z = side * f * halfSpan;
-    const local = chord * (1 - (1 - taper) * f);
+    const local = chordAtFraction(f, chord, taper, planform);
     const sweep = Math.tan(sweepDeg * DEG) * f * halfSpan;
     const dihedral = Math.tan(dihedralDeg * DEG) * f * halfSpan;
     const centreX = -sweep;
@@ -158,13 +229,13 @@ export function wingHalf(options: WingOptions): THREE.BufferGeometry {
 
 /** Trailing-edge flap/aileron panels for a wing half. */
 function controlSurfaces(options: WingOptions): THREE.BufferGeometry {
-  const { span, chord, taper, sweepDeg, dihedralDeg, side } = options;
+  const { span, chord, taper, sweepDeg, dihedralDeg, side, planform } = options;
   const halfSpan = Math.max(0.4, span) / 2;
   const rings: Point[][] = [];
   for (let s = 0; s <= 6; s += 1) {
     const f = 0.32 + (s / 6) * 0.66;
     const z = side * f * halfSpan;
-    const local = chord * (1 - (1 - taper) * f);
+    const local = chordAtFraction(f, chord, taper, planform);
     const sweep = Math.tan(sweepDeg * DEG) * f * halfSpan;
     const dihedral = Math.tan(dihedralDeg * DEG) * f * halfSpan;
     const ring: Point[] = [
@@ -245,7 +316,8 @@ export function buildParametricPart(
         taper: shape.taper ?? 0.45,
         sweepDeg: shape.sweepDeg ?? 0,
         dihedralDeg: shape.dihedralDeg ?? 3,
-        thickness: shape.thickness ?? 0.12
+        thickness: shape.thickness ?? 0.12,
+        planform: shape.planform
       };
       for (const side of [1, -1] as const) {
         add(group, wingHalf({ ...opts, side }), shell);
@@ -324,6 +396,11 @@ export function buildParametricPart(
       };
       const finHeight = span * 0.62;
 
+      if (layout === 'none') {
+        // Tailless types (B-2 flying wing, Concorde, Vulcan): no tail surfaces.
+        break;
+      }
+
       if (layout === 'v-tail') {
         for (const side of [1, -1] as const) {
           const v = wingHalf({ ...opts, span: span * 0.9, side });
@@ -347,7 +424,15 @@ export function buildParametricPart(
         });
         fin.rotateX(Math.PI / 2);
         const yOffset = layout === 't-tail' ? span * 0.42 : layout === 'cruciform' ? span * 0.2 : chord * 0.5;
-        add(group, fin, shell, { x: -chord * 0.35, y: yOffset });
+        if (layout === 'twin-fin') {
+          for (const side of [1, -1] as const) {
+            const twin = fin.clone();
+            twin.rotateX(side * 0.28);
+            add(group, twin, shell, { x: -chord * 0.35, y: yOffset * 0.55, z: side * span * 0.33 });
+          }
+        } else {
+          add(group, fin, shell, { x: -chord * 0.35, y: yOffset });
+        }
         if (layout === 't-tail') {
           add(group, wingHalf({ ...opts, span: span * 0.7, side: 1 }), shell, { y: span * 0.8 });
           add(group, wingHalf({ ...opts, span: span * 0.7, side: -1 }), shell, { y: span * 0.8 });
@@ -425,6 +510,16 @@ export function buildParametricPart(
         blade.translate(radius * 0.5, 0, 0);
         const mesh = add(group, blade, inner, undefined, { x: angle, z: 0.22 });
         mesh.rotation.x = angle;
+      }
+      if (shape.contraRotating) {
+        // Second blade set on its own shaft, offset half a pitch (Tu-95).
+        for (let i = 0; i < blades; i += 1) {
+          const angle = ((i + 0.5) / blades) * Math.PI * 2;
+          const blade = new THREE.BoxGeometry(radius * 1.55, radius * 0.06, radius * 0.2);
+          blade.translate(radius * 0.45, 0, 0);
+          const mesh = add(group, blade, inner, { x: -radius * 0.45 }, { x: angle, z: 0.22 });
+          mesh.rotation.x = angle;
+        }
       }
       add(group, new THREE.SphereGeometry(radius * 0.18, 12, 8), trim);
       add(group, body(radius * 0.32, radius * 0.6, 8, 12), shell, { x: -radius * 0.25 });

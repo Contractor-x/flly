@@ -51,8 +51,17 @@ import { DiagnosticsView } from './components/views/DiagnosticsView';
 import { NotesView } from './components/views/NotesView';
 import { JiraView } from './components/views/JiraView';
 import { DashboardGadgetView, GadgetEdit } from './components/workspace/JiraGadget.tsx';
-import { AtlassianModuleRouter } from './components/atlassian/modules.tsx';
+import {
+  IssueContextModule,
+  IssuePanelModule,
+  ProjectPageModule
+} from './components/atlassian/modules.tsx';
 import type { ConnectionState, WorkspaceView } from './app/workspace';
+import {
+  resolveSurface,
+  workspaceUrlForContext,
+  type ForgeSurfaceContext
+} from './app/surfaceRouting.ts';
 
 interface Notice {
   id: number;
@@ -99,7 +108,9 @@ export default function App() {
   const [simulationResult, setSimulationResult] = useState<SimulationRunResult | null>(null);
   const [simOptions, setSimOptions] = useState<Partial<SimulationOptions>>({});
   const [connection, setConnection] = useState<ConnectionState>('connecting');
-  const [extension, setExtension] = useState<{ type?: string; entryPoint?: string; moduleKey?: string } | null>(null);
+  // null = Forge context not resolved yet. Resolved once here and passed to
+  // the module surfaces; they must not each call view.getContext() again.
+  const [forgeContext, setForgeContext] = useState<ForgeSurfaceContext | null>(null);
   const forgeAiTransport = useMemo(() => new ForgeBridgeAiTransport(), []);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [saved, setSaved] = useState<SavedConfigurationSummary[]>(() =>
@@ -163,17 +174,17 @@ export default function App() {
     async function connectToForge() {
       try {
         const { invoke, view } = await import('@forge/bridge');
-        try {
-          const context = await view.getContext();
-          if (active && (context?.extension || context?.moduleKey)) {
-            setExtension({
-              ...(context.extension?.type ? { type: context.extension.type } : {}),
-              ...(context.extension?.entryPoint ? { entryPoint: context.extension.entryPoint } : {}),
-              ...(context.moduleKey ? { moduleKey: context.moduleKey } : {})
-            });
-          }
-        } catch {
-          // Standalone preview has no Forge host context.
+        // Outside Forge this throws synchronously (no __bridge), so standalone
+        // preview reaches the catch below immediately. Inside Forge, fall back
+        // to the workspace if the host never answers, rather than hanging.
+        const context = (await Promise.race([
+          view.getContext(),
+          new Promise<ForgeSurfaceContext>((resolve) =>
+            window.setTimeout(() => resolve({}), 4000)
+          )
+        ])) as ForgeSurfaceContext;
+        if (active) {
+          setForgeContext(context ?? {});
         }
         const raw = await invoke('fllyJiraGetContext', { limit: 5 });
         // Bridge may wrap the resolver body with rate-limit metadata.
@@ -190,6 +201,11 @@ export default function App() {
         }
       } catch {
         if (active) {
+          // No Forge bridge: standalone preview. getContext is the surface
+          // source of truth, so a failed invoke alone must not blank a
+          // surface that already resolved (handled above by only reaching
+          // here when getContext itself failed before setForgeContext).
+          setForgeContext((current) => current ?? {});
           setConnection('standalone');
         }
       }
@@ -512,18 +528,47 @@ export default function App() {
     }
   };
 
-  if (extension?.entryPoint === 'edit') {
+  // One Custom UI bundle backs every module in manifest.yml. Route on the
+  // single resolved Forge context; unknown/full-page modules fall back to
+  // the workspace in resolveSurface and must never render blank.
+  const surface = resolveSurface(forgeContext);
+  if (surface === 'loading') {
+    return (
+      <div className="forge-loading" role="status" aria-live="polite">
+        <span className="forge-loading__mark">flly.</span>
+        <span>Loading FLLY…</span>
+      </div>
+    );
+  }
+
+  if (surface === 'gadget-edit') {
     return <GadgetEdit />;
   }
 
-  if (extension?.type === 'jira:dashboardGadget') {
-    return <DashboardGadgetView aircraft={aircraft} />;
+  const resolvedContext = forgeContext ?? {};
+
+  if (surface === 'gadget') {
+    return <DashboardGadgetView aircraft={aircraft} context={resolvedContext} />;
   }
 
-  // Issue panel / context / project page render inside the same Custom UI
-  // bundle. Forge tells us which module is active via context.moduleKey.
-  if (extension?.moduleKey) {
-    return <AtlassianModuleRouter />;
+  if (surface === 'issue-panel') {
+    return <IssuePanelModule context={resolvedContext} />;
+  }
+
+  if (surface === 'issue-context') {
+    return <IssueContextModule context={resolvedContext} />;
+  }
+
+  if (surface === 'project-page') {
+    return (
+      <ProjectPageModule
+        context={resolvedContext}
+        workspaceUrl={workspaceUrlForContext(
+          resolvedContext,
+          typeof window !== 'undefined' ? window.location.origin : undefined
+        )}
+      />
+    );
   }
 
   return (
