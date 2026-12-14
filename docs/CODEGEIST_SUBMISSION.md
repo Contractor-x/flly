@@ -23,6 +23,7 @@
 
 1. Open the Forge installation link and install FLLY (production environment)
    on your site as a Jira app — you must be a site admin.
+2. In Jira, open **Apps → FLLY** (or press `g f` command palette shortcut).
 
 ## Category
 
