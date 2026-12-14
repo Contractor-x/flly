@@ -125,7 +125,12 @@ eleven reusable `action` tools (list/search aircraft, brief a build, explain
 a diagnostic code, compare aircraft, flight-test checklist, Jira issue
 context, build trace, parts search, issue creation); two `rovo:skill` packs
 (`flly-aircraft-briefing`, `flly-jira-investigation`) teaching agents when to
-call which action;## Explanation for judges
+call which action; a `rovo:agent` ("FLLY Aircraft Advisor") with grounded
+instructions and conversation starters; and a `rovo:mcp` server exposing the
+same eleven tools over MCP at
+`https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`, so any
+MCP client — not just Rovo — can query the catalogue.
+## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
 normally made in disconnected tools, so engineering teams lose the link between
