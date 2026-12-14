@@ -1,5 +1,7 @@
 # Codegeist 2026 submission package
 
+## Devpost form — paste-ready fields
+
 ## Category
 
 **Apps for Specialized Industries** — FLLY gives aerospace teams and educators
