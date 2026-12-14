@@ -10,6 +10,8 @@
   with Atlassian MCP; Best Teamwork Graph integration
 - **Preview link (demo site, production):**
   `https://one-atlas-pupy.atlassian.net/apps/full-page/6f213246-79f1-4867-9381-dd2ac893f199/hello-world`
+- **Judge installation link:** generated in the Developer Console (see
+  Installation link below) — paste that URL here, it is the primary link.
 
 ## Category
 
