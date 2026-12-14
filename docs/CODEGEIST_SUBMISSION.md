@@ -92,6 +92,8 @@ The demo site already has both environments installed:
 
 Upload publicly to YouTube and paste the URL in Devpost.
 
+## Devpost field: "Explain how your project meets the main technology requirement"
+
 ## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
