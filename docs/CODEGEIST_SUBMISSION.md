@@ -2,6 +2,8 @@
 
 ## Devpost form — paste-ready fields
 
+- **Project title:** FLLY — Aerospace Engineering Workspace for Jira
+
 ## Category
 
 **Apps for Specialized Industries** — FLLY gives aerospace teams and educators
