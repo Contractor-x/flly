@@ -138,6 +138,11 @@ build records, and declared egress only to JevStation for one optional,
 credit-metered AI explanation feature. The engineering and flight models are
 deterministic TypeScript running in the browser; AI only selects among
 supplied concepts and never changes a computed value.
+
+In short: Jira hosts the experience, Teamwork Graph supplies cross-product
+context, Rovo/MCP make the data agent-accessible, and Forge provides the
+runtime, hosting, identity and permission model underneath all of it.
+
 ## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
