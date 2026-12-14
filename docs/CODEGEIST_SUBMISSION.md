@@ -111,6 +111,14 @@ projects, create investigation issues from diagnostic findings (with the
 report checksum in the description), link reports to issues, and search
 issues by JQL. Scopes are least-privilege: `read:jira-work`,
 `write:jira-work`, `storage:app` (build records in Forge KVS).
+
+**Teamwork Graph** — the issue panel's "Who · Decided · Next" section is
+powered by curated Teamwork Graph queries (`jiraWorkItem`,
+`jiraWorkItemComments`, `jiraWorkItemLinkedExternalBuilds`, `jiraWorkItemGoals`)
+fetched server-side with `api.asUser().requestTeamworkGraph(...)`, answering
+who is involved, what was decided, and what happens next for the issue the
+panel sits on — including external build links that tie a Jira issue back to
+the exact FLLY configuration and report checksum that produced it.
 ## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
