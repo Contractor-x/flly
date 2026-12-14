@@ -19,6 +19,8 @@
   build of the same Forge bundle; optionally re-record inside Jira using the
   script below (the Jira-panel scenes at 2:35–4:00 are not in this cut).
 
+### Judge instructions (paste into "How to access" / testing notes)
+
 ## Category
 
 **Apps for Specialized Industries** — FLLY gives aerospace teams and educators
