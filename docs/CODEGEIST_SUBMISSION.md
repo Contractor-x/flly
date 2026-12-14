@@ -66,7 +66,7 @@ Production is deployed (**v3.6.0**, 2026-12-14) and the demo site is upgraded
 to latest. The judge installation link is generated only in the Developer
 Console (no Forge CLI command exists for it):
 
-2. Open <https://developer.console.myapps> → FLLY → **Distribution → Edit**
+1. Open <https://developer.atlassian.com/console/myapps/434645b6-7c26-4dab-bd0a-8218f2d4b4fe/overview> → FLLY → **Distribution → Edit**
 3. Set **Sharing** to "anyone with the link" (judges are outside the org)
 4. Select **Jira** as the product
 5. Copy the generated installation link and paste it into the Devpost form
