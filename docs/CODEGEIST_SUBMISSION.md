@@ -83,7 +83,7 @@ The demo site already has both environments installed:
 | Time | Scene | Narration |
 |---|---|---|
 | 0:00–0:25 | Jira issue with the FLLY panel open | "Aircraft decisions get lost between spreadsheets, chat and issue trackers. FLLY brings the build, the test and the decision into Jira." |
-| 0:25–0:55 | Apps → FLLY → Configurations → load F-22 preset | "We start from 334 real reference aircraft and 2,828 mixable parts. One click loads a complete airframe." |
+| 0:25–0:55 | Apps → FLLY → Configurations → load F-22 preset | "We start from 334 real reference aircraft and 2,804 mixable parts. One click loads a complete airframe." |
 | 0:55–1:25 | Assembly: swap wing to F-35, engine to Kfir; cutaway toggle | "Every section can be replaced. The 3D view fuses the parts into a plane, and cutaway reveals the internals." |
 | 1:25–2:00 | Flight test: set runway, run, play animated profile | "Any build can be flown. The run records telemetry, events and findings — then replays them." |
 | 2:00–2:35 | Diagnostics → Explain findings (live Jev) | "Jev selects a grounded driver from supplied concepts; FLLY writes the explanation. Suggested actions are deterministic." |
