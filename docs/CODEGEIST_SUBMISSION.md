@@ -104,6 +104,13 @@ in the Apps navigation), a `jira:dashboardGadget` summarising the current
 build, a `jira:issuePanel` showing the linked build dossier, a
 `jira:issueContext` lozenge on every issue, a `jira:command` entry (`g f`) that
 opens the workspace from anywhere, and a `jira:projectPage` per programme.
+All Jira data access runs in Forge resolver functions via
+`api.asUser().requestJira(...)`, so Jira enforces the calling user's own
+permissions; resolvers list issue types, associate configurations with
+projects, create investigation issues from diagnostic findings (with the
+report checksum in the description), link reports to issues, and search
+issues by JQL. Scopes are least-privilege: `read:jira-work`,
+`write:jira-work`, `storage:app` (build records in Forge KVS).
 ## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
