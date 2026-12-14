@@ -130,7 +130,12 @@ instructions and conversation starters; and a `rovo:mcp` server exposing the
 same eleven tools over MCP at
 `https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`, so any
 MCP client — not just Rovo — can query the catalogue.
-## Explanation for judges
+
+**Atlassian Forge platform itself** — Custom UI static resources hosted by
+Forge with the `@forge/bridge` invoke channel (no credentials ever reach the
+browser), Forge functions as the resolver/action backend, KVS storage for
+build records, and declared egress only to JevStation for one optional,
+credit-metered AI explanation feature.## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
 normally made in disconnected tools, so engineering teams lose the link between
