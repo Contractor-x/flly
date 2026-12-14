@@ -73,7 +73,7 @@ Console (no Forge CLI command exists for it):
 
 The demo site already has both environments installed:
 
-- Production full page:
+- Production full page (preview):
   `https://one-atlas-pupy.atlassian.net/apps/full-page/6f213246-79f1-4867-9381-dd2ac893f199/hello-world`
 - Production Jira Apps page:
   `https://one-atlas-pupy.atlassian.net/jira/apps/434645b6-7c26-4dab-bd0a-8218f2d4b4fe/15d400ab-cdec-4827-a1c1-260b16302add`
