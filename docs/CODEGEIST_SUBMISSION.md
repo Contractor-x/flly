@@ -27,6 +27,9 @@
 3. Click **Configurations → Load all sections** to load the F-22 preset.
 4. In the parts library, search "Lightning II" and add the F-35 wing; toggle
    the cutaway tool to see internals.
+5. Click **Run flight test**, then open **Diagnostics** — expected finding
+   DIAG-LIFT-01 after the wing swap. Use the Jira view to create an
+   investigation issue from the findings.
 
 ## Category
 
