@@ -8,6 +8,8 @@
 - **Category:** Apps for Specialized Industries
 - **Bonus prizes to claim:** Best Agents — Rovo/Assignable agents; Best app
   with Atlassian MCP; Best Teamwork Graph integration
+- **Preview link (demo site, production):**
+  `https://one-atlas-pupy.atlassian.net/apps/full-page/6f213246-79f1-4867-9381-dd2ac893f199/hello-world`
 
 ## Category
 
