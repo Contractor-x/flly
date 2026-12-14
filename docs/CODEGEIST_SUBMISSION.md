@@ -30,6 +30,8 @@
 5. Click **Run flight test**, then open **Diagnostics** — expected finding
    DIAG-LIFT-01 after the wing swap. Use the Jira view to create an
    investigation issue from the findings.
+6. Open any issue and expand the **FLLY build dossier** panel for linked
+   builds and Teamwork Graph context (Who · Decided · Next).
 
 ## Category
 
