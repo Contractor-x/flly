@@ -5,6 +5,7 @@
 - **Project title:** FLLY — Aerospace Engineering Workspace for Jira
 - **Tagline:** Assemble real aircraft from 2,804 mixable parts, fly the build,
   and turn evidence-backed findings into Jira work items — inside Atlassian.
+- **Category:** Apps for Specialized Industries
 
 ## Category
 
