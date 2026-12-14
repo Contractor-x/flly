@@ -6,6 +6,8 @@
 - **Tagline:** Assemble real aircraft from 2,804 mixable parts, fly the build,
   and turn evidence-backed findings into Jira work items — inside Atlassian.
 - **Category:** Apps for Specialized Industries
+- **Bonus prizes to claim:** Best Agents — Rovo/Assignable agents; Best app
+  with Atlassian MCP; Best Teamwork Graph integration
 
 ## Category
 
