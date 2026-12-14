@@ -21,6 +21,9 @@
 
 ### Judge instructions (paste into "How to access" / testing notes)
 
+1. Open the Forge installation link and install FLLY (production environment)
+   on your site as a Jira app — you must be a site admin.
+
 ## Category
 
 **Apps for Specialized Industries** — FLLY gives aerospace teams and educators
