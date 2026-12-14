@@ -62,7 +62,10 @@ serverless runtime with the original app ID preserved.
 
 ## Installation link
 
-1. Deploy production: `forge deploy -e production --approve MAJOR_VERSION_RULE`
+Production is deployed (**v3.6.0**, 2026-12-14) and the demo site is upgraded
+to latest. The judge installation link is generated only in the Developer
+Console (no Forge CLI command exists for it):
+
 2. Open <https://developer.console.myapps> → FLLY → **Distribution → Edit**
 3. Set **Sharing** to "anyone with the link" (judges are outside the org)
 4. Select **Jira** as the product
