@@ -69,7 +69,7 @@ Console (no Forge CLI command exists for it):
 1. Open <https://developer.atlassian.com/console/myapps/434645b6-7c26-4dab-bd0a-8218f2d4b4fe/overview> → FLLY → **Distribution → Edit**
 2. Set **Sharing** to "anyone with the link" (judges are outside the org)
 3. Select **Jira** as the product
-5. Copy the generated installation link and paste it into the Devpost form
+4. Copy the generated installation link and paste it into the Devpost form
 
 The demo site already has both environments installed:
 
