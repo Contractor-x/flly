@@ -98,6 +98,12 @@ FLLY is built entirely on Atlassian Forge (app ID
 `ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`, serverless
 Node.js 24 runtime) and integrates four Atlassian products/capabilities:
 
+**Jira** — the primary host product. FLLY ships one Custom UI bundle mounted
+as a `jira:globalPage` and a `global:fullPage` (the full 3D aircraft workspace
+in the Apps navigation), a `jira:dashboardGadget` summarising the current
+build, a `jira:issuePanel` showing the linked build dossier, a
+`jira:issueContext` lozenge on every issue, a `jira:command` entry (`g f`) that
+opens the workspace from anywhere, and a `jira:projectPage` per programme.
 ## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
