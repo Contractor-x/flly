@@ -135,7 +135,10 @@ MCP client — not just Rovo — can query the catalogue.
 Forge with the `@forge/bridge` invoke channel (no credentials ever reach the
 browser), Forge functions as the resolver/action backend, KVS storage for
 build records, and declared egress only to JevStation for one optional,
-credit-metered AI explanation feature.## Explanation for judges
+credit-metered AI explanation feature. The engineering and flight models are
+deterministic TypeScript running in the browser; AI only selects among
+supplied concepts and never changes a computed value.
+## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
 normally made in disconnected tools, so engineering teams lose the link between
