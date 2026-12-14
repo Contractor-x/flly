@@ -14,6 +14,10 @@
   Installation link below) — paste that URL here, it is the primary link.
 - **Code:** `https://github.com/Contractor-x/flly/pull/3` (53 commits)
 - **MCP endpoint:** `https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`
+- **Demo video:** upload `demo/flly-demo.mp4` (63 seconds, captioned) to
+  YouTube as public and paste the URL. Recorded from the standalone preview
+  build of the same Forge bundle; optionally re-record inside Jira using the
+  script below (the Jira-panel scenes at 2:35–4:00 are not in this cut).
 
 ## Category
 
