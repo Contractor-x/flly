@@ -94,6 +94,10 @@ Upload publicly to YouTube and paste the URL in Devpost.
 
 ## Devpost field: "Explain how your project meets the main technology requirement"
 
+FLLY is built entirely on Atlassian Forge (app ID
+`ari:cloud:ecosystem::app/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`, serverless
+Node.js 24 runtime) and integrates four Atlassian products/capabilities:
+
 ## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
