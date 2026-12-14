@@ -119,7 +119,13 @@ fetched server-side with `api.asUser().requestTeamworkGraph(...)`, answering
 who is involved, what was decided, and what happens next for the issue the
 panel sits on — including external build links that tie a Jira issue back to
 the exact FLLY configuration and report checksum that produced it.
-## Explanation for judges
+
+**Rovo** — three module types make the same knowledge available to agents:
+eleven reusable `action` tools (list/search aircraft, brief a build, explain
+a diagnostic code, compare aircraft, flight-test checklist, Jira issue
+context, build trace, parts search, issue creation); two `rovo:skill` packs
+(`flly-aircraft-briefing`, `flly-jira-investigation`) teaching agents when to
+call which action;## Explanation for judges
 
 FLLY solves a specialized-industry problem: aircraft configuration decisions are
 normally made in disconnected tools, so engineering teams lose the link between
