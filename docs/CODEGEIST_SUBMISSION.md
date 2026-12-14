@@ -13,6 +13,7 @@
 - **Judge installation link:** generated in the Developer Console (see
   Installation link below) — paste that URL here, it is the primary link.
 - **Code:** `https://github.com/Contractor-x/flly/pull/3` (53 commits)
+- **MCP endpoint:** `https://mcp.atlassian.com/forge/434645b6-7c26-4dab-bd0a-8218f2d4b4fe`
 
 ## Category
 
